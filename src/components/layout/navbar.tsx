@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { Sprout } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function Brand() {
+  return <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl font-semibold text-primary">
+    <Sprout className="size-5 text-ring" aria-hidden="true" /> Mutuals
+  </Link>;
+}
+
+export function Navbar() {
+  return (
+    <header className="border-b border-border">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <Brand />
+        <nav aria-label="Main navigation" className="flex gap-1 sm:gap-3">
+          <Button asChild variant="ghost"><Link href="/login">Sign in</Link></Button>
+          <Button asChild><Link href="/register">Join</Link></Button>
+        </nav>
+      </div>
+    </header>
+  );
+}

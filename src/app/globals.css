@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f5ee;
+  --foreground: #252525;
+  --card: #fffdf7;
+  --primary: #263d32;
+  --primary-foreground: #fffdf7;
+  --secondary: #e9ede5;
+  --muted: #595b53;
+  --border: #d7d3c7;
+  --ring: #496b59;
+  --terracotta: #c97958;
+  --honey: #e6b86a;
+  --destructive: #9b3431;
+}
+
+@theme inline {
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-terracotta: var(--terracotta);
+  --color-honey: var(--honey);
+  --color-destructive: var(--destructive);
+}
+
+@layer base {
+  body { @apply min-h-screen bg-background font-sans text-foreground antialiased; }
+  h1, h2 { @apply font-serif text-primary; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-ring; }
+}

@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { test } from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+
+const first = "00000000-0000-4000-8000-000000000001";
+const second = "00000000-0000-4000-8000-000000000002";
+const outsider = "00000000-0000-4000-8000-000000000003";
+const administrator = "00000000-0000-4000-8000-000000000004";
+const group = "00000000-0000-4000-8000-000000000010";
+const experience = "00000000-0000-4000-8000-000000000020";
+const request = "00000000-0000-4000-8000-000000000030";
+const poll = "00000000-0000-4000-8000-000000000040";
+const migrations = new URL("../supabase/migrations/", import.meta.url);
+
+test("migrations, data invariants, and row-level authorization", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+
+  // Minimal Supabase-provided roles, user identity table and auth.uid() API.
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create role service_role bypassrls;
+    create schema auth;
+    create table auth.users (id uuid primary key, email_confirmed_at timestamptz, banned_until timestamptz);
+    create function auth.uid() returns uuid language sql stable as
+      'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
+    grant usage on schema auth to authenticated, service_role;
+  `);
+  for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+    await db.exec(await readFile(new URL(file, migrations), "utf8"));
+  }
+  await db.exec(`
+    insert into auth.users (id, email_confirmed_at)
+      values ('${first}', now()), ('${second}', now()), ('${outsider}', now()), ('${administrator}', now());
+    update profiles set display_name = 'Synthetic member', age = 25, gender = 'unspecified',
+      current_city = 'Test City', hometown = 'Test Town', graduation_year = 2022, college = 'Test College',
+      professional_domain = 'Test Domain', biography = 'Synthetic profile', photo_path = 'synthetic/photo',
+      onboarding_completed_at = now();
+    insert into user_roles (user_id, role) values ('${administrator}', 'admin');
+    insert into user_preferences (user_id, connection_intents)
+      values ('${first}', '{friendship}'), ('${second}', '{friendship}');
+    insert into tables (id, market, cycle_start, status, opens_at, picks_open_at, closes_at)
+      values ('${group}', 'Test City', current_date, 'picking',
+        now() - interval '100 hours', now() - interval '4 hours', now() + interval '20 hours');
+    insert into table_members (table_id, user_id, cycle_start, seat)
+      values ('${group}', '${first}', current_date, 1), ('${group}', '${second}', current_date, 2);
+    insert into experiences (id, title, description, city, venue, starts_at, capacity, price_paise, is_published)
+      values ('${experience}', 'Test mixer', 'Synthetic event', 'Test City', 'Test venue',
+        now() + interval '24 hours', 1, 24900, true);
+    insert into table_polls (id, table_id, day, question, options)
+      values ('${poll}', '${group}', 5, 'Test question?', '{First,Second}');
+  `);
+
+  async function as(role: "anon" | "authenticated" | "service_role", user = "") {
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [user]);
+    await db.exec(`set role ${role}`);
+  }
+  async function count(table: string) {
+    return Number((await db.query<{ total: number }>(`select count(*) as total from public.${table}`)).rows[0].total);
+  }
+
+  await t.test("all application tables use RLS and profile fields are private", async () => {
+    const result = await db.query<{ relrowsecurity: boolean }>(
+      "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
+    );
+    assert.equal(result.rows.length, 23);
+    assert(result.rows.every((row) => row.relrowsecurity));
+    await as("anon");
+    await assert.rejects(db.query("select * from profiles"), { code: "42501" });
+    await as("authenticated", first);
+    assert.equal(await count("profiles"), 1);
+    assert.equal((await db.query("update profiles set display_name = 'Updated' where user_id = $1", [second])).affectedRows, 0);
+    assert.equal((await db.query("update profiles set display_name = 'Updated' where user_id = $1", [first])).affectedRows, 1);
+    await assert.rejects(db.query("update profiles set age = 17 where user_id = $1", [first]), { code: "23514" });
+    await assert.rejects(db.query("update profiles set onboarding_completed_at = now()"), { code: "42501" });
+    await assert.rejects(db.query("insert into user_roles (user_id, role) values ($1, 'admin')", [first]), { code: "42501" });
+  });
+
+  await t.test("membership and voting constraints apply to Table activity", async () => {
+    await as("service_role");
+    const seat = "insert into table_members (table_id, user_id, cycle_start, seat) values ($1, $2, current_date, $3)";
+    await assert.rejects(db.query(seat, [group, first, 3]), { code: "23505" });
+    await assert.rejects(db.query(seat, [group, outsider, 7]), { code: "23514" });
+    await as("authenticated", first);
+    await db.query("insert into table_messages (table_id, sender_id, body) values ($1, $2, 'Hello')", [group, first]);
+    const vote = "insert into poll_votes (poll_id, table_id, voter_id, option_index) values ($1, $2, $3, $4)";
+    await assert.rejects(db.query(vote, [poll, group, first, 3]), { code: "42501" });
+    await db.query(vote, [poll, group, first, 2]);
+    await assert.rejects(db.query(vote, [poll, group, first, 1]), { code: "23505" });
+    await as("authenticated", second);
+    assert.equal(await count("table_messages"), 1);
+    await as("authenticated", outsider);
+    assert.equal(await count("table_messages"), 0);
+    await assert.rejects(db.query("insert into table_messages (table_id, sender_id, body) values ($1, $2, 'Hello')",
+      [group, outsider]), { code: "42501" });
+    await as("authenticated", first);
+    await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, second]);
+    await as("authenticated", second);
+    await assert.rejects(db.query("insert into table_messages (table_id, sender_id, body) values ($1, $2, 'Hello')",
+      [group, second]), { code: "42501" });
+    await assert.rejects(db.query("insert into private_picks (table_id, picker_id, target_id) values ($1, $2, $3)",
+      [group, second, first]), { code: "42501" });
+    await as("authenticated", first);
+    await db.query("delete from blocked_users where blocked_id = $1", [second]);
+  });
+
+  await t.test("picks stay private and only compatible mutual pairs unlock one conversation", async () => {
+    const pick = "insert into private_picks (table_id, picker_id, target_id) values ($1, $2, $3)";
+    async function closeTable() {
+      await db.query(`update tables set status = 'completed', opens_at = now() - interval '121 hours',
+        picks_open_at = now() - interval '25 hours', closes_at = now() - interval '1 hour' where id = $1`, [group]);
+    }
+    async function settle(a = first, b = second) {
+      const { rows } = await db.query<{ id: string | null }>(
+        "select record_mutual_match($1, $2, $3) as id", [group, a, b],
+      );
+      return rows[0].id;
+    }
+    await as("authenticated", first);
+    await db.query(pick, [group, first, second]);
+    await assert.rejects(db.query(pick, [group, first, second]), { code: "23505" });
+    await assert.rejects(settle(), { code: "42501" });
+    await as("authenticated", second);
+    assert.equal(await count("private_picks"), 0);
+    await as("authenticated", administrator);
+    assert.equal(await count("private_picks"), 0);
+    await as("service_role");
+    assert.equal(await settle(), null);
+    await closeTable();
+    assert.equal(await settle(), null);
+    await db.query(`update tables set status = 'picking', opens_at = now() - interval '100 hours',
+      picks_open_at = now() - interval '4 hours', closes_at = now() + interval '20 hours' where id = $1`, [group]);
+    await as("authenticated", second);
+    await db.query(pick, [group, second, first]);
+    await as("service_role");
+    await closeTable();
+    await db.query("update user_preferences set minimum_age = 26 where user_id = $1", [second]);
+    assert.equal(await settle(), null);
+    await db.query("update user_preferences set minimum_age = 18 where user_id = $1", [second]);
+    const match = await settle();
+    assert.ok(match);
+    assert.equal(await settle(second, first), match);
+    assert.equal(await count("mutual_matches"), 1);
+    const message = "insert into direct_messages (match_id, sender_id, body) values ($1, $2, 'Hello')";
+    await as("authenticated", first);
+    await db.query(message, [match, first]);
+    await as("authenticated", second);
+    assert.equal(await count("direct_messages"), 1);
+    await as("authenticated", outsider);
+    assert.equal(await count("direct_messages"), 0);
+    await assert.rejects(db.query(message, [match, outsider]), { code: "42501" });
+    await as("authenticated", first);
+    await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, second]);
+    await as("authenticated", second);
+    assert.equal(await count("direct_messages"), 0);
+    await assert.rejects(db.query(message, [match, second]), { code: "42501" });
+  });
+
+  await t.test("bookings enforce capacity, preserve idempotency, and limit read access", async () => {
+    async function book() {
+      const { rows } = await db.query<{ id: string; price_paise: number; status: string }>(
+        "select * from confirm_simulated_booking($1, $2)", [experience, request],
+      );
+      return rows[0];
+    }
+    await as("authenticated", first);
+    const booking = await book();
+    assert.equal(booking.price_paise, 24900);
+    assert.equal(booking.status, "simulated_confirmed");
+    assert.equal((await book()).id, booking.id);
+    assert.equal(await count("bookings"), 1);
+    await as("authenticated", second);
+    assert.equal(await count("bookings"), 0);
+    await assert.rejects(book(), { code: "22023" });
+    await as("authenticated", administrator);
+    assert.equal(await count("bookings"), 1);
+    await as("service_role");
+    await assert.rejects(db.query("update bookings set price_paise = 1"), { code: "23514" });
+    await assert.rejects(db.query("update bookings set confirmed_at = null"), { code: "23514" });
+  });
+
+  await t.test("reports are visible to reporters and administrators only", async () => {
+    await as("authenticated", first);
+    await db.query("insert into reports (reporter_id, reported_user_id, reason) values ($1, $2, 'Test report')", [first, second]);
+    assert.equal(await count("reports"), 1);
+    await as("authenticated", second);
+    assert.equal(await count("reports"), 0);
+    await as("authenticated", administrator);
+    assert.equal(await count("reports"), 1);
+  });
+});

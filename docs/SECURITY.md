@@ -23,3 +23,11 @@
 - Keep the Gemini API key and any Supabase secret key server-side. Treat member-submitted text and model output as untrusted. Send approved overlap labels to the model and exclude raw biographies, private picks, relationship preferences, and messages. Validate model output and render it safely.
 - Provide block and report actions before operating with real users. Rate-limit chat, uploads, and AI generation. Record operational events needed for moderation while minimizing personal content.
 - Test direct access and subscribed access as a member, an unrelated authenticated user, and a signed-out user. Include cross-Table identifiers, expired windows, unilateral picks, incompatible reciprocal picks, blocked pairs, and concurrent retries.
+
+## Phase 1 enforcement
+
+- Supabase Auth stores credentials and owns email verification, recovery tokens, and refresh sessions. Next.js uses HttpOnly, SameSite=Lax cookies with Secure enabled on HTTPS origins. Recovery links require confirmation and bind a ten-minute marker to the verified Supabase session.
+- Disable Next.js development logging of Server Function arguments and incoming URLs. Passwords and email-link tokens pass through these requests.
+- The Auth trigger gives each account an owner-only profile. Client updates are limited to profile fields. The onboarding completion timestamp and admin role are trusted writes. The profile schema requires a self-reported age of at least 18 for completed profiles, and private member activity also checks email confirmation and account eligibility.
+- Both members of a blocked pair lose direct-message access. They cannot pick one another or publish new messages or votes in a Table they share after the block takes effect. Table history remains subject to membership policy. Only the block owner can read its record.
+- Private picks are excluded from Realtime. The migrations leave Realtime publication and photo Storage to the phases that implement those flows.

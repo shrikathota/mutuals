@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 0 establishes the product, architecture, security model, business model, and phased implementation plan. The repository has no runnable application or database migrations yet.
+Phase 1 adds a runnable Next.js application, Supabase database migrations, email/password authentication, and protected member and administrator pages. The onboarding page checks completion and serves as the handoff to the Phase 2 questionnaire.
 
 | Document | Purpose |
 | --- | --- |
@@ -16,10 +16,50 @@ Phase 0 establishes the product, architecture, security model, business model, a
 | [Security](docs/SECURITY.md) | Authorization, sensitive data, isolation, and abuse controls |
 | [Business model](docs/BUSINESS_MODEL.md) | Pricing, simulated checkout, and measurement |
 | [Build log](docs/BUILD_LOG.md) | Completed work, verification, and known limitations |
-| [Environment template](.env.example) | Proposed integration variables with empty values |
+| [Environment template](.env.example) | Public configuration and server-only placeholders |
 
-## Configuration
+## Run locally
 
-Phase 0 requires no credentials. When the relevant phases are implemented, create a dedicated Supabase demo project and a separate Supabase project for any real pilot. Apply tracked migrations and configure Auth redirect URLs for localhost and the approved Vercel deployments. Put the appropriate project URL and publishable key in the matching deployment environment. Configure the private photo bucket and Realtime publication through the project's migrations and deployment steps.
+Use Node.js 22 or later, npm, and a running Docker-compatible container engine for local Supabase. The commands below use Supabase CLI 3.5.0. Run them from the repository root in PowerShell.
 
-Set a server-side Gemini API key and a supported model ID when the host integration is added. If trusted background jobs need a Supabase secret key, set it only in their server environment. Set the scheduler secret when the weekly lifecycle endpoint is added. Copy the environment template to a Git-ignored local environment file only after the application scaffold and its ignore rules exist. Keep Preview and demo deployments pointed at isolated synthetic environments.
+```powershell
+npm ci
+npx supabase@3.5.0 start
+npx supabase@3.5.0 migration up
+Copy-Item .env.example .env.local
+npx supabase@3.5.0 status
+```
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` from the local CLI output. Use the local publishable or legacy `anon` API key. Leave `NEXT_PUBLIC_APP_URL` at `http://localhost:3000`. Run `npm run dev` and open [Mutuals](http://localhost:3000). View verification and recovery mail in the local [Mailpit inbox](http://127.0.0.1:54324). The landing page and offline checks also work without Supabase settings.
+
+## Configure a hosted Supabase project
+
+1. In the [Supabase dashboard](https://supabase.com/dashboard), select **New project**, pick an organization and region, and save the generated database password in your password manager. Use a dedicated demo project. Provision a different project for any real pilot.
+2. Copy the project reference from the dashboard URL. Run the following from the repository root as a project owner or developer with migration access. Enter the database password if prompted.
+
+   ```powershell
+   npx supabase@3.5.0 login
+   npx supabase@3.5.0 link --project-ref YOUR_PROJECT_REF
+   npx supabase@3.5.0 db push --remote
+   npx supabase@3.5.0 migration list --remote
+   ```
+
+3. Open **Project Settings → API Keys**. Set `NEXT_PUBLIC_SUPABASE_URL` to the project URL shown in **Connect** and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the project's publishable key or legacy `anon` key. Set `NEXT_PUBLIC_APP_URL` to the application origin, for example `https://your-mutuals-domain.example`. Configure these variables for each Vercel environment and rebuild it. Preview URLs and any synthetic data should use the isolated demo project.
+4. Under **Authentication → Sign In / Providers**, enable the email provider and **Confirm email**, and set the minimum password length to 12. Under **Authentication → URL Configuration**, set **Site URL** to the application origin and add that exact origin to **Redirect URLs**. If this project also serves local development, add `http://localhost:3000`.
+5. Under **Authentication → Email Templates**, copy [confirmation.html](supabase/templates/confirmation.html) into **Confirm signup** and [recovery.html](supabase/templates/recovery.html) into **Reset password**. The templates use the allowed redirect origin and send the recipient to the app's confirmation screen. For external recipients, configure a custom SMTP provider and use email settings that preserve the template link.
+
+Phase 1 uses the signed-in user's Supabase session and requires no service-role or Gemini credential. The three private placeholders in `.env.example` are for later phases. The project setup follows the [Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) and [Supabase password-auth guide](https://supabase.com/docs/guides/auth/passwords).
+
+## Verification
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:routes
+```
+
+Unit tests exercise input validation and account redirects. SQL tests apply the versioned migrations to an isolated PostgreSQL instance via PGlite and check RLS and constraints with synthetic records. The route check starts the built app on an available loopback port and tests signed-out routes.
+
+With a configured Supabase project, register a synthetic account, open its verification email, and confirm the link. Check that `/dashboard` redirects the new account to `/onboarding` and that `/admin` sends an ordinary member to the restricted page. Refresh to check session persistence, then sign out. Request a reset link while signed out, continue from the email, change the password, and sign in with the new password. To verify the admin route locally, use the SQL editor as a database operator and grant an existing verified synthetic account the role with `insert into public.user_roles (user_id, role) values ('YOUR_AUTH_USER_UUID', 'admin');`.
