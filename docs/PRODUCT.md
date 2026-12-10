@@ -6,7 +6,7 @@ After college, young professionals lose the natural social environments that mak
 
 ## Member journey
 
-1. **Join and set up a profile.** Verify the account, confirm age 18+, and enter name, age, gender, optional pronouns, dating and connection preferences, current city, hometown, graduation year, college, professional domain, languages, weekend activities, relationship intentions, a short biography, and a profile photo. Explain which fields Table members can see and how matching uses them.
+1. **Join and set up a profile.** Confirm email access and enter a private date of birth to check age 18+. Complete the four steps covering basics and photo, background and languages, at least three interests, and relationship and connection preferences. Accept the terms, community guidelines, and privacy policy. Save and resume progress at any step.
 2. **Join a weekly cycle.** A member can join one free Table per weekly cycle. An Extra Table Pass allows one additional Table if a suitable seat is available. Each Table begins with exactly six eligible members. Show a clear waiting state when a cohort cannot fill or when an extra seat is unavailable.
 3. **Spend five days at the Table.** The host explains shared overlaps and offers a daily prompt, poll, or activity, with icebreakers personalized from approved shared interests. Members can read and post group messages and vote. The Table screen shows the roster, current day, and applicable deadlines.
 4. **Make private picks on Day 5.** Members can select or deselect fellow Table members during the Day 5 window. At close, a reciprocal and preference-compatible pair gets a single private conversation. Store and exclude blocked or ineligible pairs from match settlement. A member never sees a unilateral pick, its count, or any hint that it was made.
@@ -14,7 +14,7 @@ After college, young professionals lose the natural social environments that mak
 
 ## MVP defaults
 
-- Use a configured campus-independent weekly schedule for each launch market. A Table opens at a recorded time, Day 5 starts four days later, and picks close five days after opening. Display deadlines in member-friendly local time. Group conversation becomes read-only at close. Unlocked private conversations remain available while both participants retain access.
+- The MVP queue targets the next Monday at 19:00 IST. A Table opens at a recorded time, Day 5 starts four days later, and picks close five days after opening. Display deadlines in member-friendly time. Group conversation becomes read-only at close. Unlocked private conversations remain available while both participants retain access.
 - Base grouping on location and explainable overlaps such as interests, college, languages, career domain, or graduation cohort. Use deterministic matching with stable tie-breaking for the MVP. Honor hard eligibility and preferences at allocation where relevant, and recheck pairwise compatibility at settlement.
 - Use warm editorial cards and a cream background (`#F8F5EE`), forest green (`#263D32`), terracotta (`#C97958`), honey (`#E6B86A`), and charcoal (`#252525`). Use dark, readable text on lighter accents. Support narrow screens, keyboard navigation, and clear actionable status messages.
 - Seed a walkthrough with synthetic profiles, one full Table, a Day 5 scenario with reciprocal and unilateral picks, and sample mixers. Use controlled fixture times inside the demo environment so reviewers can exercise the five-day flow in one session.

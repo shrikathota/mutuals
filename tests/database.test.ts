@@ -11,6 +11,7 @@ const group = "00000000-0000-4000-8000-000000000010";
 const experience = "00000000-0000-4000-8000-000000000020";
 const request = "00000000-0000-4000-8000-000000000030";
 const poll = "00000000-0000-4000-8000-000000000040";
+const newMember = "00000000-0000-4000-8000-000000000050";
 const migrations = new URL("../supabase/migrations/", import.meta.url);
 
 test("migrations, data invariants, and row-level authorization", async (t) => {
@@ -27,6 +28,14 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     create function auth.uid() returns uuid language sql stable as
       'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
     grant usage on schema auth to authenticated, service_role;
+    create schema storage;
+    create table storage.buckets (
+      id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]
+    );
+    create table storage.objects (bucket_id text references storage.buckets, name text, primary key (bucket_id, name));
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to authenticated;
+    grant select, insert, update on storage.objects to authenticated;
   `);
   for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
@@ -66,7 +75,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
     );
-    assert.equal(result.rows.length, 23);
+    assert.equal(result.rows.length, 25);
     assert(result.rows.every((row) => row.relrowsecurity));
     await as("anon");
     await assert.rejects(db.query("select * from profiles"), { code: "42501" });
@@ -190,5 +199,58 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.equal(await count("reports"), 0);
     await as("authenticated", administrator);
     assert.equal(await count("reports"), 1);
+  });
+
+  await t.test("drafts are private and resumable, completion checks consent and age, and edits are atomic", async () => {
+    await db.exec("reset role");
+    await db.query("insert into auth.users (id, email_confirmed_at) values ($1, now())", [newMember]);
+    await as("authenticated", newMember);
+    const queue = "select join_weekly_queue() as cycle";
+    await assert.rejects(db.query(queue), { code: "42501" });
+
+    const profile = {
+      name: "Synthetic Member", birthDate: "1998-10-12", gender: "Woman", pronouns: "she/her", bio: "Reading by the window.",
+      city: "Bengaluru", hometown: "Mysuru", college: "Synthetic College", graduationYear: "2020", domain: "Design",
+      languages: ["English", "Kannada"], interests: ["Books", "Music", "Filter coffee"], intention: "friendship_only",
+      connection: "friends", preferredGenders: [], minimumAge: "18", maximumAge: "40", guidelines: true, privacy: true,
+    };
+    const draft = "select save_onboarding_draft($1, $2, $3) as revision";
+    const complete = "select save_member_profile($1, $2, $3, $4) as version";
+    assert.equal((await db.query<{ revision: number }>(draft, [JSON.stringify(profile), 3, 0])).rows[0].revision, 1);
+    assert.equal((await db.query<{ revision: number | null }>(draft, [JSON.stringify(profile), 2, 0])).rows[0].revision, null);
+    await as("authenticated", outsider);
+    assert.equal(await count("onboarding_drafts"), 0);
+    await assert.rejects(db.query("insert into storage.objects (bucket_id, name) values ('profile-photos', $1)", [`${newMember}/profile`]), { code: "42501" });
+    await as("authenticated", newMember);
+    const saved = await db.query<{ step: number }>("select step from onboarding_drafts");
+    assert.equal(saved.rows[0].step, 3);
+    await db.query("insert into storage.objects (bucket_id, name) values ('profile-photos', $1)", [`${newMember}/profile`]);
+    await assert.rejects(db.query(complete, [JSON.stringify({ ...profile, birthDate: "2020-01-01" }), true, 1, null]), { code: "22023" });
+    await assert.rejects(db.query(complete, [JSON.stringify({ ...profile, privacy: false }), true, 1, null]), { code: "22023" });
+    const completed = await db.query<{ version: Date }>(complete, [JSON.stringify(profile), true, 1, null]);
+    assert.ok(completed.rows[0].version);
+    assert.equal(await count("onboarding_drafts"), 0);
+    assert.equal(await count("consent_records"), 2);
+    assert.equal(await count("user_interests"), 3);
+    assert.deepEqual((await db.query(queue)).rows, (await db.query(queue)).rows);
+    const version = await db.query<{ version: string }>("select updated_at::text as version from profiles");
+    await db.query(complete, [JSON.stringify({ ...profile, city: "Pune", bio: "Updated bio", interests: ["Books", "Cinema", "Art"] }), false, 0, version.rows[0].version]);
+    assert.equal((await db.query<{ biography: string }>("select biography from profiles")).rows[0].biography, "Updated bio");
+    assert.equal(await count("consent_records"), 2);
+    assert.equal(await count("table_queue"), 1);
+    assert.equal((await db.query<{ market: string }>("select market from table_queue")).rows[0].market, "pune");
+  });
+
+  await t.test("Table peers only receive opted-in roster details", async () => {
+    await db.exec("reset role");
+    await db.query("update profiles set pronouns = 'they/them' where user_id = $1", [second]);
+    await db.query("delete from blocked_users where blocker_id = $1 and blocked_id = $2", [first, second]);
+    await as("authenticated", second);
+    await db.query("insert into member_settings (user_id, share_pronouns, share_hometown) values ($1, false, true)", [second]);
+    await as("authenticated", first);
+    const readPeople = "select pronouns, hometown from my_table_people($1)";
+    assert.deepEqual((await db.query(readPeople, [group])).rows, [{ pronouns: null, hometown: "Test Town" }]);
+    await as("authenticated", outsider);
+    assert.deepEqual((await db.query(readPeople, [group])).rows, []);
   });
 });

@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-10 · Phase 2 · Landing, onboarding, profile, and dashboard
+
+- Built the public landing page, original six-person SVG, weekly journey and FAQ, and linked privacy, terms, and contact pages.
+- Added four-step onboarding with saved drafts, adult date-of-birth validation, private photo uploads, documented consent, and atomic completion. Added editable profiles, interests, and connection preferences.
+- Added the member dashboard and navigation with an IST cycle countdown, persistent weekly queue, overlap summary, notifications, experience listings, and match summaries. Added sharing and alert preferences, blocked members, sign-out, and password-confirmed deletion.
+- Passed ESLint, strict TypeScript, all 15 automated tests, the production build, and production HTTP route checks. Both Phase 2 migrations applied to local Supabase. SQL tests covered draft ownership and revision conflicts, age and consent, atomic profile writes, roster visibility, and queue consistency after city edits.
+- Verified the end-to-end flow in Chrome using a synthetic account and local Mailpit and Supabase Storage. Checked responsive landing and dashboard layouts, rejected a mislabeled photo and an underage date of birth, uploaded a valid photo, resumed a saved draft, completed onboarding, joined the queue, and persisted profile and setting edits. Confirmed that password-confirmed deletion removed the Auth account, profile, and Storage object.
+- Automatic Table allocation, group activity, direct messaging, and ticket checkout remain in later phases. Hosted deletion requires a server-side service role key. A support inbox can be configured separately.
+
 ## 2026-12-10 · Phase 1 · Project foundation, database, and authentication
 
 - Initialized Next.js App Router, strict TypeScript, Tailwind CSS, ESLint, shadcn/ui primitives, Lucide React, Zod, React Hook Form, and Supabase SSR and JavaScript clients. Added the Mutuals landing page, auth forms, and responsive member shell.

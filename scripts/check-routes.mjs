@@ -37,6 +37,9 @@ try {
 
   for (const [path, destination] of [
     ["/dashboard", "/login"],
+    ["/dashboard/profile/edit", "/login"],
+    ["/dashboard/settings", "/login"],
+    ["/dashboard/table", "/login"],
     ["/onboarding", "/login"],
     ["/admin", "/login"],
     ["/reset-password", "/forgot-password"],
@@ -46,7 +49,7 @@ try {
     assert.equal(response.status, 307, path);
     assert.equal(new URL(response.headers.get("location"), base).pathname, destination);
   }
-  for (const path of ["/login", "/register", "/forgot-password", "/auth/invalid-link"]) {
+  for (const path of ["/login", "/register", "/forgot-password", "/auth/invalid-link", "/privacy", "/terms", "/contact"]) {
     assert.equal((await get(path)).status, 200, path);
   }
   console.log("PASS: production HTTP route protection, email-link handling, and public entry points.");

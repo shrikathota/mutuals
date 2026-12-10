@@ -31,3 +31,10 @@
 - The Auth trigger gives each account an owner-only profile. Client updates are limited to profile fields. The onboarding completion timestamp and admin role are trusted writes. The profile schema requires a self-reported age of at least 18 for completed profiles, and private member activity also checks email confirmation and account eligibility.
 - Both members of a blocked pair lose direct-message access. They cannot pick one another or publish new messages or votes in a Table they share after the block takes effect. Table history remains subject to membership policy. Only the block owner can read its record.
 - Private picks are excluded from Realtime. The migrations leave Realtime publication and photo Storage to the phases that implement those flows.
+
+## Phase 2 enforcement
+
+- Date of birth stays owner-only. The app and the profile completion transaction check the 18+ requirement. Email verification continues to confirm inbox access. No identity verification badge is shown.
+- Photo Storage is private and restricted to the account's generated object name. Storage enforces the MIME allowlist and 2 MB cap. The server also checks the file signature before upload. Signed previews expire after 15 minutes.
+- Account deletion asks for the existing password and explicit confirmation before the server removes the fixed Storage object and deletes the Auth account. Foreign keys cascade through member data. A failed Auth deletion leaves the account active and the operation can be retried. Enable the service key only in the deployment's server environment.
+- Roster reads return display names and optional pronouns and hometown according to the member's settings. They exclude blocked pairs. Private birth dates, emails and preferences are outside this projection.

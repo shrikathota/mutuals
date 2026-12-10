@@ -8,7 +8,7 @@ Use PostgreSQL migrations as the schema source of truth. Use Supabase Auth for s
 
 ## Data model
 
-Phase 1 establishes the database in two versioned migrations under [supabase/migrations](../supabase/migrations). The first defines the 23 application tables and their relationships. The second adds Auth profile provisioning, RLS, explicit grants, and scoped database functions. Auth credentials live in Supabase Auth. Membership, preference, and entitlement checks use database state.
+The first two versioned migrations under [supabase/migrations](../supabase/migrations) establish 23 application tables, Auth profile provisioning, RLS, explicit grants, and scoped database functions. Phase 2 adds onboarding drafts, member settings, the photo bucket, consent writes, and dashboard queries. Auth credentials live in Supabase Auth.
 
 | Data | Invariants and access |
 | --- | --- |
@@ -38,10 +38,17 @@ Phase 1 establishes the database in two versioned migrations under [supabase/mig
 | --- | --- | --- |
 | 0. Repository and plan | Permanent project instructions, product, architecture, security, business model, build log, and environment template. | Review scope, links, configuration placeholders, Git state, and documentation diff. |
 | 1. Foundation, database, and Auth | Scaffold App Router, shared design system, environment validation, checks, 23 database entities, RLS, and Supabase SSR email/password authentication. | Lint, types, build, signed-out route checks, and database constraint tests pass. |
-| 2. Onboarding and data isolation | Implement the profile questionnaire, adult attestation, consent capture, profile completion, private photo storage, and isolated synthetic fixtures. | An adult can complete onboarding. Underage and incomplete users cannot enter Tables. Owner, outsider, and demo-isolation tests pass. |
+| 2. Public site and member setup | Build the landing page, four-step profile questionnaire, adult date-of-birth check, consent, private photo storage, profile and settings pages, and dashboard. | An adult can resume and complete onboarding, edit their profile, and join the queue. Unauthorized profile and photo access are denied. |
 | 3. Weekly Tables and group experience | Implement eligibility queues, explainable allocation, five-day Table navigation, messages, polls, and host prompts with fallback. | A retry cannot duplicate seats or start an undersized Table. Members can interact via authorized Realtime. Host features still work when Gemini is unavailable. |
 | 4. Private picks and conversations | Implement Day 5 selection, idempotent match settlement, private chat, and block and report controls. | Single picks remain private. Compatible reciprocal picks create exactly one conversation. Incompatible, blocked, and unauthorized participants cannot access a conversation. |
 | 5. Experiences and simulated commerce | Implement discovery, event reservations, Extra Table Passes, simulated checkout, and Recharts reporting. | Concurrent retries cannot oversell seats or duplicate entitlements. Free access and simulated price labels are clear. |
 | 6. Demo and deployment | Deploy isolated synthetic fixtures, verify the reviewer walkthrough, and document deployment and operation. | A reviewer can complete the synthetic flow from onboarding to match and mixer booking. Production build, deployed smoke checks, RLS integration checks, and secret scan are recorded. |
 
 Run lint, `tsc --noEmit` or its project script, applicable tests, and a production build at each implementation phase. Prioritize database integration tests for authorization, timing, retries, and concurrency, plus browser smoke checks for the core journey. See the [build log](BUILD_LOG.md) for executed checks.
+
+## Phase 2 member flows
+
+- Onboarding drafts use revision checks for concurrent tabs. A single profile transaction sets completion, replaces interests and languages, updates connection preferences, records both document consents, and removes the draft. Profile edits use the profile update timestamp as a version check.
+- The private bucket allows one generated path per Auth user. App uploads validate allowed type, size, and signature. The owner receives a short-lived signed preview URL.
+- Weekly queue cutoff is Monday at 19:00 Asia/Kolkata. A database function computes the next opening, gates entry on verified adult onboarding, and upserts the user's city for that cycle. Profile city edits update an existing entry for the upcoming cycle. The dashboard uses the same clock calculation. Phase 3 will allocate Tables from the queue.
+- Dashboard reads use the member session. Limited projections expose match display names, blocked member display names, and Table peers' opt-in profile fields using relationship and membership checks.

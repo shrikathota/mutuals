@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 1 adds a runnable Next.js application, Supabase database migrations, email/password authentication, and protected member and administrator pages. The onboarding page checks completion and serves as the handoff to the Phase 2 questionnaire.
+Phase 2 adds the public site, four-step onboarding, private profile photos, profile editing, settings, and the member dashboard. The dashboard accepts eligible weekly queue entries and displays any assigned Table. Automatic Table allocation and group interaction begin in Phase 3.
 
 | Document | Purpose |
 | --- | --- |
@@ -48,7 +48,7 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.loca
 4. Under **Authentication → Sign In / Providers**, enable the email provider and **Confirm email**, and set the minimum password length to 12. Under **Authentication → URL Configuration**, set **Site URL** to the application origin and add that exact origin to **Redirect URLs**. If this project also serves local development, add `http://localhost:3000`.
 5. Under **Authentication → Email Templates**, copy [confirmation.html](supabase/templates/confirmation.html) into **Confirm signup** and [recovery.html](supabase/templates/recovery.html) into **Reset password**. The templates use the allowed redirect origin and send the recipient to the app's confirmation screen. For external recipients, configure a custom SMTP provider and use email settings that preserve the template link.
 
-Phase 1 uses the signed-in user's Supabase session and requires no service-role or Gemini credential. The three private placeholders in `.env.example` are for later phases. The project setup follows the [Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) and [Supabase password-auth guide](https://supabase.com/docs/guides/auth/passwords).
+The Phase 2 migration provisions the private `profile-photos` bucket and its access policies. Keep Storage enabled in a local stack. To enable password-confirmed self-service account deletion, set the server-only `SUPABASE_SERVICE_ROLE_KEY` from the project's **API Keys** page (or from local CLI status for a local test). Set `MUTUALS_SUPPORT_EMAIL` to your real support inbox if one is available. The standard member flows use the signed-in user's session. Gemini settings are reserved for a later phase. [Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) · [Supabase password-auth guide](https://supabase.com/docs/guides/auth/passwords)
 
 ## Verification
 
@@ -63,3 +63,9 @@ npm run test:routes
 Unit tests exercise input validation and account redirects. SQL tests apply the versioned migrations to an isolated PostgreSQL instance via PGlite and check RLS and constraints with synthetic records. The route check starts the built app on an available loopback port and tests signed-out routes.
 
 With a configured Supabase project, register a synthetic account, open its verification email, and confirm the link. Check that `/dashboard` redirects the new account to `/onboarding` and that `/admin` sends an ordinary member to the restricted page. Refresh to check session persistence, then sign out. Request a reset link while signed out, continue from the email, change the password, and sign in with the new password. To verify the admin route locally, use the SQL editor as a database operator and grant an existing verified synthetic account the role with `insert into public.user_roles (user_id, role) values ('YOUR_AUTH_USER_UUID', 'admin');`.
+
+For a Phase 2 smoke test, upload a test JPEG, PNG or WebP under 2 MB, save a partial profile, and reload to resume. Verify that a date of birth under 18 is rejected, then complete all four steps and record both consents. Join the weekly queue, edit an interest and a connection preference, and reload to verify both. Test account deletion with a disposable local account and the local deletion key configured.
+
+## Visual assets
+
+The six-person Table illustration is original inline SVG. The UI uses the existing open-source DM Sans and Fraunces fonts from Fontsource and Lucide icons. It uses no stock photos or third-party portrait illustrations.

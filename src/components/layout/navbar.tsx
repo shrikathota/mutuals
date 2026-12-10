@@ -3,8 +3,8 @@ import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Brand() {
-  return <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl font-semibold text-primary">
-    <Sprout className="size-5 text-ring" aria-hidden="true" /> Mutuals
+  return <Link href="/" aria-label="Mutuals home" className="inline-flex min-h-11 items-center gap-2 font-serif text-[1.75rem] font-semibold leading-none tracking-tight text-primary">
+    <Sprout className="size-5 text-ring" aria-hidden="true" /> mutuals.
   </Link>;
 }
 

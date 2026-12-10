@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { accessRedirect } from "./access";
 
-const getVerifiedUser = cache(async () => {
+export const getVerifiedUser = cache(async () => {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const { data } = await supabase.auth.getUser();
   return data.user?.email_confirmed_at ? { supabase, user: data.user } : null;
 });
 
-export async function checkAccess(area: Parameters<typeof accessRedirect>[0]) {
+export const checkAccess = cache(async (area: Parameters<typeof accessRedirect>[0]) => {
   const current = await getVerifiedUser();
   if (!current) {
     const destination = accessRedirect(area, null);
@@ -37,4 +37,11 @@ export async function checkAccess(area: Parameters<typeof accessRedirect>[0]) {
     admin: false,
   });
   if (destination) redirect(destination);
+});
+
+export async function requireMember(area: "onboarding" | "dashboard") {
+  await checkAccess(area);
+  const current = await getVerifiedUser();
+  if (!current) redirect("/login");
+  return current;
 }
