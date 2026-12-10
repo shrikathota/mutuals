@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 4 adds a persisted Table Host, Gemini with a deterministic fallback, five daily activities, a Day 4 poll, and group chat with Supabase Realtime. Private selection and individual conversations remain a later phase.
+Phase 5 adds double-blind Day 5 picks, a mutual match reveal, and private Realtime conversations with unmatch, block, and report controls.
 
 | Document | Purpose |
 | --- | --- |
@@ -81,3 +81,7 @@ Apply the Phase 3 migrations to the intended Supabase project. Set `SUPABASE_SER
 1. Create a **separate, empty** Supabase project. Apply the tracked migrations. Run [enable.sql](supabase/demo/enable.sql) as a database operator in that project only.
 2. Point an isolated environment file or deployment at the demo project. Set `MUTUALS_DEMO_MODE=true`, its server-only service role key, and a synthetic `MUTUALS_DEMO_PASSWORD` of at least 12 characters. The fixture script uses that password to provision the six reserved demo accounts. Configure the app Auth URL normally.
 3. Run `node --env-file=.env.local scripts/seed-demo.mjs` with that environment file. Sign in as `seat1@mutuals-demo.example`, open the synthetic Table, and use **Move synthetic Table to Day 5**. The other five seats are ordinary synthetic users. The seeded Table and its clock stay inside the dedicated demo project.
+4. As seat 1 (Ari), open **Make private picks**, select Dev, and submit. Open **Connections** and verify that it is empty. In a separate browser profile sign in as `seat2@mutuals-demo.example` (Dev) with the same synthetic password. Confirm that Dev sees no connection or incoming pick. Select Ari and submit. Open **Connections**, select the match reveal, and open the private conversation in both browsers. Send a message and verify that it arrives in the other browser without reloading.
+5. To verify concurrent reciprocal submissions on fresh seats 3 and 4, run `node --env-file=.env.local scripts/check-private-connections.mjs` against the disposable seeded project. The check creates a synthetic match and closes it with a block. For a clean rerun, use a fresh demo workspace.
+
+Apply `20261210100900_private_picks.sql` and `20261210101000_private_conversations.sql` before deploying Phase 5. In the Supabase Realtime settings, turn off **Allow public access**. No additional credentials are required for the Phase 5 member flows. [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)

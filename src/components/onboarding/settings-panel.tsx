@@ -18,6 +18,7 @@ const options = [
     ["share_pronouns", "Share pronouns", "Show your pronouns to people seated at your Table."],
     ["share_hometown", "Share hometown", "Show your hometown to people seated at your Table."],
     ["share_table_overlaps", "Share activities and languages", "Include an activity or language in your Table’s overlap summary when another member opts in and shares it too."],
+    ["share_profile_summary", "Share your short bio", "Show your short bio to members eligible to choose you on Day 5 and to people you mutually connect with."],
     ["share_host_context", "Use shared overlaps with Gemini", "Allow Google’s Gemini service to use approved overlap labels and group counts when at least two members opt in to both sharing settings."],
   ] },
 ] satisfies { heading: string; items: [keyof MemberSettings, string, string][] }[];

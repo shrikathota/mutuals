@@ -35,9 +35,14 @@ export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeo
           <Countdown startsAt={timing.target} renderedAt={now} />
         </div>}
       </div>
-      {timing.phase !== "cancelled" && <Button className="mt-5 bg-card text-primary" asChild variant="ghost">
-        <Link href={`/dashboard/table/${table.id}/chat`}><MessageCircle aria-hidden="true" /> {open ? "Open group chat" : "View group chat"} <ArrowUpRight aria-hidden="true" /></Link>
-      </Button>}
+      <div className="mt-5 flex flex-wrap gap-2">
+        {timing.phase !== "cancelled" && <Button className="bg-card text-primary" asChild variant="ghost">
+          <Link href={`/dashboard/table/${table.id}/chat`}><MessageCircle aria-hidden="true" /> {open ? "Open group chat" : "View group chat"} <ArrowUpRight aria-hidden="true" /></Link>
+        </Button>}
+        {timing.phase === "picking" && <Button asChild variant="ghost" className="bg-honey text-primary">
+          <Link href={`/dashboard/table/${table.id}/picks`}>Make private picks</Link>
+        </Button>}
+      </div>
     </section>
 
     <section aria-labelledby="table-seats" className="rounded-3xl border border-border bg-card p-6">

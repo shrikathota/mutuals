@@ -9,6 +9,10 @@ const connectionSchema = z.object({ topic: z.string(), token: z.string(), expire
 type ConnectionStatus = "connecting" | "live" | "paused" | "closed";
 
 export function useTableLive(id: string, enabled: boolean, onChange: () => void) {
+  return useLiveChannel(`/api/tables/${id}/realtime`, "table-changed", enabled, onChange);
+}
+
+export function useLiveChannel(endpoint: string, event: string, enabled: boolean, onChange: () => void) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
 
@@ -28,7 +32,7 @@ export function useTableLive(id: string, enabled: boolean, onChange: () => void)
     async function connect() {
       try {
         if (!client) throw new Error("Missing Realtime configuration");
-        const result = await fetch(`/api/tables/${id}/realtime`, { cache: "no-store", signal: controller.signal });
+        const result = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
         if (!result.ok) throw new Error("No authorization for this channel");
         const { topic, token, expiresAt } = connectionSchema.parse(await result.json());
         if (controller.signal.aborted) return;
@@ -36,7 +40,7 @@ export function useTableLive(id: string, enabled: boolean, onChange: () => void)
         if (controller.signal.aborted) return;
         if (!channel) {
           channel = client.channel(topic, { config: { private: true } })
-            .on("broadcast", { event: "table-changed" }, signal)
+            .on("broadcast", { event }, signal)
             .subscribe((state) => {
               if (controller.signal.aborted) return;
               setStatus(state === "SUBSCRIBED" ? "live" : "paused");
@@ -66,7 +70,7 @@ export function useTableLive(id: string, enabled: boolean, onChange: () => void)
       window.clearTimeout(reconcile);
       if (client && channel) void client.removeChannel(channel);
     };
-  }, [id, enabled, onChange, attempt]);
+  }, [endpoint, event, enabled, onChange, attempt]);
 
   return {
     status: enabled ? status : "closed",

@@ -78,7 +78,7 @@ export function ConnectionsPanel({ items, preview = false }: { items: Connection
   return <Panel title={preview ? "Recent connections" : "Your mutual connections"} href={preview ? "/dashboard/connections" : undefined} linkLabel="See connections">
     {items.length ? <ul className="divide-y divide-border">
       {items.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-        <p className="font-semibold text-primary">{item.display_name}</p>
+        <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={`/dashboard/connections/${item.id}`}>{item.display_name}</Link>
         <time dateTime={item.connected_at} className="text-sm text-muted">{localDate.format(new Date(item.connected_at))}</time>
       </li>)}
     </ul> : <div className="space-y-4">

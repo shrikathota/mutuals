@@ -125,56 +125,130 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.query("delete from blocked_users where blocked_id = $1", [second]);
   });
 
-  await t.test("picks stay private and only compatible mutual pairs unlock one conversation", async () => {
-    const pick = "insert into private_picks (table_id, picker_id, target_id) values ($1, $2, $3)";
-    async function closeTable() {
-      await db.query(`update tables set status = 'completed', opens_at = now() - interval '121 hours',
-        picks_open_at = now() - interval '25 hours', closes_at = now() - interval '1 hour' where id = $1`, [group]);
-    }
-    async function settle(a = first, b = second) {
-      const { rows } = await db.query<{ id: string | null }>(
-        "select record_mutual_match($1, $2, $3) as id", [group, a, b],
-      );
-      return rows[0].id;
-    }
-    await as("authenticated", first);
-    await db.query(pick, [group, first, second]);
-    await assert.rejects(db.query(pick, [group, first, second]), { code: "23505" });
-    await assert.rejects(settle(), { code: "42501" });
-    await as("authenticated", second);
-    assert.equal(await count("private_picks"), 0);
-    await as("authenticated", administrator);
-    assert.equal(await count("private_picks"), 0);
+  await t.test("Day 5 submissions are double-blind and create one compatible reciprocal connection", async () => {
+    const submit = async (seats: number[]) =>
+      (await db.query<{ saved: boolean }>("select submit_private_picks($1, $2) as saved", [group, seats])).rows[0].saved;
+    const options = () => db.query<{ seat: number; biography: string | null; selected: boolean; shared_overlaps: string[] }>(
+      "select * from my_pick_options($1)", [group],
+    );
+    const connections = () => db.query<{ id: string }>("select id from my_connection_cards()");
+
     await as("service_role");
-    assert.equal(await settle(), null);
-    await closeTable();
-    assert.equal(await settle(), null);
+    await db.query(`update tables set status = 'active', opens_at = now() - interval '72 hours',
+      picks_open_at = now() + interval '24 hours', closes_at = now() + interval '48 hours' where id = $1`, [group]);
+    await as("authenticated", first);
+    assert.equal(await submit([2]), false);
+    assert.equal((await options()).rows.length, 0);
+    await as("service_role");
     await db.query(`update tables set status = 'picking', opens_at = now() - interval '100 hours',
       picks_open_at = now() - interval '4 hours', closes_at = now() + interval '20 hours' where id = $1`, [group]);
-    await as("authenticated", second);
-    await db.query(pick, [group, second, first]);
-    await as("service_role");
-    await closeTable();
-    await db.query("update user_preferences set minimum_age = 26 where user_id = $1", [second]);
-    assert.equal(await settle(), null);
-    await db.query("update user_preferences set minimum_age = 18 where user_id = $1", [second]);
-    const match = await settle();
-    assert.ok(match);
-    assert.equal(await settle(second, first), match);
-    assert.equal(await count("mutual_matches"), 1);
-    const message = "insert into direct_messages (match_id, sender_id, body) values ($1, $2, 'Hello')";
+    await db.query("insert into user_interests (user_id, interest) values ($1, 'Badminton'), ($2, 'badminton')", [first, second]);
+
     await as("authenticated", first);
-    await db.query(message, [match, first]);
+    assert.equal(await submit([1]), false);
+    assert.equal(await submit([3]), false);
+    assert.equal(await submit([2, 2]), false);
+    assert.equal(await submit([]), true);
+    assert.equal(await submit([2]), true);
+    assert.equal(await submit([2]), true);
+    assert.deepEqual((await options()).rows.map(({ seat, selected, biography, shared_overlaps }) =>
+      ({ seat, selected, biography, shared_overlaps })), [{ seat: 2, selected: true, biography: null, shared_overlaps: [] }]);
+    await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
+    await assert.rejects(db.query("select record_mutual_match($1, $2, $3)", [group, first, second]), { code: "42501" });
+
     await as("authenticated", second);
-    assert.equal(await count("direct_messages"), 1);
+    assert.equal((await options()).rows[0].selected, false);
+    assert.equal((await connections()).rows.length, 0);
+    assert.equal(await count("notifications"), 0);
+    await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
+
     await as("authenticated", outsider);
-    assert.equal(await count("direct_messages"), 0);
-    await assert.rejects(db.query(message, [match, outsider]), { code: "42501" });
+    assert.equal(await submit([1]), false);
+    assert.equal((await options()).rows.length, 0);
+    await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
+    await as("authenticated", administrator);
+    await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
+    await as("service_role");
+    await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
+    await db.query("update user_preferences set minimum_age = 26 where user_id = $1", [second]);
+
     await as("authenticated", first);
     await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, second]);
     await as("authenticated", second);
+    assert.equal(await submit([1]), false);
+    assert.equal((await options()).rows.length, 0);
+    await as("authenticated", first);
+    await db.query("delete from blocked_users where blocked_id = $1", [second]);
+    await as("authenticated", second);
+    assert.equal(await submit([1]), true);
+    assert.equal((await connections()).rows.length, 0);
+    await as("service_role");
+    await db.query(`update user_preferences set minimum_age = 18, connection_intents = '{dating}',
+      relationship_intents = case when user_id = $1 then '{long_term}'::public.relationship_intent[] else '{open_to_explore}'::public.relationship_intent[] end
+      where user_id in ($1, $2)`, [first, second]);
+    await as("authenticated", second);
+    assert.equal(await submit([1]), true);
+    assert.equal((await connections()).rows.length, 0);
+    await as("service_role");
+    await db.query("update user_preferences set relationship_intents = '{long_term}' where user_id = $1", [second]);
+    await as("authenticated", second);
+    await db.query("insert into member_settings (user_id, share_profile_summary, share_table_overlaps) values ($1, true, true) on conflict (user_id) do update set share_profile_summary = true, share_table_overlaps = true", [second]);
+    assert.equal(await submit([1]), true);
+    assert.equal(await submit([1]), true);
+    const match = (await connections()).rows[0].id;
+    assert.equal(await count("mutual_matches"), 1);
+    assert.equal(await count("notifications"), 1);
+    await as("authenticated", first);
+    await db.query("insert into member_settings (user_id, share_table_overlaps) values ($1, true) on conflict (user_id) do update set share_table_overlaps = true", [first]);
+    assert.equal((await connections()).rows[0].id, match);
+    assert.equal(await count("notifications"), 1);
+    const detail = await db.query<{ shared_overlaps: string[]; profiles: { biography: string }[] }>("select * from my_connection_detail($1)", [match]);
+    assert.deepEqual(detail.rows[0].shared_overlaps, ["Activity: Badminton"]);
+    assert.equal(detail.rows[0].profiles[1].biography, "Synthetic profile");
+
+    const send = async (body: string) => (await db.query<{ sent: boolean }>(
+      "select send_private_message($1, $2, $3) as sent", [match, body, request],
+    )).rows[0].sent;
+    const topic = () => db.query<{ topic: string | null }>("select my_live_connection_topic($1) as topic", [match]);
+    const feed = () => db.query("select * from read_private_feed($1)", [match]);
+    assert.equal(await send("   "), false);
+    assert.equal(await send("a".repeat(2001)), false);
+    assert.equal(await send("Hello"), true);
+    assert.equal(await send("Hello"), true);
+    assert.equal(await count("direct_messages"), 1);
+    await assert.rejects(db.query("insert into direct_messages (match_id, sender_id, body) values ($1, $2, 'Hello')",
+      [match, first]), { code: "42501" });
+    const ownTopic = (await topic()).rows[0].topic;
+    await db.query("select set_config('request.realtime.topic', $1, false)", [ownTopic]);
+    const signal = await db.query("select event, payload, private from realtime.messages");
+    assert.deepEqual(signal.rows, [{ event: "connection-changed", payload: {}, private: true }]);
+    await as("authenticated", second);
+    assert.equal((await feed()).rows.length, 1);
+    assert.equal((await db.query("select * from realtime.messages")).rows.length, 0);
+    await as("authenticated", outsider);
+    assert.equal((await feed()).rows.length, 0);
+    assert.equal((await topic()).rows[0].topic, null);
+    assert.equal((await db.query("select * from my_connection_detail($1)", [match])).rows.length, 0);
+    assert.equal(await send("No access"), false);
     assert.equal(await count("direct_messages"), 0);
-    await assert.rejects(db.query(message, [match, second]), { code: "42501" });
+    await as("authenticated", second);
+    assert.equal((await db.query<{ closed: boolean }>("select close_connection($1, 'report', 'Synthetic concern') as closed", [match])).rows[0].closed, true);
+    assert.equal(await count("reports"), 1);
+    await as("authenticated", first);
+    assert.equal(await count("reports"), 0);
+    assert.equal((await feed()).rows.length, 0);
+    assert.equal(await send("Closed"), false);
+    assert.equal((await connections()).rows.length, 0);
+    await db.exec("reset role");
+    await db.query("delete from reports where match_id = $1", [match]);
+    await db.query("delete from member_settings where user_id in ($1, $2)", [first, second]);
+    await db.query("delete from user_interests where user_id in ($1, $2)", [first, second]);
+    await db.query(`update user_preferences set connection_intents = '{friendship}', relationship_intents = '{}'
+      where user_id in ($1, $2)`, [first, second]);
+    await db.query(`update tables set status = 'completed', opens_at = now() - interval '121 hours',
+      picks_open_at = now() - interval '25 hours', closes_at = now() - interval '1 hour' where id = $1`, [group]);
+    await as("authenticated", first);
+    assert.equal(await submit([2]), false);
   });
 
   await t.test("bookings enforce capacity, preserve idempotency, and limit read access", async () => {

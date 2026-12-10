@@ -50,7 +50,7 @@ export async function readProfile(supabase: MemberClient, userId: string, includ
 
 export async function readSettings(supabase: MemberClient, userId: string) {
   const { data, error } = await supabase.from("member_settings")
-    .select("table_alerts,experience_alerts,share_pronouns,share_hometown,share_table_overlaps,share_host_context").eq("user_id", userId).maybeSingle();
+    .select("table_alerts,experience_alerts,share_pronouns,share_hometown,share_table_overlaps,share_host_context,share_profile_summary").eq("user_id", userId).maybeSingle();
   if (error) throw new Error("Could not load your settings.");
   return data ?? defaultSettings;
 }

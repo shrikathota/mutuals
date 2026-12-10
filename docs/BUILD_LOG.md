@@ -1,5 +1,15 @@
 # Build log
 
+## 2026-12-10 · Phase 5 · Private picks and messaging
+
+- Added Day 5 private choices, including the option to choose nobody, with consented profile summaries and overlap labels. A transactional save validates membership, deadlines, safety rules, and both sets of preferences. It creates one canonical match and one notification per participant on an eligible reciprocal choice.
+- Added a mutual reveal, the Connections dashboard, and paginated private chat. Unmatch, block, and report close conversation access for both participants. A closed pair stays closed across retries and later Tables.
+- Removed raw pick access from application roles. Private messages use participant-scoped database reads and writes. Recipient-specific Realtime channels carry empty change notices. Added a privacy toggle for showing a short bio on Day 5 and in mutual connections.
+- Passed the 30 automated tests, including out-of-window, self and nonmember submissions, unauthorized pick and message reads, invalid messages, preference mismatches, message retries, and closed access. A separate local Supabase check exercised concurrent reciprocal submissions, deduplication, and post-block denial.
+- Passed ESLint, strict TypeScript, the production build, and the production HTTP route checks, including signed-out denial for pick, conversation, and private Realtime access.
+- Verified the two-account Day 5 walkthrough on a mobile Chrome viewport with isolated synthetic users. One-sided picks stayed private, reciprocal picks opened a match, messages arrived without reloading, earlier messages paginated, and unmatching closed access in the other browser.
+- Hosted operation requires both Phase 5 migrations and private-only Realtime. Verification used local Supabase and synthetic accounts.
+
 ## 2026-12-10 · Phase 4 · Table Host and live group interactions
 
 - Added a server-only Google Gen AI integration with explicit provider consent, a canonical overlap allowlist, Zod-validated plans, and deterministic local fallback copy. Host titles, welcome messages, five prompts, provenance, and optional polls persist in Supabase.

@@ -37,6 +37,9 @@ export type ExperienceRow = {
   id: string; title: string; description: string; city: string; venue: string; starts_at: string; price_paise: number; is_published: boolean;
 };
 export type ConnectionRow = { id: string; display_name: string; connected_at: string };
+export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_message_at: string | null };
+export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
+export type PickOption = Omit<ConnectionProfile, "is_self"> & { seat: number; shared_overlaps: string[]; selected: boolean };
 export type NotificationRow = {
   id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed";
   body: string; read_at: string | null; created_at: string;
@@ -78,6 +81,17 @@ export type AccountDatabase = {
       next_table_cycle: { Args: Record<never, never>; Returns: { cycle_start: string; starts_at: string }[] };
       join_weekly_queue: { Args: Record<never, never>; Returns: string };
       my_connections: { Args: Record<never, never>; Returns: ConnectionRow[] };
+      my_pick_options: { Args: { target_table: string }; Returns: PickOption[] };
+      submit_private_picks: { Args: { target_table: string; chosen_seats: number[] }; Returns: boolean };
+      my_connection_cards: { Args: Record<never, never>; Returns: ConnectionCard[] };
+      my_connection_detail: { Args: { target_match: string }; Returns: { id: string; connected_at: string; shared_overlaps: string[]; profiles: unknown }[] };
+      my_live_connection_topic: { Args: { target_match: string }; Returns: string | null };
+      close_connection: { Args: { target_match: string; operation: string; reason?: string }; Returns: boolean };
+      send_private_message: { Args: { target_match: string; message: string; client_request: string }; Returns: boolean };
+      read_private_feed: {
+        Args: { target_match: string; before_at?: string; before_id?: string; page_size?: number };
+        Returns: Omit<TableChatMessage, "kind">[];
+      };
       my_blocked_members: { Args: Record<never, never>; Returns: { id: string; display_name: string }[] };
       my_table_people: { Args: { target_table: string }; Returns: { display_name: string; pronouns: string | null; hometown: string | null; seat: number }[] };
       current_table_cycle: { Args: Record<never, never>; Returns: { cycle_start: string; opens_at: string; allocation_ends_at: string }[] };

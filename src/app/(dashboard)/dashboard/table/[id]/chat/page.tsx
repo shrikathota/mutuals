@@ -26,6 +26,8 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
     <ul aria-label="Table members" className="mb-5 flex flex-wrap gap-2">
       {seats.map((seat) => <li key={seat.seat} className="rounded-full border border-border bg-card px-3 py-1 text-sm text-primary">{seat.is_self ? "You" : seat.display_name}</li>)}
     </ul>
+    {timing.phase === "picking" && <Link href={`/dashboard/table/${table.id}/picks`}
+      className="mb-4 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary hover:underline">Make private picks</Link>}
     <TableInteractions key={activity.day ?? timing.phase} id={table.id} initial={activity} host={host}
       initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
     <Link className="mt-5 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}#table-seats`}>Member and safety controls</Link>
