@@ -15,6 +15,6 @@ After college, young professionals lose the natural social environments that mak
 ## MVP defaults
 
 - The MVP queue targets the next Monday at 19:00 IST. A Table opens at a recorded time, Day 5 starts four days later, and picks close five days after opening. Display deadlines in member-friendly time. Group conversation becomes read-only at close. Unlocked private conversations remain available while both participants retain access.
-- Base grouping on location and explainable overlaps such as interests, college, languages, career domain, or graduation cohort. Use deterministic matching with stable tie-breaking for the MVP. Honor hard eligibility and preferences at allocation where relevant, and recheck pairwise compatibility at settlement.
+- Group by current city and score hometown, interests, languages, professional domain, and graduation year. Use deterministic matching with stable tie-breaking. Group participation modes govern eligibility for a Table. Romantic preferences apply when settling private connections.
 - Use warm editorial cards and a cream background (`#F8F5EE`), forest green (`#263D32`), terracotta (`#C97958`), honey (`#E6B86A`), and charcoal (`#252525`). Use dark, readable text on lighter accents. Support narrow screens, keyboard navigation, and clear actionable status messages.
 - Seed a walkthrough with synthetic profiles, one full Table, a Day 5 scenario with reciprocal and unilateral picks, and sample mixers. Use controlled fixture times inside the demo environment so reviewers can exercise the five-day flow in one session.

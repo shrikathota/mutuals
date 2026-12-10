@@ -105,8 +105,10 @@ export const emptyProfile: ProfileValues = {
 
 export const memberSettingsSchema = z.object({
   table_alerts: z.boolean(), experience_alerts: z.boolean(), share_pronouns: z.boolean(), share_hometown: z.boolean(),
+  share_table_overlaps: z.boolean(),
 });
 export type MemberSettings = z.infer<typeof memberSettingsSchema>;
 export const defaultSettings: MemberSettings = {
   table_alerts: true, experience_alerts: true, share_pronouns: true, share_hometown: false,
+  share_table_overlaps: false,
 };

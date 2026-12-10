@@ -1,5 +1,7 @@
 import { CalendarClock, CircleCheck, CalendarDays } from "lucide-react";
+import Link from "next/link";
 import { MemberAction } from "@/components/layout/member-action";
+import { Button } from "@/components/ui/button";
 import { joinWeeklyTable } from "@/lib/dashboard/actions";
 import type { readWeeklyTable } from "@/lib/dashboard/data";
 import { Countdown } from "./countdown";
@@ -16,17 +18,18 @@ const statusText = {
 };
 
 export function WeeklyTable({ weekly }: { weekly: Awaited<ReturnType<typeof readWeeklyTable>> }) {
-  const { table, queued, cycle } = weekly;
+  const { table, queued, cycle, waiting, unmatched } = weekly;
   return <section className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
     <div className="flex flex-wrap items-start justify-between gap-5">
       <div className="max-w-md">
         <CalendarDays className="mb-4 size-6 text-honey" aria-hidden="true" />
         <h2 className="text-3xl tracking-tight text-primary-foreground">
-          {table ? statusText[table.status] : queued ? "You’re in the queue" : "Your next Table"}
+          {table ? table.name : queued || waiting ? "You’re in the queue" : unmatched ? "No seat this cycle" : "Your next Table"}
         </h2>
         <p className="mt-2 leading-relaxed text-primary-foreground/85">
-          {table ? "Your Table brings six people together around shared overlaps." : queued
-            ? "We’ll show your Table here when a suitable group is available."
+          {table ? statusText[table.phase] : queued || waiting
+            ? "Your opt-in is saved. If six eligible people can form a group, your Table will appear here."
+            : unmatched ? "We couldn’t find a group of six with enough shared context this week. You can opt in for the next cycle."
             : "Join the weekly queue to be considered for a free seat with people who share something with you."}
         </p>
       </div>
@@ -36,13 +39,13 @@ export function WeeklyTable({ weekly }: { weekly: Awaited<ReturnType<typeof read
         <p className="mt-1 text-sm text-primary-foreground/85">{cycleDate.format(new Date(cycle.starts_at))} IST</p>
       </div>
     </div>
-    {table?.shared_overlaps.length ? <ul className="mt-5 flex flex-wrap gap-2">
-      {table.shared_overlaps.map((overlap) => <li key={overlap} className="rounded-full bg-primary-foreground/15 px-3 py-1 text-sm">{overlap}</li>)}
-    </ul> : null}
-    {queued || table?.cycle_start === cycle.cycle_start
-      ? <p className="mt-5 inline-flex items-center gap-2 text-sm text-primary-foreground/90"><CircleCheck className="size-4 text-honey" aria-hidden="true" /> Signed up for this cycle</p>
-      : <div className="mt-5 inline-block rounded-2xl bg-card p-1 text-primary">
-        <MemberAction action={joinWeeklyTable} variant="ghost" label="Join this week’s table" />
-      </div>}
+    <div className="mt-5 flex flex-wrap items-center gap-3">
+      {table && <Button variant="ghost" className="bg-card text-primary" asChild><Link href={`/dashboard/table/${table.id}`}>Open Table</Link></Button>}
+      {queued || table?.cycle_start === cycle.cycle_start
+        ? <p className="inline-flex items-center gap-2 text-sm text-primary-foreground/90"><CircleCheck className="size-4 text-honey" aria-hidden="true" /> Signed up for the upcoming cycle</p>
+        : !waiting && <div className="rounded-2xl bg-card p-1 text-primary">
+          <MemberAction action={joinWeeklyTable} variant="ghost" label={table ? "Join the next weekly cycle" : "Join this week’s table"} />
+        </div>}
+    </div>
   </section>;
 }

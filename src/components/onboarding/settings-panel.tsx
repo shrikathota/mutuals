@@ -17,6 +17,7 @@ const options = [
   { heading: "Profile privacy", items: [
     ["share_pronouns", "Share pronouns", "Show your pronouns to people seated at your Table."],
     ["share_hometown", "Share hometown", "Show your hometown to people seated at your Table."],
+    ["share_table_overlaps", "Share activities and languages", "Include an activity or language in your Table’s overlap summary when another member opts in and shares it too."],
   ] },
 ] satisfies { heading: string; items: [keyof MemberSettings, string, string][] }[];
 

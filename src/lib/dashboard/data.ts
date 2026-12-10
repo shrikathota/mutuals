@@ -4,16 +4,25 @@ import type { NotificationRow } from "@/types/database";
 
 export async function readWeeklyTable(supabase: MemberClient, userId: string) {
   const readAt = Date.now();
-  const [cycle, table] = await Promise.all([
+  const [cycle, current, history] = await Promise.all([
     supabase.rpc("next_table_cycle").single(),
-    supabase.from("tables").select("*").in("status", ["forming", "active", "picking"]).gte("closes_at", new Date(readAt).toISOString())
-      .order("opens_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.rpc("current_table_cycle").single(),
+    supabase.rpc("my_table_history"),
   ]);
-  if (cycle.error || table.error) throw new Error("Could not load your Table status.");
-  const queue = await supabase.from("table_queue").select("id").eq("user_id", userId)
-    .eq("cycle_start", cycle.data.cycle_start).maybeSingle();
+  if (cycle.error || current.error || history.error) throw new Error("Could not load your Table status.");
+  const queue = await supabase.from("table_queue").select("cycle_start").eq("user_id", userId)
+    .in("cycle_start", [...new Set([cycle.data.cycle_start, current.data.cycle_start])]);
   if (queue.error) throw new Error("Could not load your queue status.");
-  return { cycle: cycle.data, table: table.data, queued: Boolean(queue.data), readAt };
+  const table = history.data.find((item) => !item.left_at && ["forming", "active", "picking"].includes(item.phase));
+  const queued = queue.data.some((row) => row.cycle_start === cycle.data.cycle_start);
+  const queuedCurrent = current.data.cycle_start !== cycle.data.cycle_start
+    && queue.data.some((row) => row.cycle_start === current.data.cycle_start)
+    && !history.data.some((row) => row.cycle_start === current.data.cycle_start);
+  return {
+    cycle: cycle.data, table, queued, history: history.data, readAt,
+    waiting: queuedCurrent && readAt < Date.parse(current.data.allocation_ends_at),
+    unmatched: queuedCurrent && readAt >= Date.parse(current.data.allocation_ends_at),
+  };
 }
 
 export async function readExperiences(supabase: MemberClient) {

@@ -9,7 +9,7 @@ export default function Privacy() {
     <p className="text-muted">Version {documentVersion}</p>
     <p>Mutuals uses your email to manage account access and your date of birth to check that you are 18 or older. Your photo, bio, background, interests, languages and preferences help create your profile and find relevant Tables.</p>
     <h2 className="text-2xl">What other members can see</h2>
-    <p>Your email, date of birth, connection preferences and private choices stay private. People at your Table can see your display name and any optional pronouns or hometown you choose to share. A private connection is visible only to the two people involved.</p>
+    <p>Your email, date of birth, connection preferences and private choices stay private. People at your Table can see your display name and any optional pronouns or hometown you choose to share. If you opt in, an activity or language can appear in the Table’s shared summary when at least two members share it. A private connection is visible only to the two people involved.</p>
     <h2 className="text-2xl">What you control</h2>
     <p>Edit your profile and sharing preferences in Settings. Account deletion removes your account, profile, and stored profile photo. Mutuals uses Supabase to operate authentication, databases and photo storage. This MVP uses simulated checkout and collects no payment details or recruitment records.</p>
     <p>For questions about your data, visit <Link href="/contact" className="font-semibold underline">Contact</Link>.</p>

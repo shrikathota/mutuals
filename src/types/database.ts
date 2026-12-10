@@ -16,7 +16,17 @@ export type ProfileRow = {
 };
 export type TableRow = {
   id: string; market: string; cycle_start: string; status: "forming" | "active" | "picking" | "completed" | "cancelled";
-  opens_at: string; picks_open_at: string; closes_at: string; shared_overlaps: string[];
+  opens_at: string; picks_open_at: string; closes_at: string; name: string; is_demo: boolean;
+};
+export type TableHistoryRow = Pick<TableRow, "id" | "name" | "cycle_start" | "opens_at" | "picks_open_at" | "closes_at" | "is_demo">
+  & { phase: TableRow["status"]; left_at: string | null };
+export type TableSeat = { seat: number; display_name: string; pronouns: string | null; hometown: string | null; is_self: boolean };
+export type TableOverlap = { kind: "activity" | "language"; label: string; member_count: number };
+export type TableChatMessage = { id: string; body: string; created_at: string; author: string; is_self: boolean };
+export type AllocationInput = {
+  user_id: string; market: string; joined_at: string; hometown: string; interests: string[]; languages: string[];
+  graduation_year: number | null; domain: string; modes: ("friendship" | "dating")[]; excluded_ids: string[];
+  pass_id: string | null; fingerprint: string;
 };
 export type ExperienceRow = {
   id: string; title: string; description: string; city: string; venue: string; starts_at: string; price_paise: number; is_published: boolean;
@@ -45,6 +55,9 @@ export type AccountDatabase = {
       blocked_users: Readable<{ id: string; blocker_id: string; blocked_id: string }>;
       table_queue: Readable<{ id: string; user_id: string; cycle_start: string; market: string }>;
       tables: Readable<TableRow>;
+      table_messages: Readable<{ id: string; table_id: string; sender_id: string; body: string },
+        { table_id: string; sender_id: string; body: string }>;
+      table_prompts: Readable<{ id: string; table_id: string; day: number; body: string }>;
       experiences: Readable<ExperienceRow>;
       notifications: Readable<NotificationRow, never, Pick<NotificationRow, "read_at">>;
     };
@@ -62,6 +75,21 @@ export type AccountDatabase = {
       my_connections: { Args: Record<never, never>; Returns: ConnectionRow[] };
       my_blocked_members: { Args: Record<never, never>; Returns: { id: string; display_name: string }[] };
       my_table_people: { Args: { target_table: string }; Returns: { display_name: string; pronouns: string | null; hometown: string | null; seat: number }[] };
+      current_table_cycle: { Args: Record<never, never>; Returns: { cycle_start: string; opens_at: string; allocation_ends_at: string }[] };
+      table_allocation_candidates: { Args: { target_cycle: string }; Returns: AllocationInput[] };
+      allocate_weekly_table: {
+        Args: { target_cycle: string; target_market: string; members: string[]; fingerprints: string[]; table_name: string };
+        Returns: string | null;
+      };
+      advance_table_lifecycle: { Args: Record<never, never>; Returns: number };
+      my_table_history: { Args: Record<never, never>; Returns: TableHistoryRow[] };
+      my_table_seats: { Args: { target_table: string }; Returns: TableSeat[] };
+      my_table_overlaps: { Args: { target_table: string }; Returns: TableOverlap[] };
+      leave_table: { Args: { target_table: string }; Returns: boolean };
+      report_table_member: { Args: { target_table: string; target_seat: number; message: string }; Returns: boolean };
+      my_table_chat: { Args: { target_table: string }; Returns: TableChatMessage[] };
+      can_send_table_chat: { Args: { target_table: string }; Returns: boolean };
+      move_demo_table_to_picking: { Args: { target_table: string }; Returns: boolean };
     };
     Enums: { app_role: "admin" };
     CompositeTypes: Record<never, never>;

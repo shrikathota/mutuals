@@ -6,13 +6,14 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 2 adds the public site, four-step onboarding, private profile photos, profile editing, settings, and the member dashboard. The dashboard accepts eligible weekly queue entries and displays any assigned Table. Automatic Table allocation and group interaction begin in Phase 3.
+Phase 3 adds deterministic Table allocation, the five-day member experience, group chat, consented overlap summaries, Table history, and an isolated evaluator demo. Private selections and individual conversations are scheduled for Phase 4.
 
 | Document | Purpose |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Permanent contributor and Codex instructions |
 | [Product](docs/PRODUCT.md) | User journeys, product rules, and demo walkthrough |
 | [Architecture](docs/ARCHITECTURE.md) | Stack, data model, transaction boundaries, and implementation plan |
+| [Overlap matching](docs/MATCHING.md) | Eligibility, scoring, greedy formation, and lifecycle |
 | [Security](docs/SECURITY.md) | Authorization, sensitive data, isolation, and abuse controls |
 | [Business model](docs/BUSINESS_MODEL.md) | Pricing, simulated checkout, and measurement |
 | [Build log](docs/BUILD_LOG.md) | Completed work, verification, and known limitations |
@@ -69,3 +70,13 @@ For a Phase 2 smoke test, upload a test JPEG, PNG or WebP under 2 MB, save a par
 ## Visual assets
 
 The six-person Table illustration is original inline SVG. The UI uses the existing open-source DM Sans and Fraunces fonts from Fontsource and Lucide icons. It uses no stock photos or third-party portrait illustrations.
+
+## Scheduled Tables
+
+Apply the Phase 3 migrations to the intended Supabase project. Set `SUPABASE_SERVICE_ROLE_KEY` and a generated `CRON_SECRET` in the deployment's server environment. The Vercel configuration calls `/api/jobs/tables` daily at 13:30 UTC. It reconciles phases on each run and allocates during the 24 hours starting Monday at 19:00 IST. An operator can retry the same route inside the window with the `Authorization: Bearer …` header. Keep the secret out of URLs and logs. [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
+
+## Evaluator demo
+
+1. Create a **separate, empty** Supabase project. Apply the tracked migrations. Run [enable.sql](supabase/demo/enable.sql) as a database operator in that project only.
+2. Point an isolated environment file or deployment at the demo project. Set `MUTUALS_DEMO_MODE=true`, its server-only service role key, and a synthetic `MUTUALS_DEMO_PASSWORD` of at least 12 characters. The fixture script uses that password to provision the six reserved demo accounts. Configure the app Auth URL normally.
+3. Run `node --env-file=.env.local scripts/seed-demo.mjs` with that environment file. Sign in as `seat1@mutuals-demo.example`, open the synthetic Table, and use **Move synthetic Table to Day 5**. The other five seats are ordinary synthetic users. The seeded Table and its clock stay inside the dedicated demo project.

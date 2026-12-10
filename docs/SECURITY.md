@@ -38,3 +38,10 @@
 - Photo Storage is private and restricted to the account's generated object name. Storage enforces the MIME allowlist and 2 MB cap. The server also checks the file signature before upload. Signed previews expire after 15 minutes.
 - Account deletion asks for the existing password and explicit confirmation before the server removes the fixed Storage object and deletes the Auth account. Foreign keys cascade through member data. A failed Auth deletion leaves the account active and the operation can be retried. Enable the service key only in the deployment's server environment.
 - Roster reads return display names and optional pronouns and hometown according to the member's settings. They exclude blocked pairs. Private birth dates, emails and preferences are outside this projection.
+
+## Phase 3 enforcement
+
+- Allocation is restricted to the service role, with a bearer-secret guard on the scheduled endpoint. Browser requests never supply the job clock, candidate features, member IDs, or Table deadlines.
+- Table reports are private to the reporter and authorized administrators. Blocks and reports separate pairs during grouping and private-match settlement. Leaving removes ongoing Table access while preserving a member-only history record.
+- Shared overlap counts come from currently eligible members who opted in. The Table UI never receives private candidate score reasons. Group chat uses participant checks, database deadlines, moderation separation, and a per-sender write limit.
+- Demo eligibility is checked in the database independently of the deployment flag. The synthetic ID allowlist rejects ordinary sign-ups inside a demo database. The evaluator control cannot update a real Table.

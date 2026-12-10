@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-10 · Phase 3 · Overlap matching and Table lifecycle
+
+- Added allowlisted scoring, deterministic city grouping, a minimum-connectivity check, and a bearer-authenticated allocation job. The database transaction rechecks eligibility, membership entitlements, and candidate fingerprints before writing six seats.
+- Built the Table screen with member cards, consented activity and language summaries, a five-day timeline, group chat with refresh, reporting, leaving, queue states, and member history.
+- Added an opt-in demo database and seeder for six synthetic Auth identities. The database allows only an authorized evaluator at a synthetic Table to move it to Day 5.
+- Passed ESLint, strict TypeScript, all 24 automated tests, the production build, and production HTTP route checks. A fresh isolated Supabase stack applied all three Phase 3 migrations. SQL tests verified duplicate prevention, pass redemption, blocks and reports, account restrictions, consented roster fields, and history after leaving.
+- Verified the isolated demo in mobile Chrome, including six seats, consented overlaps, a group message, a private report, evaluator-only Day 5 advancement, and revoked chat access after leaving. Verified that the scheduled endpoint rejects missing bearer authorization and that an ordinary synthetic member cannot advance the demo clock.
+- Private selection screens, private messaging, interactive polls, Realtime delivery, and Gemini host personalization remain pending. Hosted allocation requires the Phase 3 migrations and server-side scheduling credentials.
+
 ## 2026-12-10 · Phase 2 · Landing, onboarding, profile, and dashboard
 
 - Built the public landing page, original six-person SVG, weekly journey and FAQ, and linked privacy, terms, and contact pages.

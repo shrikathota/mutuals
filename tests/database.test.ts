@@ -24,7 +24,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     create role authenticated;
     create role service_role bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key, email_confirmed_at timestamptz, banned_until timestamptz);
+    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, banned_until timestamptz);
     create function auth.uid() returns uuid language sql stable as
       'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
     grant usage on schema auth to authenticated, service_role;
@@ -245,6 +245,10 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.exec("reset role");
     await db.query("update profiles set pronouns = 'they/them' where user_id = $1", [second]);
     await db.query("delete from blocked_users where blocker_id = $1 and blocked_id = $2", [first, second]);
+    await as("authenticated", first);
+    assert.deepEqual((await db.query("select * from my_table_people($1)", [group])).rows, []);
+    await db.exec("reset role");
+    await db.query("delete from reports where reporter_id = $1 and reported_user_id = $2", [first, second]);
     await as("authenticated", second);
     await db.query("insert into member_settings (user_id, share_pronouns, share_hometown) values ($1, false, true)", [second]);
     await as("authenticated", first);
@@ -252,5 +256,87 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.deepEqual((await db.query(readPeople, [group])).rows, [{ pronouns: null, hometown: "Test Town" }]);
     await as("authenticated", outsider);
     assert.deepEqual((await db.query(readPeople, [group])).rows, []);
+  });
+
+  await t.test("Table allocations recheck eligibility and atomically create six unique seats", async () => {
+    await db.exec("reset role");
+    const ids = Array.from({ length: 11 }, (_, index) => `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`);
+    const { rows: [{ cycle }] } = await db.query<{ cycle: string }>(
+      "select (date_trunc('week', current_date)::date + 7)::text as cycle",
+    );
+    await db.query("insert into auth.users (id, email_confirmed_at) select id, now() from unnest($1::uuid[]) as u(id)", [ids]);
+    await db.query(`update profiles set display_name = 'Fixture Seat', age = 25, gender = 'Woman',
+      current_city = 'Test City', hometown = 'Test Town', graduation_year = 2022, college = 'Test College',
+      professional_domain = 'Design', biography = 'Synthetic profile', photo_path = 'synthetic/photo',
+      onboarding_completed_at = now() where user_id = any($1)`, [ids]);
+    await db.query("insert into user_preferences (user_id, connection_intents) select id, '{friendship}' from unnest($1::uuid[]) as u(id)", [ids]);
+    await db.query("insert into table_queue (cycle_start, market, user_id) select $1, 'test city', id from unnest($2::uuid[]) as u(id)", [cycle, ids]);
+    await db.query("update table_queue set market = 'TEST   city' where user_id = $1", [ids[1]]);
+    await db.query("insert into user_interests (user_id, interest) select id, 'Books' from unnest($1::uuid[]) as u(id)", [ids]);
+    const initial = await db.query<{ user_id: string; fingerprint: string }>(
+      "select user_id::text, fingerprint from mutuals_private.queue_candidates($1, null)", [cycle],
+    );
+    const fingerprints = new Map(initial.rows.map((row) => [row.user_id, row.fingerprint]));
+    const selection = ids.slice(0, 6);
+    async function commit(members = selection) {
+      const { rows } = await db.query<{ id: string | null }>(
+        "select mutuals_private.commit_table($1, 'test city', $2, $3, 'Test Table') as id",
+        [cycle, members, members.map((id) => fingerprints.get(id))],
+      );
+      return rows[0].id;
+    }
+    assert.equal(await commit(selection.slice(0, 5)), null);
+    await db.query("update table_queue set market = 'elsewhere' where user_id = $1", [selection[0]]);
+    assert.equal(await commit(), null);
+    await db.query("update table_queue set market = 'test city' where user_id = $1", [selection[0]]);
+    await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", selection.slice(0, 2));
+    assert.equal(await commit(), null);
+    await db.query("delete from blocked_users where blocker_id = $1 and blocked_id = $2", selection.slice(0, 2));
+    await db.query("insert into reports (reporter_id, reported_user_id, reason) values ($1, $2, 'Fixture separation')", selection.slice(0, 2));
+    assert.equal(await commit(), null);
+    await db.query("delete from reports where reporter_id = $1 and reported_user_id = $2", selection.slice(0, 2));
+    await db.query("update auth.users set banned_until = now() + interval '1 day' where id = $1", [selection[0]]);
+    assert.equal(await commit(), null);
+    await db.query("update auth.users set banned_until = null where id = $1", [selection[0]]);
+    const created = await commit();
+    assert.ok(created);
+    assert.equal(await commit([...selection].reverse()), created);
+    assert.equal(await commit([ids[0], ...ids.slice(6)]), null);
+    const seats = await db.query<{ count: number }>("select count(*)::integer as count from table_members where table_id = $1", [created]);
+    assert.equal(seats.rows[0].count, 6);
+
+    const candidates = await db.query<{ user_id: string; pass_id: string | null }>(
+      "select user_id::text, pass_id::text from mutuals_private.queue_candidates($1, $2)", [cycle, [ids[0]]],
+    );
+    assert.equal(candidates.rows.length, 0);
+    await db.query("insert into extra_table_passes (user_id, cycle_start) values ($1, $2)", [ids[0], cycle]);
+    const passCandidate = await db.query<{ pass_id: string; fingerprint: string }>(
+      "select pass_id::text, fingerprint from mutuals_private.queue_candidates($1, $2)", [cycle, [ids[0]]],
+    );
+    assert.ok(passCandidate.rows[0].pass_id);
+    fingerprints.set(ids[0], passCandidate.rows[0].fingerprint);
+    assert.ok(await commit([ids[0], ...ids.slice(6)]));
+    assert.equal((await db.query("select * from mutuals_private.queue_candidates($1, $2)", [cycle, [ids[0]]])).rows.length, 0);
+
+    await db.query(`update tables set opens_at = now() - interval '1 hour',
+      picks_open_at = now() + interval '95 hours', closes_at = now() + interval '119 hours' where id = $1`, [created]);
+    await as("authenticated", ids[0]);
+    assert.equal((await db.query<{ phase: string }>("select phase from my_table_history() where id = $1", [created])).rows[0].phase, "active");
+    await assert.rejects(db.query("select shared_overlaps, allocation_key from tables where id = $1", [created]), { code: "42501" });
+    assert.equal((await db.query<{ allowed: boolean }>("select move_demo_table_to_picking($1) as allowed", [created])).rows[0].allowed, false);
+    await assert.rejects(db.query("select table_allocation_candidates($1)", [cycle]), { code: "42501" });
+    await db.query("insert into member_settings (user_id, share_table_overlaps) values ($1, true)", [ids[0]]);
+    assert.equal((await db.query("select * from my_table_overlaps($1)", [created])).rows.length, 0);
+    await as("authenticated", ids[1]);
+    await db.query("insert into member_settings (user_id, share_table_overlaps) values ($1, true)", [ids[1]]);
+    await as("authenticated", ids[0]);
+    assert.deepEqual((await db.query("select label, member_count from my_table_overlaps($1)", [created])).rows,
+      [{ label: "Books", member_count: 2 }]);
+    assert.equal((await db.query("select * from my_table_seats($1)", [created])).rows.length, 6);
+    assert.equal((await db.query<{ sent: boolean }>("select report_table_member($1, 2, 'Test report') as sent", [created])).rows[0].sent, true);
+    assert.equal((await db.query("select * from my_table_seats($1)", [created])).rows.length, 5);
+    assert.equal((await db.query<{ left: boolean }>("select leave_table($1) as left", [created])).rows[0].left, true);
+    assert.equal((await db.query("select * from my_table_seats($1)", [created])).rows.length, 0);
+    assert.equal((await db.query("select id from my_table_history() where id = $1 and left_at is not null", [created])).rows.length, 1);
   });
 });

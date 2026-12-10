@@ -40,6 +40,8 @@ try {
     ["/dashboard/profile/edit", "/login"],
     ["/dashboard/settings", "/login"],
     ["/dashboard/table", "/login"],
+    ["/dashboard/table/10000000-0000-4000-8000-000000000001", "/login"],
+    ["/dashboard/table/10000000-0000-4000-8000-000000000001/chat", "/login"],
     ["/onboarding", "/login"],
     ["/admin", "/login"],
     ["/reset-password", "/forgot-password"],
