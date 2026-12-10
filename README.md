@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 3 adds deterministic Table allocation, the five-day member experience, group chat, consented overlap summaries, Table history, and an isolated evaluator demo. Private selections and individual conversations are scheduled for Phase 4.
+Phase 4 adds a persisted Table Host, Gemini with a deterministic fallback, five daily activities, a Day 4 poll, and group chat with Supabase Realtime. Private selection and individual conversations remain a later phase.
 
 | Document | Purpose |
 | --- | --- |
@@ -14,6 +14,7 @@ Phase 3 adds deterministic Table allocation, the five-day member experience, gro
 | [Product](docs/PRODUCT.md) | User journeys, product rules, and demo walkthrough |
 | [Architecture](docs/ARCHITECTURE.md) | Stack, data model, transaction boundaries, and implementation plan |
 | [Overlap matching](docs/MATCHING.md) | Eligibility, scoring, greedy formation, and lifecycle |
+| [Table Host and live interactions](docs/AI_HOST.md) | Gemini configuration, consent, fallback, and private Realtime |
 | [Security](docs/SECURITY.md) | Authorization, sensitive data, isolation, and abuse controls |
 | [Business model](docs/BUSINESS_MODEL.md) | Pricing, simulated checkout, and measurement |
 | [Build log](docs/BUILD_LOG.md) | Completed work, verification, and known limitations |
@@ -49,7 +50,7 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.loca
 4. Under **Authentication → Sign In / Providers**, enable the email provider and **Confirm email**, and set the minimum password length to 12. Under **Authentication → URL Configuration**, set **Site URL** to the application origin and add that exact origin to **Redirect URLs**. If this project also serves local development, add `http://localhost:3000`.
 5. Under **Authentication → Email Templates**, copy [confirmation.html](supabase/templates/confirmation.html) into **Confirm signup** and [recovery.html](supabase/templates/recovery.html) into **Reset password**. The templates use the allowed redirect origin and send the recipient to the app's confirmation screen. For external recipients, configure a custom SMTP provider and use email settings that preserve the template link.
 
-The Phase 2 migration provisions the private `profile-photos` bucket and its access policies. Keep Storage enabled in a local stack. To enable password-confirmed self-service account deletion, set the server-only `SUPABASE_SERVICE_ROLE_KEY` from the project's **API Keys** page (or from local CLI status for a local test). Set `MUTUALS_SUPPORT_EMAIL` to your real support inbox if one is available. The standard member flows use the signed-in user's session. Gemini settings are reserved for a later phase. [Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) · [Supabase password-auth guide](https://supabase.com/docs/guides/auth/passwords)
+The Phase 2 migration provisions the private `profile-photos` bucket and its access policies. Keep Storage and Realtime enabled in the local stack. Set the server-only `SUPABASE_SERVICE_ROLE_KEY` from the project's **API Keys** page (or from local CLI status for a local test) to enable password-confirmed account deletion, scheduled allocation and persisted host plans. Set `MUTUALS_SUPPORT_EMAIL` to your real support inbox if one is available. Set `GEMINI_API_KEY` and `GEMINI_MODEL` for the optional provider. [Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) · [Supabase password-auth guide](https://supabase.com/docs/guides/auth/passwords)
 
 ## Verification
 

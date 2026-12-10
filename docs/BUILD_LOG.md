@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-10 · Phase 4 · Table Host and live group interactions
+
+- Added a server-only Google Gen AI integration with explicit provider consent, a canonical overlap allowlist, Zod-validated plans, and deterministic local fallback copy. Host titles, welcome messages, five prompts, provenance, and optional polls persist in Supabase.
+- Added private Realtime change signals, authorized paginated chat, sender initials, timestamps, trusted host and system authors, and reconnect handling. Daily activity completion and one-vote aggregate poll results use the database clock.
+- Documented provider configuration, payload boundaries, fallback behavior, and private Realtime setup in [Table Host and live interactions](AI_HOST.md).
+- Applied the new migrations in a dedicated local Supabase stack. Two mobile Chrome sessions verified host persistence, five prepared prompts, older-message pagination, a live message and a live vote update without a page reload, and access revocation after leaving.
+- Passed ESLint, strict TypeScript, all 30 automated tests, the production build, and production HTTP route checks. Unit tests exercised valid and invalid structured provider responses, provider failure and the deterministic fallback. The browser test used fallback mode and made no live Gemini request.
+- Day 5 includes a private-reflection activity. The private selection and individual messaging flows remain pending.
+
 ## 2026-12-10 · Phase 3 · Overlap matching and Table lifecycle
 
 - Added allowlisted scoring, deterministic city grouping, a minimum-connectivity check, and a bearer-authenticated allocation job. The database transaction rechecks eligibility, membership entitlements, and candidate fingerprints before writing six seats.

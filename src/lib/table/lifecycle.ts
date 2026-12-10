@@ -1,13 +1,5 @@
 import type { TableRow } from "@/types/database";
 
-export const tableTimeline = [
-  { title: "Take your seat", prompt: "What’s a small thing that made your week better?" },
-  { title: "Break the ice", prompt: "Tell us about a place in your city you’d show a friend." },
-  { title: "Find your rhythm", prompt: "Which weekend plan would you happily repeat every month?" },
-  { title: "Go a little deeper", prompt: "What’s something you’re enjoying learning lately?" },
-  { title: "Choose privately", prompt: "What did someone at this Table share that stayed with you?" },
-] as const;
-
 type Window = Pick<TableRow, "opens_at" | "closes_at" | "picks_open_at"> & { phase: TableRow["status"] };
 type Timing = { phase: TableRow["status"]; day: number | null; target: string | null };
 
@@ -21,4 +13,10 @@ export function tableTiming(table: Window, now: number): Timing {
   const day = Math.min(5, Math.floor((now - opens) / 86_400_000) + 1);
   if (now >= picks || table.phase === "picking") return { phase: "picking", day: 5, target: table.closes_at };
   return { phase: "active", day, target: table.closes_at };
+}
+
+export function nextTableBoundary(table: Window, timing: Timing) {
+  if (timing.phase === "forming") return Date.parse(table.opens_at);
+  if (timing.phase === "picking") return Date.parse(table.closes_at);
+  return timing.day ? Date.parse(table.opens_at) + timing.day * 86_400_000 : null;
 }

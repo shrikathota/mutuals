@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Coffee, MessageCircle, UsersRound } from "lucide-react";
+import { ArrowUpRight, Coffee, MessageCircle, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MemberAction } from "@/components/layout/member-action";
-import { tableTimeline } from "@/lib/table/lifecycle";
 import { advanceDemoTable } from "@/lib/table/actions";
 import type { readTableOverview } from "@/lib/table/data";
 import { Countdown } from "./countdown";
 import { LeaveTable, ReportMember } from "./table-controls";
+import { TableInteractions } from "./table-interactions";
 
 export const phaseTitles = {
   forming: "Forming",
@@ -17,9 +17,8 @@ export const phaseTitles = {
 };
 
 export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeof readTableOverview>> }) {
-  const { table, timing, seats, overlaps, now, prompt, canAdvanceDemo } = overview;
+  const { table, timing, seats, host, activity, now, canAdvanceDemo, nextBoundary } = overview;
   const open = timing.phase === "active" || timing.phase === "picking";
-  const activity = timing.day ? tableTimeline[timing.day - 1] : null;
   return <div className="space-y-5">
     <Link href="/dashboard/table" className="inline-block text-sm font-semibold text-primary underline underline-offset-4">Back to My Table</Link>
     <section className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
@@ -68,9 +67,9 @@ export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeo
       <section className="rounded-3xl border border-border bg-card p-6">
         <Coffee className="mb-3 size-6 text-primary" aria-hidden="true" />
         <h2 className="text-2xl">Why you are here</h2>
-        <p className="my-3 text-sm leading-relaxed text-muted">Mutuals looks for enough shared social context for everyone to have a starting point.</p>
-        {overlaps.length ? <ul className="space-y-3" aria-label="Shared activities and languages">
-          {overlaps.map((item) => <li key={`${item.kind}:${item.label}`}>
+        <p className="my-3 text-sm leading-relaxed text-muted">{host.why}</p>
+        {host.overlaps.length ? <ul className="space-y-3" aria-label="Shared activities and languages">
+          {host.overlaps.map((item) => <li key={`${item.kind}:${item.label}`}>
             <div className="flex flex-wrap justify-between gap-1 text-sm">
               <span className="font-semibold text-primary">{item.label}</span>
               <span className="text-muted">{item.member_count} of 6 opted in</span>
@@ -82,21 +81,14 @@ export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeo
         </ul> : <p className="text-sm text-muted">An activity or language appears here when at least two members choose to share it.</p>}
         <Link href="/dashboard/settings" className="mt-4 inline-block text-sm font-semibold text-primary underline underline-offset-4">Manage overlap sharing</Link>
       </section>
-      <section className="rounded-3xl border border-border bg-card p-6">
-        <BookOpen className="mb-3 size-6 text-primary" aria-hidden="true" />
-        <h2 className="text-2xl">Group activity</h2>
-        <p className="my-3 leading-relaxed text-muted">{prompt ?? activity?.prompt ?? (timing.phase === "forming"
-          ? "Your first conversation starter arrives when the Table opens."
-          : "The five-day journey has ended. You can revisit your group conversation.")}</p>
-        {timing.phase === "picking" && <p className="rounded-xl bg-secondary p-3 text-sm text-primary">Day 5 is the private picking phase. Individual selections and chat unlocks arrive in the next phase.</p>}
-        {open && <Link href={`/dashboard/table/${table.id}/chat`} className="mt-4 inline-block text-sm font-semibold text-primary underline underline-offset-4">Respond in group chat</Link>}
-      </section>
+      <TableInteractions key={activity.day ?? timing.phase} id={table.id} initial={activity}
+        host={host} open={open} nextBoundary={nextBoundary} />
     </div>
 
     <section className="rounded-3xl border border-border bg-card p-6">
       <h2 className="mb-4 text-2xl">Five-day timeline</h2>
       <ol aria-label="Table journey" className="grid gap-2 sm:grid-cols-5">
-        {tableTimeline.map(({ title }, index) => {
+        {host.activities.map(({ title }, index) => {
           const day = index + 1;
           const current = day === timing.day;
           return <li key={title} aria-current={current ? "step" : undefined}

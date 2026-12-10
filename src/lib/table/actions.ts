@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getVerifiedUser } from "@/lib/auth/account";
+import { feedCursorSchema, tableActivityInput, tableMessageSchema, tableVoteInput } from "@/lib/validation/table-interactions";
+import { readFeed } from "./feed";
 
 const uuid = z.uuid();
 const reportInput = z.object({ id: uuid, seat: z.number().int().min(1).max(6), reason: z.string().trim().min(1).max(1000) });
-const chatInput = z.object({ id: uuid, body: z.string().trim().min(1).max(2000) });
 
 export async function leaveTable(input: unknown) {
   const id = uuid.safeParse(input);
@@ -33,7 +34,7 @@ export async function reportTableMember(input: unknown) {
 }
 
 export async function sendTableChat(input: unknown) {
-  const chat = chatInput.safeParse(input);
+  const chat = tableMessageSchema.safeParse(input);
   const current = await getVerifiedUser();
   if (!chat.success || !current) return { error: "Enter a message of up to 2,000 characters." };
   const { error } = await current.supabase.from("table_messages").insert({
@@ -41,7 +42,54 @@ export async function sendTableChat(input: unknown) {
   });
   if (error?.code === "P0001") return { error: "Wait a few seconds before sending another message." };
   if (error) return { error: "This Table is no longer accepting messages from your account." };
-  revalidatePath(`/dashboard/table/${chat.data.id}/chat`);
+  return {};
+}
+
+export async function loadTableState(input: unknown, includeFeed: boolean) {
+  const id = uuid.safeParse(input);
+  const current = await getVerifiedUser();
+  if (!id.success || !current) return { error: "This Table is unavailable." };
+  const activity = await current.supabase.rpc("my_table_activity", { target_table: id.data }).maybeSingle();
+  if (activity.error || !activity.data) return { error: "Could not refresh this Table." };
+  try {
+    const feed = includeFeed ? await readFeed(current.supabase, id.data) : undefined;
+    return { activity: activity.data, feed };
+  } catch {
+    return { error: "Could not refresh the group conversation." };
+  }
+}
+
+export async function loadOlderTableMessages(input: unknown, cursor: unknown) {
+  const id = uuid.safeParse(input);
+  const before = feedCursorSchema.safeParse(cursor);
+  const current = await getVerifiedUser();
+  if (!id.success || !before.success || !current) return { error: "Could not load earlier messages." };
+  try {
+    return await readFeed(current.supabase, id.data, before.data);
+  } catch {
+    return { error: "Could not load earlier messages." };
+  }
+}
+
+export async function markTableActivity(input: unknown) {
+  const parsed = tableActivityInput.safeParse(input);
+  const current = await getVerifiedUser();
+  if (!parsed.success || !current) return { error: "This activity is unavailable." };
+  const { data, error } = await current.supabase.rpc("mark_table_activity", {
+    target_table: parsed.data.id, expected_day: parsed.data.day,
+  });
+  if (error || !data) return { error: "This activity is closed or your access is restricted." };
+  return {};
+}
+
+export async function voteTablePoll(input: unknown) {
+  const parsed = tableVoteInput.safeParse(input);
+  const current = await getVerifiedUser();
+  if (!parsed.success || !current) return { error: "Choose a valid poll option." };
+  const { data, error } = await current.supabase.rpc("vote_table_poll", {
+    target_table: parsed.data.id, target_poll: parsed.data.poll, option_number: parsed.data.option,
+  });
+  if (error || !data) return { error: "This poll is closed, or your vote has already been counted." };
   return {};
 }
 

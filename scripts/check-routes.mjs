@@ -32,6 +32,8 @@ try {
     }
     await setTimeout(250);
   }
+  const liveAccess = await get("/api/tables/10000000-0000-4000-8000-000000000001/realtime");
+  assert([401, 503].includes(liveAccess.status), "signed-out requests must never receive a Realtime token");
   if (startError) throw startError;
   assert(ready, "The production server did not respond on loopback. Check the server output and run npm run build first.");
 

@@ -36,6 +36,15 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     alter table storage.objects enable row level security;
     grant usage on schema storage to authenticated;
     grant select, insert, update on storage.objects to authenticated;
+    create schema realtime;
+    create table realtime.messages (extension text, payload jsonb, event text, topic text, private boolean);
+    alter table realtime.messages enable row level security;
+    grant usage on schema realtime to authenticated;
+    grant select on realtime.messages to authenticated;
+    create function realtime.topic() returns text language sql stable as
+      'select current_setting(''request.realtime.topic'', true)';
+    create function realtime.send(jsonb, text, text, boolean) returns void language sql as
+      'insert into realtime.messages values (''broadcast'', $1, $2, $3, $4)';
   `);
   for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
@@ -338,5 +347,70 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.equal((await db.query<{ left: boolean }>("select leave_table($1) as left", [created])).rows[0].left, true);
     assert.equal((await db.query("select * from my_table_seats($1)", [created])).rows.length, 0);
     assert.equal((await db.query("select id from my_table_history() where id = $1 and left_at is not null", [created])).rows.length, 1);
+  });
+
+  await t.test("groups authorize chat, host writes, votes, pagination, and private live signals", async () => {
+    await db.exec("reset role");
+    await db.query(`update tables set status = 'picking', opens_at = now() - interval '100 hours',
+      picks_open_at = now() - interval '4 hours', closes_at = now() + interval '20 hours' where id = $1`, [group]);
+    await db.query("insert into user_interests (user_id, interest) values ($1, 'Books'), ($2, 'Books')", [first, second]);
+    const topic = "select my_live_table_topic($1) as topic";
+    const reportFeed = "select * from read_table_feed($1)";
+    await as("authenticated", outsider);
+    assert.equal((await db.query<{ topic: string | null }>(topic, [group])).rows[0].topic, null);
+    assert.equal((await db.query(reportFeed, [group])).rows.length, 0);
+    await assert.rejects(db.query("select claim_table_host($1)", [group]), { code: "42501" });
+    await as("service_role");
+    assert.equal((await db.query("select * from table_host_inputs($1)", [group])).rows.length, 0);
+    await as("authenticated", first);
+    await db.query("insert into member_settings (user_id, share_table_overlaps, share_host_context) values ($1, true, true)", [first]);
+    await as("authenticated", second);
+    await db.query("update member_settings set share_table_overlaps = true, share_host_context = true where user_id = $1", [second]);
+    await as("service_role");
+    assert.deepEqual((await db.query("select label, member_count from table_host_inputs($1)", [group])).rows,
+      [{ label: "Books", member_count: 2 }]);
+    const lease = "select claim_table_host($1) as lease";
+    const claim = (await db.query<{ lease: string }>(lease, [group])).rows[0].lease;
+    assert.ok(claim);
+    assert.equal((await db.query<{ lease: string | null }>(lease, [group])).rows[0].lease, null);
+    await db.query("select finish_table_host($1, $2, 'fallback', '{}'::jsonb, 'First Chapters', 'Welcome', $3)",
+      [group, claim, Array.from({ length: 5 }, () => "Synthetic example prompt")]);
+    assert.equal((await db.query<{ lease: string | null }>(lease, [group])).rows[0].lease, null);
+    await as("authenticated", outsider);
+    assert.equal((await db.query("select * from read_table_host($1)", [group])).rows.length, 0);
+    await as("authenticated", first);
+    assert.ok((await db.query("select * from read_table_host($1)", [group])).rows.length);
+    const send = "insert into table_messages (table_id, sender_id, body) values ($1, $2, $3)";
+    await assert.rejects(db.query(send, [group, second, "Forged sender"]), { code: "42501" });
+    await assert.rejects(db.query(send, [group, first, " "]), { code: "23514" });
+    await assert.rejects(db.query("insert into table_messages (table_id, body, kind, event_key) values ($1, 'Fake host', 'host', 'fake')",
+      [group]), { code: "42501" });
+    await db.query(send, [group, first, "Hello from a member"]);
+    await db.query("select ensure_table_day_messages($1)", [group]);
+    await db.query("select ensure_table_day_messages($1)", [group]);
+    const initial = await db.query<{ id: string; created_at: string; kind: string }>(
+      "select id, created_at::text, kind from read_table_feed($1)", [group],
+    );
+    assert.equal(initial.rows.filter((row) => row.kind === "host").length, 2);
+    assert.equal(initial.rows.filter((row) => row.kind === "system").length, 1);
+    const newest = initial.rows[0];
+    assert.equal((await db.query("select * from read_table_feed($1, $2, $3, 2)", [group, newest.created_at, newest.id])).rows.length, 2);
+
+    const vote = "select vote_table_poll($1, $2, 1::smallint) as voted";
+    await as("authenticated", second);
+    assert.equal((await db.query<{ voted: boolean }>(vote, [group, poll])).rows[0].voted, true);
+    assert.equal((await db.query<{ voted: boolean }>(vote, [group, poll])).rows[0].voted, false);
+    const aggregate = await db.query("select totals, my_vote, completed_days from my_table_activity($1)", [group]);
+    assert.deepEqual(aggregate.rows, [{ totals: [1, 1], my_vote: 1, completed_days: [5] }]);
+    const channels = await db.query<{ topic: string }>(topic, [group]);
+    await db.query("select set_config('request.realtime.topic', $1, false)", [channels.rows[0].topic]);
+    const signals = await db.query("select distinct payload, private from realtime.messages");
+    assert.deepEqual(signals.rows, [{ payload: {}, private: true }]);
+    await as("authenticated", outsider);
+    assert.equal((await db.query("select * from realtime.messages")).rows.length, 0);
+    assert.equal((await db.query(reportFeed, [group])).rows.length, 0);
+    await db.exec("reset role");
+    await db.query("delete from tables where id = $1", [group]);
+    assert.equal((await db.query("select id from table_messages where table_id = $1", [group])).rows.length, 0);
   });
 });

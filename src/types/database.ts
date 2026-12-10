@@ -1,4 +1,5 @@
 import type { MemberSettings, ProfileValues } from "@/lib/validation/profile";
+import type { HostPlan, HostSource } from "@/lib/ai/host-plan";
 
 // Migrations own the schema. This projection covers the reads and writes used by the app.
 type Readable<Row extends Record<string, unknown>, Insert = never, Update = never> = {
@@ -22,7 +23,11 @@ export type TableHistoryRow = Pick<TableRow, "id" | "name" | "cycle_start" | "op
   & { phase: TableRow["status"]; left_at: string | null };
 export type TableSeat = { seat: number; display_name: string; pronouns: string | null; hometown: string | null; is_self: boolean };
 export type TableOverlap = { kind: "activity" | "language"; label: string; member_count: number };
-export type TableChatMessage = { id: string; body: string; created_at: string; author: string; is_self: boolean };
+export type TableChatMessage = { id: string; body: string; created_at: string; author: string; is_self: boolean; kind: "member" | "host" | "system" };
+export type TableActivityState = {
+  day: number | null; completed_days: number[]; can_participate: boolean;
+  poll_id: string | null; question: string | null; options: string[] | null; totals: number[]; my_vote: number | null;
+};
 export type AllocationInput = {
   user_id: string; market: string; joined_at: string; hometown: string; interests: string[]; languages: string[];
   graduation_year: number | null; domain: string; modes: ("friendship" | "dating")[]; excluded_ids: string[];
@@ -55,7 +60,7 @@ export type AccountDatabase = {
       blocked_users: Readable<{ id: string; blocker_id: string; blocked_id: string }>;
       table_queue: Readable<{ id: string; user_id: string; cycle_start: string; market: string }>;
       tables: Readable<TableRow>;
-      table_messages: Readable<{ id: string; table_id: string; sender_id: string; body: string },
+      table_messages: Readable<{ id: string; table_id: string; sender_id: string | null; body: string; kind: TableChatMessage["kind"] },
         { table_id: string; sender_id: string; body: string }>;
       table_prompts: Readable<{ id: string; table_id: string; day: number; body: string }>;
       experiences: Readable<ExperienceRow>;
@@ -87,7 +92,20 @@ export type AccountDatabase = {
       my_table_overlaps: { Args: { target_table: string }; Returns: TableOverlap[] };
       leave_table: { Args: { target_table: string }; Returns: boolean };
       report_table_member: { Args: { target_table: string; target_seat: number; message: string }; Returns: boolean };
-      my_table_chat: { Args: { target_table: string }; Returns: TableChatMessage[] };
+      my_table_chat: { Args: { target_table: string }; Returns: Omit<TableChatMessage, "kind">[] };
+      read_table_feed: {
+        Args: { target_table: string; before_at?: string; before_id?: string; page_size?: number }; Returns: TableChatMessage[];
+      };
+      ensure_table_day_messages: { Args: { target_table: string }; Returns: undefined };
+      my_table_activity: { Args: { target_table: string }; Returns: TableActivityState[] };
+      mark_table_activity: { Args: { target_table: string; expected_day: number }; Returns: boolean };
+      vote_table_poll: { Args: { target_table: string; target_poll: string; option_number: number }; Returns: boolean };
+      my_live_table_topic: { Args: { target_table: string }; Returns: string | null };
+      claim_table_host: { Args: { target_table: string }; Returns: string | null };
+      table_host_inputs: { Args: { target_table: string }; Returns: TableOverlap[] };
+      finish_table_host: { Args: { target_table: string; claim: string; host_source: HostSource; host_plan: HostPlan;
+        title_base: string; welcome_line: string; activity_prompts: string[]; poll_question?: string; poll_options?: string[] }; Returns: boolean };
+      read_table_host: { Args: { target_table: string }; Returns: { title: string; source: HostSource; plan: unknown }[] };
       can_send_table_chat: { Args: { target_table: string }; Returns: boolean };
       move_demo_table_to_picking: { Args: { target_table: string }; Returns: boolean };
     };

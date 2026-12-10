@@ -45,3 +45,9 @@
 - Table reports are private to the reporter and authorized administrators. Blocks and reports separate pairs during grouping and private-match settlement. Leaving removes ongoing Table access while preserving a member-only history record.
 - Shared overlap counts come from currently eligible members who opted in. The Table UI never receives private candidate score reasons. Group chat uses participant checks, database deadlines, moderation separation, and a per-sender write limit.
 - Demo eligibility is checked in the database independently of the deployment flag. The synthetic ID allowlist rejects ordinary sign-ups inside a demo database. The evaluator control cannot update a real Table.
+
+## Phase 4 enforcement
+
+- Provider consent is separate from sharing an overlap in the Table. The Gemini payload contains only canonical activity or language labels and aggregate counts among members who enabled both settings. Cached host plans contain no personal text or overlap identities.
+- Realtime publishes empty private notices. The server sends a notice to each still-authorized recipient and filters chat notices for blocked and reported pairs. Every feed and poll read then checks the current member session. The Realtime access token is passed in memory and the refresh token stays in an HttpOnly cookie.
+- The database sets trusted host and system message kinds. Members can supply text for their own message only. The database retains the sender rate limit, enforces one vote per poll, and uses its clock for activities and polling.

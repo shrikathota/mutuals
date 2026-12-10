@@ -1,25 +1,33 @@
 import Link from "next/link";
 import { MemberShell } from "@/components/layout/member-shell";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
-import { TableChat } from "@/components/chat/table-chat";
+import { TableInteractions } from "@/components/tables/table-interactions";
+import { Countdown } from "@/components/tables/countdown";
 import { requireMember } from "@/lib/auth/account";
-import { readTable } from "@/lib/table/data";
+import { readTableOverview } from "@/lib/table/data";
+import { readFeed } from "@/lib/table/feed";
 
 export const metadata = { title: "Table group chat" };
 
 export default async function Chat({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase } = await requireMember("dashboard");
+  const { supabase, user } = await requireMember("dashboard");
   const { id } = await params;
-  const { table, timing } = await readTable(supabase, id);
-  const [messages, access] = await Promise.all([
-    supabase.rpc("my_table_chat", { target_table: table.id }),
-    supabase.rpc("can_send_table_chat", { target_table: table.id }),
-  ]);
-  if (messages.error || access.error) throw new Error("Could not read group chat.");
+  const { table, timing, seats, activity, host, nextBoundary, now } = await readTableOverview(supabase, id, user.id);
+  const feed = await readFeed(supabase, id);
   return <MemberShell area="dashboard" active="table">
     <Link className="mb-4 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}`}>Back to Table</Link>
-    <SectionHeading title="Group chat" description={table.name} />
-    <TableChat id={table.id} messages={[...messages.data].reverse()} canPost={access.data}
-      open={timing.phase === "active" || timing.phase === "picking"} />
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <SectionHeading title="Group chat" description={table.name} />
+      {timing.target && <div className="rounded-2xl border border-border bg-card px-4 py-2">
+        <p className="text-sm text-muted">{timing.day ? `Day ${timing.day} of 5 · Time left` : "Opens in"}</p>
+        <Countdown startsAt={timing.target} renderedAt={now} />
+      </div>}
+    </div>
+    <ul aria-label="Table members" className="mb-5 flex flex-wrap gap-2">
+      {seats.map((seat) => <li key={seat.seat} className="rounded-full border border-border bg-card px-3 py-1 text-sm text-primary">{seat.is_self ? "You" : seat.display_name}</li>)}
+    </ul>
+    <TableInteractions key={activity.day ?? timing.phase} id={table.id} initial={activity} host={host}
+      initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
+    <Link className="mt-5 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}#table-seats`}>Member and safety controls</Link>
   </MemberShell>;
 }
