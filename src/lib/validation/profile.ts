@@ -10,7 +10,7 @@ export const intentions = {
   friendship_only: "Friendship only",
 } as const;
 export const steps = ["About you", "Your roots", "Your weekend", "Your intentions"] as const;
-export const documentVersion = "2026-12-10";
+export const documentVersion = "2026-12-11";
 
 const text = (maximum: number) => z.string().trim().min(1, "This field is required.").max(maximum);
 export function ageAt(birthDate: string, today = new Date().toISOString().slice(0, 10)) {

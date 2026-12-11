@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { MessageCircle, Send, Sparkles } from "lucide-react";
+import { ReportControl } from "@/components/safety/report-control";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/states";
 import type { TableChatMessage } from "@/types/database";
@@ -10,7 +11,8 @@ const messageTime = new Intl.DateTimeFormat("en-IN", {
   day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata",
 });
 
-export function ChatFeed({ messages, canPost, open, hasOlder, loadOlder, refresh, send, isPrivate = false }: {
+export function ChatFeed({ contextId, messages, canPost, open, hasOlder, loadOlder, refresh, send, onReported, isPrivate = false }: {
+  contextId: string; onReported: () => void;
   messages: TableChatMessage[]; canPost: boolean; open: boolean; hasOlder: boolean; isPrivate?: boolean;
   loadOlder: () => Promise<string | undefined>; refresh: () => Promise<void>;
   send: (body: string, requestId: string) => Promise<{ error?: string }>;
@@ -73,6 +75,9 @@ export function ChatFeed({ messages, canPost, open, hasOlder, loadOlder, refresh
                 {time}
               </div>
               <p className="mt-1 whitespace-pre-wrap wrap-break-word">{message.body}</p>
+              {message.kind === "member" && !message.is_self && <ReportControl
+                target={{ scope: isPrivate ? "connection" : "table", id: contextId, message: message.id }}
+                label="Report message" onReported={onReported} />}
             </div>
           </li>;
         })}

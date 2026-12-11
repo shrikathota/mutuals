@@ -8,7 +8,6 @@ import { feedCursorSchema, tableActivityInput, tableMessageSchema, tableVoteInpu
 import { readFeed } from "./feed";
 
 const uuid = z.uuid();
-const reportInput = z.object({ id: uuid, seat: z.number().int().min(1).max(6), reason: z.string().trim().min(1).max(1000) });
 
 export async function leaveTable(input: unknown) {
   const id = uuid.safeParse(input);
@@ -18,19 +17,6 @@ export async function leaveTable(input: unknown) {
   if (error || !data) return { error: "This Table is already closed or your seat is unavailable." };
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/table");
-}
-
-export async function reportTableMember(input: unknown) {
-  const report = reportInput.safeParse(input);
-  const current = await getVerifiedUser();
-  if (!report.success || !current) return { error: "Enter a reason of up to 1,000 characters." };
-  const { id, seat, reason } = report.data;
-  const { data, error } = await current.supabase.rpc("report_table_member", {
-    target_table: id, target_seat: seat, message: reason,
-  });
-  if (error || !data) return { error: "This member could not be reported. They may already be hidden from your Table." };
-  revalidatePath("/dashboard", "layout");
-  return {};
 }
 
 export async function sendTableChat(input: unknown) {
@@ -90,15 +76,5 @@ export async function voteTablePoll(input: unknown) {
     target_table: parsed.data.id, target_poll: parsed.data.poll, option_number: parsed.data.option,
   });
   if (error || !data) return { error: "This poll is closed, or your vote has already been counted." };
-  return {};
-}
-
-export async function advanceDemoTable(input: unknown) {
-  const id = uuid.safeParse(input);
-  const current = await getVerifiedUser();
-  if (!id.success || !current || process.env.MUTUALS_DEMO_MODE !== "true") return { error: "Demo control is unavailable." };
-  const { data, error } = await current.supabase.rpc("move_demo_table_to_picking", { target_table: id.data });
-  if (error || !data) return { error: "This Table cannot be advanced by your account." };
-  revalidatePath("/dashboard", "layout");
   return {};
 }

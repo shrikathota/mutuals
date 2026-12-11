@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key,
   SUPABASE_SERVICE_ROLE_KEY: serviceKey, MUTUALS_DEMO_PASSWORD: password, MUTUALS_DEMO_MODE: demo } = process.env;
-assert(demo === "true" && url && key && serviceKey && password, "Use a dedicated seeded demo workspace.");
+const adminPassword = process.env.MUTUALS_DEMO_ADMIN_PASSWORD;
+assert(demo === "true" && url && key && serviceKey && password && adminPassword, "Use a dedicated seeded demo workspace.");
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, serviceKey, options);
 
@@ -20,7 +21,9 @@ async function member(seat) {
   await value(client.auth.signInWithPassword({ email: `seat${seat}@mutuals-demo.example`, password }));
   return client;
 }
-const [admin, first, second] = await Promise.all([1, 3, 4].map(member));
+const [first, second] = await Promise.all([3, 4].map(member));
+const admin = createClient(url, key, options);
+await value(admin.auth.signInWithPassword({ email: "admin@mutuals-demo.example", password: adminPassword }));
 const event = (await value(first.rpc("experience_catalog", { category_filter: "tech" })))
   .find((item) => item.is_demo && item.title === "After the Standup");
 assert(event && event.capacity === event.available_slots, "Use a fresh tech mixer for the capacity check.");

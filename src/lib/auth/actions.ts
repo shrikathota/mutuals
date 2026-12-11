@@ -15,12 +15,13 @@ export async function login(input: unknown): Promise<FormResult> {
   if (!result.success) return invalid;
   const supabase = await createSupabaseServerClient(true);
   if (!supabase) return unavailable;
-  const { error } = await supabase.auth.signInWithPassword(result.data);
+  const { data, error } = await supabase.auth.signInWithPassword(result.data);
   if (error) {
     return { error: error.code === "email_not_confirmed"
       ? "Verify your email before signing in." : "Could not sign in with those details." };
   }
   await clearRecovery();
+  if (process.env.MUTUALS_DEMO_MODE === "true" && data.user?.email === "admin@mutuals-demo.example") redirect("/demo");
   redirect("/dashboard");
 }
 

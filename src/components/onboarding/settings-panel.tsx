@@ -31,9 +31,11 @@ export function SettingsPanel({ initial }: { initial: MemberSettings }) {
     event.preventDefault();
     setMessage("");
     start(async () => {
-      const result = await saveSettings(values);
-      if (result.error) setMessage(result.error);
-      else toast.success("Preferences saved");
+      try {
+        const result = await saveSettings(values);
+        if (result.error) setMessage(result.error);
+        else toast.success("Preferences saved");
+      } catch { setMessage("Could not save your preferences. Try again."); }
     });
   }}>
     {options.map(({ heading, items }) => <fieldset key={heading} className="space-y-4" disabled={pending}>
@@ -49,7 +51,7 @@ export function SettingsPanel({ initial }: { initial: MemberSettings }) {
   </form>;
 }
 
-export function DeleteAccountPanel({ available }: { available: boolean }) {
+export function DeleteAccountPanel({ available, synthetic }: { available: boolean; synthetic: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -57,7 +59,8 @@ export function DeleteAccountPanel({ available }: { available: boolean }) {
   return <section className="rounded-3xl border border-destructive/25 bg-card p-6">
     <h2 className="text-2xl">Delete account</h2>
     <p className="mt-2 max-w-xl text-muted">Permanently remove your account, profile, photo and associated participation. This cannot be undone.</p>
-    {available ? <details className="mt-4">
+    {synthetic ? <p className="mt-3 text-sm text-muted">This shared synthetic account is reserved for evaluators. The demo administrator can reset its Table.</p> :
+    available ? <details className="mt-4">
       <summary className="w-fit cursor-pointer rounded font-semibold text-destructive underline underline-offset-4">Start account deletion</summary>
       <form method="post" className="mt-5 max-w-sm space-y-4" onSubmit={(event) => {
         event.preventDefault();

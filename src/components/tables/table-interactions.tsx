@@ -83,7 +83,7 @@ export function TableInteractions({ id, initial, host, open, nextBoundary, initi
     </div>}
     {error && <ErrorMessage>{error}</ErrorMessage>}
     <div className={chat ? "grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" : ""}>
-      {chat && <ChatFeed messages={feed.messages} canPost={state.can_participate} send={(body) => sendTableChat({ id, body })}
+      {chat && <ChatFeed contextId={id} onReported={() => router.refresh()} messages={feed.messages} canPost={state.can_participate} send={(body) => sendTableChat({ id, body })}
         open={open} hasOlder={feed.hasOlder} loadOlder={loadOlder} refresh={refresh} />}
       <ActivityPanel id={id} host={host} state={state} chat={chat} refresh={refresh} />
     </div>

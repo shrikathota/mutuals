@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key,
   SUPABASE_SERVICE_ROLE_KEY: serviceKey, MUTUALS_DEMO_PASSWORD: password, MUTUALS_DEMO_MODE: demo } = process.env;
-assert(demo === "true" && url && key && serviceKey && password, "Use a separate, fresh demo workspace and its seed credentials.");
+const adminPassword = process.env.MUTUALS_DEMO_ADMIN_PASSWORD;
+assert(demo === "true" && url && key && serviceKey && password && adminPassword, "Use a separate, fresh demo workspace and its seed credentials.");
 const config = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, serviceKey, config);
 
@@ -27,7 +28,9 @@ const tables = await value(evaluator.client.rpc("my_table_history"));
 const table = tables.find((item) => item.is_demo && ["active", "forming", "picking"].includes(item.phase) && !item.left_at);
 assert(table, "Seed an open synthetic Table before running the check.");
 if (table.phase !== "picking") {
-  assert.equal(await value(evaluator.client.rpc("move_demo_table_to_picking", { target_table: table.id })), true);
+  const operator = createClient(url, key, config);
+  await value(operator.auth.signInWithPassword({ email: "admin@mutuals-demo.example", password: adminPassword }));
+  assert.equal(await value(operator.rpc("move_demo_table_to_picking", { target_table: table.id })), true);
 }
 const cards = (member) => value(member.client.rpc("my_connection_cards"));
 const picks = (member, chosen_seats) => value(member.client.rpc("submit_private_picks", { target_table: table.id, chosen_seats }));

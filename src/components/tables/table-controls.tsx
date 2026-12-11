@@ -1,37 +1,36 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Flag, LogOut } from "lucide-react";
-import { toast } from "sonner";
+import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ReportControl } from "@/components/safety/report-control";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/states";
-import { leaveTable, reportTableMember } from "@/lib/table/actions";
+import { blockTableMember } from "@/lib/safety/actions";
+import { leaveTable } from "@/lib/table/actions";
 
 export function ReportMember({ tableId, seat, name }: { tableId: string; seat: number; name: string }) {
-  const [reason, setReason] = useState("");
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  return <details className="mt-3 text-sm">
-    <summary className="cursor-pointer rounded font-medium text-muted">
-      <Flag className="mr-1 inline size-3.5" aria-hidden="true" /> Report <span className="sr-only">{name}</span>
-    </summary>
-    <form method="post" className="mt-2 space-y-2" onSubmit={(event) => {
-      event.preventDefault();
-      setError("");
-      start(async () => {
-        const result = await reportTableMember({ id: tableId, seat, reason });
-        if (result.error) setError(result.error);
-        else toast.success("Report sent privately");
-      });
-    }}>
-      <label htmlFor={`report-${seat}`} className="block font-semibold">What happened?</label>
-      <textarea id={`report-${seat}`} maxLength={1000} rows={3} required value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        className="w-full rounded-lg border border-border bg-card p-2" />
+  return <div className="space-y-1">
+    <ReportControl target={{ scope: "table", id: tableId, seat }} label={`Report ${name}`} onReported={() => router.refresh()} />
+    <details className="text-sm">
+      <summary className="min-h-8 cursor-pointer py-1 font-semibold text-primary">Block {name}</summary>
+      <p className="mb-2 text-muted">This prevents future match and messaging access between you. You can unblock them in Settings.</p>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <Button type="submit" variant="outline" disabled={pending || !reason.trim()}>{pending ? "Sending…" : "Send report"}</Button>
-    </form>
-  </details>;
+      <Button type="button" variant="outline" disabled={pending} onClick={() => {
+        setError("");
+        start(async () => {
+          try {
+            const result = await blockTableMember({ id: tableId, seat });
+            if (result.error) setError(result.error);
+            else router.refresh();
+          } catch { setError("Could not block this member. Try again."); }
+        });
+      }}>{pending ? "Blocking…" : "Confirm block"}</Button>
+    </details>
+  </div>;
 }
 
 export function LeaveTable({ id }: { id: string }) {

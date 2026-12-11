@@ -1,0 +1,14 @@
+# Private evaluator credentials template
+
+Copy this template to a private location. Fill in the deployment URL and the evaluator passwords from the isolated environment. Share only through the agreed private channel.
+
+| Role | Synthetic email | Password source |
+| --- | --- | --- |
+| Demo User A · Ari · Bengaluru | seat1@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
+| Demo User B · Dev · Bengaluru | seat2@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
+| Demo User C · Anu · Chennai | seat7@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
+| Demo Administrator | admin@mutuals-demo.example | `MUTUALS_DEMO_ADMIN_PASSWORD` |
+
+Evaluator URL ______________
+
+Keep the administrator password separate from the member password. The service role key stays with the deployer and never belongs on the credentials sheet.

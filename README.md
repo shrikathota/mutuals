@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 6 adds the Experiences marketplace, simulated ticket bookings and Extra Table Passes, and an administrator dashboard with a unit economics simulator.
+Phase 7 adds scoped safety reporting, a moderation queue, consent history and account export, and a guided evaluator demo with two isolated synthetic Tables.
 
 | Document | Purpose |
 | --- | --- |
@@ -16,6 +16,7 @@ Phase 6 adds the Experiences marketplace, simulated ticket bookings and Extra Ta
 | [Overlap matching](docs/MATCHING.md) | Eligibility, scoring, greedy formation, and lifecycle |
 | [Table Host and live interactions](docs/AI_HOST.md) | Gemini configuration, consent, fallback, and private Realtime |
 | [Security](docs/SECURITY.md) | Authorization, sensitive data, isolation, and abuse controls |
+| [Privacy design](docs/PRIVACY_DESIGN.md) | Data minimization, separation from recruiting, and proposed Indian data protection readiness |
 | [Business model](docs/BUSINESS_MODEL.md) | Pricing, simulated checkout, and measurement |
 | [Build log](docs/BUILD_LOG.md) | Completed work, verification, and known limitations |
 | [Environment template](.env.example) | Public configuration and server-only placeholders |
@@ -79,10 +80,11 @@ Apply the Phase 3 migrations to the intended Supabase project. Set `SUPABASE_SER
 ## Evaluator demo
 
 1. Create a **separate, empty** Supabase project. Apply the tracked migrations. Run [enable.sql](supabase/demo/enable.sql) as a database operator in that project only.
-2. Point an isolated environment file or deployment at the demo project. Set `MUTUALS_DEMO_MODE=true`, its server-only service role key, and a synthetic `MUTUALS_DEMO_PASSWORD` of at least 12 characters. The fixture script uses that password to provision the six reserved demo accounts. Configure the app Auth URL normally.
-3. Run `node --env-file=.env.local scripts/seed-demo.mjs` with that environment file. Sign in as `seat1@mutuals-demo.example`, open the synthetic Table, and use **Move synthetic Table to Day 5**. The other five seats are ordinary synthetic users. The seeded Table and its clock stay inside the dedicated demo project.
-4. As seat 1 (Ari), open **Make private picks**, select Dev, and submit. Open **Connections** and verify that it is empty. In a separate browser profile sign in as `seat2@mutuals-demo.example` (Dev) with the same synthetic password. Confirm that Dev sees no connection or incoming pick. Select Ari and submit. Open **Connections**, select the match reveal, and open the private conversation in both browsers. Send a message and verify that it arrives in the other browser without reloading.
-5. To verify concurrent reciprocal submissions on fresh seats 3 and 4, run `node --env-file=.env.local scripts/check-private-connections.mjs` against the disposable seeded project. The check creates a synthetic match and closes it with a block. For a clean rerun, use a fresh demo workspace.
+2. Point an isolated environment file or deployment at the demo project. Set `MUTUALS_DEMO_MODE=true`, its server-only service role key, and distinct synthetic values for `MUTUALS_DEMO_PASSWORD` and `MUTUALS_DEMO_ADMIN_PASSWORD`. Each password needs at least 12 characters and at most 72 bytes. Configure the app Auth URL as above.
+3. Run `node --env-file=.env.local scripts/seed-demo.mjs`. Use [the private credentials template](docs/DEMO_CREDENTIALS.example.md) to share the login details out of band. The seed creates twelve seated members, two queued members, a separate evaluator administrator, fictional conversations, activities and bookings. It preserves progress on rerun. Add `--rotate-passwords` when you explicitly want to replace the demo credentials.
+4. Open `/demo` and sign in as the Demo Administrator to advance the Bengaluru Table to Day 5. In separate browser profiles follow the on-page steps as Demo Users A and B. Demo User C opens the Chennai Table and can try the marketplace. The administrator can reset one Table from `/demo` without resetting the other Table, accounts, or bookings.
+5. To verify concurrent reciprocal submissions on fresh seats 3 and 4, run `node --env-file=.env.local scripts/check-private-connections.mjs` against the disposable seeded project. The check creates a synthetic match and closes it with a block. Reset the Bengaluru scenario to rerun it.
+6. Run `node --env-file=.env.local scripts/check-evaluator-demo.mjs` to verify role separation and scenario reset against a disposable dataset. It resets the Bengaluru Table and checks that Chennai and seeded bookings remain intact.
 
 Apply `20261210100900_private_picks.sql` and `20261210101000_private_conversations.sql` before deploying Phase 5. In the Supabase Realtime settings, turn off **Allow public access**. No additional credentials are required for the Phase 5 member flows. [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)
 
@@ -92,6 +94,6 @@ Apply the three Phase 6 migrations with the same hosted or local migration steps
 
 Open **Experiences** to filter the catalog, share an event with an open Table, and confirm a simulated ticket. Open **My Table → Extra Table Pass** to purchase a simulated pass for the upcoming cycle and opt in separately. The weekly seat remains free. Demo allocation is controlled by the synthetic fixture, while scheduled allocation in a normal workspace consumes passes only after matching.
 
-The seed evaluator account (Ari) can open `/admin`. The optional business assumptions in [.env.example](.env.example) initialize the economics simulator and the commission rate. The financial figures are simulated and no payment-provider credentials are needed.
+The separate Demo Administrator can open `/admin` and `/admin/moderation`. The optional business assumptions in [.env.example](.env.example) initialize the economics simulator and commission rate. Financial figures are simulated.
 
 On a disposable seeded project, run `node --env-file=.env.local scripts/check-experience-checkout.mjs` to test two authenticated checkouts competing for one seat. The check sets the fictional tech mixer's capacity to one and creates a synthetic booking.

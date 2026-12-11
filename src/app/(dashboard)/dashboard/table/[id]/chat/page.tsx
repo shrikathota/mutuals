@@ -11,9 +11,9 @@ import { readFeed } from "@/lib/table/feed";
 export const metadata = { title: "Table group chat" };
 
 export default async function Chat({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, user } = await requireMember("dashboard");
+  const { supabase } = await requireMember("dashboard");
   const { id } = await params;
-  const { table, timing, seats, activity, host, nextBoundary, now } = await readTableOverview(supabase, id, user.id);
+  const { table, timing, seats, activity, host, nextBoundary, now } = await readTableOverview(supabase, id);
   const feed = await readFeed(supabase, id);
   return <MemberShell area="dashboard" active="table">
     <Link className="mb-4 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}`}>Back to Table</Link>
@@ -29,7 +29,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
     </ul>
     {timing.phase === "picking" && <Link href={`/dashboard/table/${table.id}/picks`}
       className="mb-4 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary hover:underline">Make private picks</Link>}
-    <TableInteractions key={activity.day ?? timing.phase} id={table.id} initial={activity} host={host}
+    <TableInteractions key={`${activity.day ?? timing.phase}:${seats.map(({ seat }) => seat).join(",")}`} id={table.id} initial={activity} host={host}
       initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
     <div className="mt-5"><TableExperiencePlans client={supabase} id={id} chat /></div>
     <Link className="mt-5 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}#table-seats`}>Member and safety controls</Link>

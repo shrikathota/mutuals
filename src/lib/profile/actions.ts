@@ -104,8 +104,14 @@ export async function deleteAccount(input: unknown) {
 
   const supabase = await createSupabaseServerClient(true);
   if (!supabase) return { error: sessionError };
-  const verified = await supabase.auth.signInWithPassword({ email: current.user.email, password: values.data.password });
+  if (current.user.email.endsWith("@mutuals-demo.example")) {
+    return { error: "This shared synthetic account is reserved for evaluator scenarios." };
+  }
+  // Re-authenticate without replacing the request's session or its recovery cookies.
+  const verifier = createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const verified = await verifier.auth.signInWithPassword({ email: current.user.email, password: values.data.password });
   if (verified.error || verified.data.user?.id !== current.user.id) return { error: "Check your password and try again." };
+  await verifier.auth.signOut({ scope: "local" });
 
   const admin = createClient(config.url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const removed = await admin.storage.from(photoBucket).remove([profilePhotoPath(current.user.id)]);

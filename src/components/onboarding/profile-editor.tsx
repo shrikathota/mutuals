@@ -248,7 +248,7 @@ export function ProfileEditor({ initial, initialPhoto, mode }: { initial: Profil
           </fieldset>
           {onboarding && <fieldset className="space-y-3 border-t border-border pt-4">
             <legend className="sr-only">Consent</legend>
-            {([["guidelines", "/terms", "community guidelines and terms"], ["privacy", "/privacy", "privacy policy"]] as const)
+            {([["guidelines", "/terms", "terms of use"], ["privacy", "/privacy", "privacy policy"]] as const)
               .map(([key, href, text]) => <div key={key}>
                 <div className="flex items-start gap-2">
                   <input id={key} type="checkbox" checked={values[key]} onChange={(event) => change(key, event.target.checked)}

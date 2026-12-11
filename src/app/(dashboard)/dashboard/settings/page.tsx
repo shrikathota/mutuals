@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { MemberShell } from "@/components/layout/member-shell";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
@@ -13,8 +14,13 @@ export const metadata = { title: "Settings" };
 
 export default async function Settings() {
   const { supabase, user } = await requireMember("dashboard");
-  const [settings, blocks] = await Promise.all([readSettings(supabase, user.id), supabase.rpc("my_blocked_members")]);
-  if (blocks.error) throw new Error("Could not load your blocked members.");
+  const [settings, blocks, consents] = await Promise.all([readSettings(supabase, user.id), supabase.rpc("my_blocked_members"),
+    supabase.from("consent_records").select("purpose,policy_version,granted,created_at").order("created_at", { ascending: false }).limit(12)]);
+  if (blocks.error || consents.error) throw new Error("Could not load your privacy and safety settings.");
+  const consentLabels: Record<string, string> = {
+    terms: "Terms of use", privacy: "Privacy policy", table_overlap_sharing: "Table overlap sharing",
+    gemini_overlap_processing: "Gemini overlap processing", recruitment_data_reuse: "Recruitment data reuse",
+  };
   return <MemberShell area="dashboard" active="settings">
     <SectionHeading title="Settings" description="Manage what you share, the alerts you receive and access to your account." />
     <div className="max-w-3xl space-y-5">
@@ -25,6 +31,20 @@ export default async function Settings() {
         <form action={logout} className="mt-4"><Button type="submit" variant="outline"><LogOut aria-hidden="true" /> Sign out</Button></form>
       </section>
       <SettingsPanel initial={settings} />
+      <section className="space-y-3 rounded-3xl border border-border bg-card p-6">
+        <h2 className="text-2xl">Consent and account data</h2>
+        <p className="text-sm text-muted">Optional sharing can be changed above. Your export includes the full recorded consent history.</p>
+        {consents.data.length ? <details className="text-sm">
+          <summary className="cursor-pointer font-semibold">Recent consent changes</summary>
+          <ul className="mt-2 divide-y divide-border">{consents.data.map((entry) => <li key={`${entry.purpose}:${entry.created_at}`} className="py-2">
+            {consentLabels[entry.purpose] ?? entry.purpose} · {entry.granted ? "Accepted" : "Withdrawn"} · v{entry.policy_version}
+          </li>)}</ul>
+        </details> : <p className="text-sm text-muted">No consent changes have been recorded for this account.</p>}
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" asChild><a href="/api/account/export" download>Download account data</a></Button>
+          <Button variant="ghost" asChild><Link href="/privacy">Privacy policy</Link></Button>
+        </div>
+      </section>
       <section className="rounded-3xl border border-border bg-card p-6">
         <h2 className="text-2xl">Blocked members</h2>
         {blocks.data.length ? <ul className="mt-2 divide-y divide-border">
@@ -34,7 +54,8 @@ export default async function Settings() {
           </li>)}
         </ul> : <p className="mt-2 text-sm text-muted">You haven’t blocked anyone.</p>}
       </section>
-      <DeleteAccountPanel available={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
+      <DeleteAccountPanel available={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)}
+        synthetic={Boolean(user.email?.endsWith("@mutuals-demo.example"))} />
     </div>
   </MemberShell>;
 }

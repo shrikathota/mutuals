@@ -1,5 +1,15 @@
 # Build log
 
+## 2026-12-11 · Phase 7 · Safety, privacy, and evaluator demo
+
+- Added categorized member and message reports, scoped Table blocking, a verified-admin moderation queue with private evidence and resolution notes, and match notification visibility that follows current safety access.
+- Added community and offline safety guidance, expanded privacy and terms, recorded optional consent changes, and added a caller-bound JSON export. Reviewed role grants, server entry points, Realtime, Storage, and deletion. Documented proposed DPDP readiness and production limitations.
+- Seeded two Tables of six, two queued members, one separate demo administrator, initial activities and chat, and fictional experiences and bookings. Added a guided evaluator page with operator-only Day 5 and single-scenario reset. The credential template contains placeholders.
+- Passed ESLint, strict TypeScript, the production build, and 37 automated tests. Applied migrations to isolated Supabase projects. The local integration check verified evaluator role separation, six-member rosters, and preservation of the other city and booking records across reset.
+- Audited public and authentication routes in Chrome at 320px and member and admin screens with a 390px viewport. Verified the core evaluator flow in 21 seconds including sign-in, double-blind picks, and live chat. Also verified message reporting and resolution, denied admin access, account export, block and unblock, and scoped reset.
+- Passed production HTTP route guards and repeated concurrent matching and last-seat booking checks. In a separate non-demo project, an incorrect deletion password preserved the session and photo. A correct confirmation removed the Auth account and photo and disabled export.
+- Hosted deployment needs the Phase 7 migrations. Use separate evaluator member and admin secrets only in the isolated demo project. Review [Security](SECURITY.md) and [Privacy design](PRIVACY_DESIGN.md) before a real pilot.
+
 ## 2026-12-11 · Phase 6 · Experiences, simulated commerce, and business analytics
 
 - Added a filterable experience marketplace, detail and review pages, owner-scoped booking history, cancellation, and invitations visible to the member's Table. The isolated seeder adds eight fictional events across Bengaluru, Chennai, Hyderabad, and Pune.

@@ -116,7 +116,8 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await assert.rejects(db.query("insert into table_messages (table_id, sender_id, body) values ($1, $2, 'Hello')",
       [group, outsider]), { code: "42501" });
     await as("authenticated", first);
-    await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, second]);
+    await assert.rejects(db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, outsider]), { code: "42501" });
+    assert.equal((await db.query<{ ok: boolean }>("select block_table_member($1, 2) as ok", [group])).rows[0].ok, true);
     await as("authenticated", second);
     await assert.rejects(db.query("insert into table_messages (table_id, sender_id, body) values ($1, $2, 'Hello')",
       [group, second]), { code: "42501" });
@@ -174,7 +175,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.query("update user_preferences set minimum_age = 26 where user_id = $1", [second]);
 
     await as("authenticated", first);
-    await db.query("insert into blocked_users (blocker_id, blocked_id) values ($1, $2)", [first, second]);
+    assert.equal((await db.query<{ ok: boolean }>("select block_table_member($1, 2) as ok", [group])).rows[0].ok, true);
     await as("authenticated", second);
     assert.equal(await submit([1]), false);
     assert.equal((await options()).rows.length, 0);
@@ -233,10 +234,14 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.equal(await send("No access"), false);
     assert.equal(await count("direct_messages"), 0);
     await as("authenticated", second);
-    assert.equal((await db.query<{ closed: boolean }>("select close_connection($1, 'report', 'Synthetic concern') as closed", [match])).rows[0].closed, true);
+    const privateMessage = (await db.query<{ id: string }>("select id from read_private_feed($1)", [match])).rows[0].id;
+    assert.equal((await db.query<{ closed: boolean }>(
+      "select submit_safety_report('connection', $1, null, $2, 'harassment', 'Synthetic concern') as closed",
+      [match, privateMessage])).rows[0].closed, true);
     assert.equal(await count("reports"), 1);
     await as("authenticated", first);
     assert.equal(await count("reports"), 0);
+    assert.equal(await count("notifications"), 0);
     assert.equal((await feed()).rows.length, 0);
     assert.equal(await send("Closed"), false);
     assert.equal((await connections()).rows.length, 0);
@@ -314,12 +319,49 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
 
   await t.test("reports are visible to reporters and administrators only", async () => {
     await as("authenticated", first);
-    await db.query("insert into reports (reporter_id, reported_user_id, reason) values ($1, $2, 'Test report')", [first, second]);
+    await assert.rejects(db.query("insert into reports (reporter_id, reported_user_id, reason) values ($1, $2, 'Test report')",
+      [first, outsider]), { code: "42501" });
+    assert.equal((await db.query<{ ok: boolean }>("select submit_safety_report('table', $1, 2, null, 'other', 'Test report') as ok", [group])).rows[0].ok, true);
     assert.equal(await count("reports"), 1);
+    await assert.rejects(db.query("select resolution_note from reports"), { code: "42501" });
+    await assert.rejects(db.query("select * from moderation_queue('open')"), { code: "42501" });
     await as("authenticated", second);
     assert.equal(await count("reports"), 0);
     await as("authenticated", administrator);
     assert.equal(await count("reports"), 1);
+    const ticket = (await db.query<{ id: string; version: string }>("select id, updated_at::text as version from moderation_queue('open')")).rows[0];
+    const resolve = "select resolve_safety_report($1, $2, 'resolved', $3) as ok";
+    assert.equal((await db.query<{ ok: boolean }>(resolve, [ticket.id, ticket.version, ""])).rows[0].ok, false);
+    assert.equal((await db.query<{ ok: boolean }>(resolve, [ticket.id, ticket.version, "Reviewed synthetic concern"])).rows[0].ok, true);
+    assert.equal((await db.query<{ ok: boolean }>(resolve, [ticket.id, ticket.version, "Stale review"])).rows[0].ok, false);
+    await as("authenticated", first);
+    await assert.rejects(db.query(resolve, [ticket.id, ticket.version, "Unauthorized review"]), { code: "42501" });
+    assert.deepEqual((await db.query("select status from reports")).rows, [{ status: "resolved" }]);
+  });
+
+  await t.test("export contains only the caller's account data and captures withdrawal", async () => {
+    await as("anon");
+    await assert.rejects(db.query("select my_account_export()"), { code: "42501" });
+    await as("authenticated", second);
+    await db.query("insert into member_settings (user_id, share_host_context) values ($1, true)", [second]);
+    await db.query("update member_settings set share_host_context = false where user_id = $1", [second]);
+    const { rows: [{ account }] } = await db.query<{ account: Record<string, unknown> }>("select my_account_export() as account");
+    assert.equal("private_picks" in account, false);
+    assert.equal("direct_messages" in account, false);
+    assert.equal("reports" in account, false);
+    assert.deepEqual(await db.query("select granted from consent_records where purpose = 'gemini_overlap_processing' order by created_at")
+      .then(({ rows }) => rows), [{ granted: true }, { granted: false }]);
+    await db.exec("reset role");
+    await db.query("delete from member_settings where user_id = $1", [second]);
+  });
+
+  await t.test("a real workspace blocks demo seed, time change and reset even for an administrator", async () => {
+    await as("authenticated", administrator);
+    assert.deepEqual((await db.query("select * from evaluator_scenarios()")).rows, []);
+    assert.equal((await db.query<{ allowed: boolean }>("select move_demo_table_to_picking($1) as allowed", [group])).rows[0].allowed, false);
+    assert.equal((await db.query<{ id: string | null }>("select reset_evaluator_table($1) as id", [group])).rows[0].id, null);
+    await as("service_role");
+    assert.equal((await db.query<{ id: string | null }>("select seed_demo_table() as id")).rows[0].id, null);
   });
 
   await t.test("drafts are private and resumable, completion checks consent and age, and edits are atomic", async () => {

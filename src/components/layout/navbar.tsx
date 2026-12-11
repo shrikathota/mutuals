@@ -11,7 +11,7 @@ export function Brand() {
 export function Navbar() {
   return (
     <header className="border-b border-border">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-3 sm:px-8">
         <Brand />
         <nav aria-label="Main navigation" className="flex gap-1 sm:gap-3">
           <Button asChild variant="ghost"><Link href="/login">Sign in</Link></Button>

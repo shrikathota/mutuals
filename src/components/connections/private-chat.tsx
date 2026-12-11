@@ -72,7 +72,7 @@ export function PrivateChat({ id, initialFeed }: { id: string; initialFeed: Feed
       {(error || live.status === "paused") && <Button type="button" variant="ghost" onClick={live.reconnect}>Refresh and reconnect</Button>}
     </div>
     {error && <ErrorMessage>{error}</ErrorMessage>}
-    <ChatFeed isPrivate messages={feed.messages} hasOlder={feed.hasOlder} canPost open
+    <ChatFeed isPrivate contextId={id} onReported={() => { void refresh(); }} messages={feed.messages} hasOlder={feed.hasOlder} canPost open
       refresh={refresh} loadOlder={loadOlder} send={(body, requestId) => sendPrivateMessage({ id, body, requestId })} />
   </div>;
 }

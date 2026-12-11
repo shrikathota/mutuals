@@ -36,6 +36,8 @@ try {
   assert([401, 503].includes(liveAccess.status), "signed-out requests must never receive a Realtime token");
   const privateAccess = await get("/api/connections/10000000-0000-4000-8000-000000000001/realtime");
   assert([401, 503].includes(privateAccess.status), "signed-out requests must never receive a private Realtime token");
+  assert.equal((await get("/api/account/export")).status, 401);
+  assert([401, 503].includes((await get("/api/jobs/tables")).status), "unauthenticated job requests must be denied");
   if (startError) throw startError;
   assert(ready, "The production server did not respond on loopback. Check the server output and run npm run build first.");
 
@@ -57,6 +59,7 @@ try {
     ["/dashboard/connections/10000000-0000-4000-8000-000000000001/chat", "/login"],
     ["/onboarding", "/login"],
     ["/admin", "/login"],
+    ["/admin/moderation", "/login"],
     ["/reset-password", "/forgot-password"],
     ["/auth/confirm?token_hash=invalid&type=recovery", "/auth/invalid-link"],
   ]) {
@@ -64,9 +67,12 @@ try {
     assert.equal(response.status, 307, path);
     assert.equal(new URL(response.headers.get("location"), base).pathname, destination);
   }
-  for (const path of ["/login", "/register", "/forgot-password", "/auth/invalid-link", "/privacy", "/terms", "/contact"]) {
+  for (const path of ["/login", "/register", "/forgot-password", "/auth/invalid-link", "/privacy", "/terms", "/guidelines", "/contact"]) {
     assert.equal((await get(path)).status, 200, path);
   }
+  const demo = await get("/demo");
+  if (process.env.MUTUALS_DEMO_MODE === "true") assert.match(await demo.text(), /Synthetic evaluator workspace/);
+  else assert.doesNotMatch(await demo.text(), /Synthetic evaluator workspace/);
   console.log("PASS: production HTTP route protection, email-link handling, and public entry points.");
 } finally {
   app.kill();

@@ -43,7 +43,8 @@ The first two versioned migrations under [supabase/migrations](../supabase/migra
 | 4. Table Host and group interactions | Add persisted Gemini/fallback plans, private Realtime group chat, five daily activities, and optional group polls. | Provider errors use grounded fallback copy. Authorized active members receive live updates and can vote once. |
 | 5. Private picks and conversations | Implement Day 5 selection, match reveal, private chat, and connection safety controls. | Single picks remain private. Compatible reciprocal picks create exactly one conversation. Incompatible, blocked, and unauthorized participants cannot access a conversation. |
 | 6. Experiences and simulated commerce | Implement discovery, event reservations, Extra Table Passes, simulated checkout, and Recharts reporting. | Concurrent retries cannot oversell seats or duplicate entitlements. Free access and simulated price labels are clear. |
-| Later. Demo and deployment | Deploy isolated synthetic fixtures, verify the reviewer walkthrough, and document deployment and operation. | A reviewer can complete the synthetic flow from onboarding to match and mixer booking. Production build, deployed smoke checks, RLS integration checks, and secret scan are recorded. |
+| 7. Safety, privacy and evaluator demo | Add scoped safety reports, moderation, consent history, export, and isolated evaluator controls. | Members cannot access another account's safety reports or export. A separate evaluator can advance and reset synthetic Tables. |
+| Later. Hosted rollout | Deploy and validate the app and fixtures in the intended environment. | Record deployment, smoke checks and credential configuration. |
 
 Run lint, `tsc --noEmit` or its project script, applicable tests, and a production build at each implementation phase. Prioritize database integration tests for authorization, timing, retries, and concurrency, plus browser smoke checks for the core journey. See the [build log](BUILD_LOG.md) for executed checks.
 
@@ -58,7 +59,7 @@ Run lint, `tsc --noEmit` or its project script, applicable tests, and a producti
 
 - A bearer-authenticated job reads only the allowlisted candidate projection through the server service client. The database locks profile rows in UUID order before rechecking candidate claims. See [Overlap matching](MATCHING.md) for scoring, complexity and tradeoffs.
 - The database applies a five-message-per-ten-second limit to each sender in a Table. Phase 4 adds private Realtime change signals, stored host plans, daily participation, and aggregate poll results. See [Table Host and live interactions](AI_HOST.md).
-- Dedicated demo databases must be enabled by the operator before the seeder creates six reserved synthetic Auth identities. User sessions can change timestamps only through the demo Day 5 RPC, which checks the isolated database, evaluator role, active membership, and synthetic Table marker.
+- The demo project must be explicitly enabled by its operator before seeding reserved Auth identities. Phase 7 separates the synthetic moderator account from the member accounts. The operator advances or resets only named synthetic scenarios, and reset verifies the expected roster before replacing the Table.
 
 ## Phase 5 private connections
 

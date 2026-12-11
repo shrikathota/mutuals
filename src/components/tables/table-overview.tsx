@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Coffee, MessageCircle, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MemberAction } from "@/components/layout/member-action";
-import { advanceDemoTable } from "@/lib/table/actions";
 import type { readTableOverview } from "@/lib/table/data";
 import { Countdown } from "./countdown";
 import { LeaveTable, ReportMember } from "./table-controls";
@@ -17,7 +15,7 @@ export const phaseTitles = {
 };
 
 export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeof readTableOverview>> }) {
-  const { table, timing, seats, host, activity, now, canAdvanceDemo, nextBoundary } = overview;
+  const { table, timing, seats, host, activity, now, nextBoundary } = overview;
   const open = timing.phase === "active" || timing.phase === "picking";
   return <div className="space-y-5">
     <Link href="/dashboard/table" className="inline-block text-sm font-semibold text-primary underline underline-offset-4">Back to My Table</Link>
@@ -104,10 +102,6 @@ export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeo
         })}
       </ol>
     </section>
-    {canAdvanceDemo && (timing.phase === "forming" || timing.phase === "active") && <section className="rounded-2xl border border-border bg-card p-4">
-      <h2 className="mb-2 text-lg">Evaluator controls</h2>
-      <MemberAction action={advanceDemoTable.bind(null, table.id)} label="Move synthetic Table to Day 5" />
-    </section>}
     {(open || timing.phase === "forming") && <LeaveTable id={table.id} />}
   </div>;
 }

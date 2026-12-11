@@ -42,6 +42,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ i
           <h2 className="text-2xl">Cancellation and safety</h2>
           <p className="text-sm leading-relaxed">{experience.cancellation_policy}</p>
           <p className="text-sm leading-relaxed">{experience.safety_information}</p>
+          <Link href="/guidelines#meeting-offline" className="text-sm font-semibold text-primary underline underline-offset-4">Read our offline safety guide</Link>
         </section>
       </div>
       <aside className="space-y-5">

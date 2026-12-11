@@ -43,6 +43,9 @@ export type Booking = { id: string; experience_id: string; title: string; city: 
 export type ExtraPass = { id: string; cycle_start: string; price_paise: number; created_at: string;
   is_simulated_purchase: boolean; status: "used" | "expired" | "queued" | "available" };
 export type ExperienceInvite = { id: string; experience_id: string; title: string; author: string; is_demo: boolean };
+export type ModerationReport = { id: string; category: string; status: string; reason: string; evidence: string | null;
+  resolution_note: string | null; reported_name: string; source: string; created_at: string; updated_at: string };
+export type DemoScenario = { id: string; name: string; market: string; phase: TableRow["status"]; is_operator: boolean; is_member: boolean };
 export type ConnectionRow = { id: string; display_name: string; connected_at: string };
 export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_message_at: string | null };
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
@@ -76,9 +79,18 @@ export type AccountDatabase = {
       experiences: Readable<ExperienceRow>;
       bookings: Readable<Pick<Booking, "id" | "experience_id" | "status" | "price_paise" | "confirmed_at"> & { user_id: string }>;
       notifications: Readable<NotificationRow, never, Pick<NotificationRow, "read_at">>;
+      consent_records: Readable<{ purpose: string; policy_version: string; granted: boolean; created_at: string }>;
     };
     Views: Record<never, never>;
     Functions: {
+      submit_safety_report: { Args: { scope: string; context_id: string; target_seat: number | null; message_id: string | null;
+        report_category: string; description: string }; Returns: boolean };
+      block_table_member: { Args: { target_table: string; target_seat: number }; Returns: boolean };
+      moderation_queue: { Args: { status_filter: string; page_offset?: number }; Returns: ModerationReport[] };
+      resolve_safety_report: { Args: { target_report: string; expected_updated_at: string; next_status: string; note: string }; Returns: boolean };
+      my_account_export: { Args: Record<never, never>; Returns: unknown };
+      evaluator_scenarios: { Args: Record<never, never>; Returns: DemoScenario[] };
+      reset_evaluator_table: { Args: { target_table: string }; Returns: string | null };
       experience_catalog: { Args: { target_id?: string; city_filter?: string; category_filter?: string; max_price?: number }; Returns: Experience[] };
       experience_cities: { Args: Record<never, never>; Returns: { city: string }[] };
       checkout_experience: { Args: { target_experience: string; request_key: string; reviewed_price: number }; Returns: string };

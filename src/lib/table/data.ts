@@ -15,17 +15,14 @@ export async function readTable(supabase: MemberClient, input: string) {
   return { table: data, timing: tableTiming({ ...data, phase: data.status }, now), now };
 }
 
-export async function readTableOverview(supabase: MemberClient, input: string, userId: string) {
+export async function readTableOverview(supabase: MemberClient, input: string) {
   const state = await readTable(supabase, input);
   const { timing, table } = state;
-  const [seats, overlaps, role] = await Promise.all([
+  const [seats, overlaps] = await Promise.all([
     supabase.rpc("my_table_seats", { target_table: table.id }),
     supabase.rpc("my_table_overlaps", { target_table: table.id }),
-    table.is_demo && process.env.MUTUALS_DEMO_MODE === "true"
-      ? supabase.from("user_roles").select("id").eq("user_id", userId).eq("role", "admin").maybeSingle()
-      : null,
   ]);
-  if (seats.error || overlaps.error || role?.error) throw new Error("Could not load Table activity.");
+  if (seats.error || overlaps.error) throw new Error("Could not load Table activity.");
   const host = await readTableHost(supabase, table.id, overlaps.data, timing.day !== null);
   const [activity, events, prompt] = await Promise.all([
     supabase.rpc("my_table_activity", { target_table: table.id }).maybeSingle(),
@@ -41,7 +38,7 @@ export async function readTableOverview(supabase: MemberClient, input: string, u
       ? { ...item, prompt: prompt.data.body } : item),
   };
   return { ...state, table: { ...table, name: host.title ?? table.name }, seats: seats.data,
-    host: copy, activity: daily, canAdvanceDemo: Boolean(role?.data),
+    host: copy, activity: daily,
     nextBoundary: nextTableBoundary({ ...table, phase: table.status }, timing),
   };
 }

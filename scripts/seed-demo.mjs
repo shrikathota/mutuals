@@ -3,10 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const password = process.env.MUTUALS_DEMO_PASSWORD;
+const adminPassword = process.env.MUTUALS_DEMO_ADMIN_PASSWORD;
+const valid = (value) => value && value.length >= 12 && Buffer.byteLength(value) <= 72;
+const rotate = process.argv.includes("--rotate-passwords");
 
 if (process.env.MUTUALS_DEMO_MODE !== "true" || !url || !key
-  || !password || password.length < 12 || Buffer.byteLength(password) > 72) {
-  throw new Error("Use dedicated demo settings and a demo password of at least 12 characters and at most 72 bytes.");
+  || !valid(password) || !valid(adminPassword) || password === adminPassword) {
+  throw new Error("Use dedicated demo settings and distinct member and administrator passwords, each 12 characters to 72 bytes.");
 }
 
 const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -15,16 +18,20 @@ if (ready.error || ready.data !== true) throw new Error("The database is not an 
 
 const users = await supabase.auth.admin.listUsers({ page: 1, perPage: 20 });
 if (users.error) throw new Error("Could not read the demo accounts.");
-const existing = new Set(users.data.users.map((user) => user.email));
-for (let seat = 1; seat <= 6; seat++) {
-  const email = `seat${seat}@mutuals-demo.example`;
-  if (existing.has(email)) continue;
-  const created = await supabase.auth.admin.createUser({ email, password, email_confirm: true });
-  if (created.error) throw new Error(`Could not provision synthetic seat ${seat}.`);
+const existing = new Map(users.data.users.map((user) => [user.email, user.id]));
+const accounts = [
+  ...Array.from({ length: 14 }, (_, i) => [`seat${i + 1}@mutuals-demo.example`, password]),
+  ["admin@mutuals-demo.example", adminPassword],
+];
+for (const [email, secret] of accounts) {
+  const existingId = existing.get(email);
+  if (existingId && !rotate) continue;
+  const result = existingId
+    ? await supabase.auth.admin.updateUserById(existingId, { password: secret, email_confirm: true })
+    : await supabase.auth.admin.createUser({ email, password: secret, email_confirm: true });
+  if (result.error) throw new Error(`Could not provision reserved synthetic account ${email}.`);
 }
 
 const seeded = await supabase.rpc("seed_demo_table");
 if (seeded.error || !seeded.data) throw new Error("Could not seed the synthetic Table.");
-const experiences = await supabase.rpc("seed_demo_experiences");
-if (experiences.error) throw new Error("Could not seed the synthetic experiences.");
-console.log("Synthetic Table and experiences ready. Sign in as seat1@mutuals-demo.example with the configured demo password.");
+console.log("Synthetic Chennai and Bengaluru Tables, queued members, experiences, and bookings are ready. Open /demo and use the private credentials sheet.");

@@ -14,14 +14,14 @@ const dashboard = [
   { key: "profile", href: "/dashboard/profile", label: "Profile", icon: UserRound },
   { key: "settings", href: "/dashboard/settings", label: "Settings", icon: Settings2 },
 ] as const;
-export type DashboardSection = (typeof dashboard)[number]["key"];
+export type DashboardSection = (typeof dashboard)[number]["key"] | "moderation";
 type Area = "onboarding" | "dashboard" | "admin";
 
 function MemberNav({ area, active, mobile }: { area: Area; active?: DashboardSection; mobile?: boolean }) {
-  const links = area === "dashboard" ? dashboard : [
-    area === "admin" ? { key: area, href: "/admin", label: "Administration", icon: ShieldCheck }
-      : { key: area, href: "/onboarding", label: "Your profile", icon: UserRound },
-  ];
+  const links = area === "dashboard" ? dashboard : area === "admin" ? [
+    { key: "admin", href: "/admin", label: "Business", icon: ShieldCheck },
+    { key: "moderation", href: "/admin/moderation", label: "Moderation", icon: ShieldCheck },
+  ] : [{ key: "onboarding", href: "/onboarding", label: "Your profile", icon: UserRound }];
   return <nav aria-label={mobile ? "Mobile member navigation" : "Member navigation"}
     className={mobile ? "flex items-center gap-1 overflow-x-auto px-4 py-2 md:hidden" : "hidden space-y-2 md:block"}>
     {links.map(({ key, href, label, icon: Icon }) => {
@@ -43,6 +43,10 @@ export function MemberShell({ area, active, children }: { area: Area; active?: D
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-3 sm:px-8">
         <Brand />
+        <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-primary">
+          <Link href="/guidelines" className="underline underline-offset-4">Safety</Link>
+          {process.env.MUTUALS_DEMO_MODE === "true" && <Link href="/demo" className="underline underline-offset-4">Evaluator demo</Link>}
+        </div>
         {area !== "dashboard" && <form action={logout} className="md:hidden">
           <Button variant="ghost" type="submit"><LogOut aria-hidden="true" /> Sign out</Button>
         </form>}
