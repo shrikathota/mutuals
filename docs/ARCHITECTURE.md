@@ -44,9 +44,12 @@ The first two versioned migrations under [supabase/migrations](../supabase/migra
 | 5. Private picks and conversations | Implement Day 5 selection, match reveal, private chat, and connection safety controls. | Single picks remain private. Compatible reciprocal picks create exactly one conversation. Incompatible, blocked, and unauthorized participants cannot access a conversation. |
 | 6. Experiences and simulated commerce | Implement discovery, event reservations, Extra Table Passes, simulated checkout, and Recharts reporting. | Concurrent retries cannot oversell seats or duplicate entitlements. Free access and simulated price labels are clear. |
 | 7. Safety, privacy and evaluator demo | Add scoped safety reports, moderation, consent history, export, and isolated evaluator controls. | Members cannot access another account's safety reports or export. A separate evaluator can advance and reset synthetic Tables. |
+| Release verification | Exercise Auth, onboarding, matching, communication, commerce and administration using local Postgres and production browser builds. | Repeatable regression commands, real provider smoke check with fictional data, and exact hosted setup. |
 | Later. Hosted rollout | Deploy and validate the app and fixtures in the intended environment. | Record deployment, smoke checks and credential configuration. |
 
 Run lint, `tsc --noEmit` or its project script, applicable tests, and a production build at each implementation phase. Prioritize database integration tests for authorization, timing, retries, and concurrency, plus browser smoke checks for the core journey. See the [build log](BUILD_LOG.md) for executed checks.
+
+The [verification guide](VERIFICATION.md) separates the signup database from the demo workspace and documents Playwright, SQL, Realtime and provider checks. The [deployment runbook](DEPLOYMENT.md) covers managed configuration, seeding, smoke tests and rollback.
 
 ## Phase 2 member flows
 

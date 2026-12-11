@@ -10,3 +10,7 @@ next-env.d.ts
 supabase/.temp/
 supabase/.branches/
 *.log
+playwright-report/
+test-results/
+playwright/.cache/
+demo-credentials.local.md

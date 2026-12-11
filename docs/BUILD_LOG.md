@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-11 · Release verification and submission
+
+- Added a pinned Playwright suite with public, Auth and evaluator profiles, a hosted smoke script, and a synthetic Gemini smoke command. Updated evaluator entry points so the isolated deployment directs visitors to the seeded workflow.
+- Passed ESLint, strict TypeScript, 37 automated unit and SQL tests, production builds, and signed-out HTTP route checks. Both Playwright profiles passed, including Mailpit email confirmation and recovery, resume and edit, live chat and poll updates, reciprocal picks, safety, checkout, pass opt-in, moderation and dashboard charts.
+- Applied all 17 migrations in two isolated Supabase projects. The production allocator created one six-person Table using a controlled open-window fixture in PostgreSQL, denied an unrelated member and produced no duplicate on retry. Supabase integration checks passed for evaluator reset isolation, concurrent reciprocal submissions, and last-seat booking.
+- Fixed a Gemini provider deadline that caused HTTP 400 before generation. The configured model name returned HTTP 404. With the 15-second deadline and project-listed `gemini-3.8-flash`, the live adapter validated a plan from synthetic labels and counts. The deterministic fallback also passed independently.
+- Captured three local product screenshots with fictional data. Added the release README, architecture diagram, deployment runbook, verification matrix and eLitmus submission draft. Reviewed tracked files and history for common credential patterns, checked relative links and ran the production dependency audit.
+- Verified the GitHub repository is public. Vercel CLI reported a signed-out session and the configured hosted Supabase returned HTTP 401 for the read-only readiness check. No hosted deployment or live URL smoke check was performed. The [runbook](DEPLOYMENT.md) records the remaining hosted steps.
+
 ## 2026-12-11 · Phase 7 · Safety, privacy, and evaluator demo
 
 - Added categorized member and message reports, scoped Table blocking, a verified-admin moderation queue with private evidence and resolution notes, and match notification visibility that follows current safety access.

@@ -12,7 +12,7 @@ const days = [
 ];
 
 const questions = [
-  ["Is Mutuals free?", "One weekly Table is free. Extra Table Passes and mixer tickets are optional offers planned for later phases."],
+  ["Is Mutuals free?", "One weekly Table and the core social experience are free. The evaluator can try optional Extra Table Passes and mixer tickets through simulated checkout."],
   ["Can I join just to make friends?", "Yes. Choose Friendship only during profile setup and set the connection preferences that feel right for you."],
   ["Who can see my Day 5 choices?", "Your choices are private. A person only learns about the connection when you both choose each other and your preferences align."],
   ["Does verified email mean verified identity?", "Email verification confirms access to an inbox. It does not establish a person’s identity."],
@@ -20,13 +20,14 @@ const questions = [
 ];
 
 export function Landing() {
+  const demo = process.env.MUTUALS_DEMO_MODE === "true";
   return <main id="content">
     <section className="mx-auto grid max-w-6xl gap-9 px-5 pb-14 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.12fr_0.88fr] lg:items-center">
       <div>
         <h1 className="max-w-[11ch] text-[clamp(3.15rem,7.5vw,6.3rem)] leading-[.96] tracking-[-.06em]">Strangers with something in common.</h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">Meet people through the circles you already share, from college towns and languages to the hobbies that make a weekend yours.</p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Button asChild><Link href="/register">Find your table <ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Button asChild><Link href={demo ? "/demo" : "/register"}>{demo ? "Try the evaluator demo" : "Find your table"} <ArrowUpRight aria-hidden="true" /></Link></Button>
           <Button asChild variant="outline"><a href="#how-tables-work">See how it works <ArrowDown aria-hidden="true" /></a></Button>
         </div>
         <p className="mt-4 text-sm text-muted">One free Table each week · Ages 18 and up</p>
@@ -49,7 +50,7 @@ export function Landing() {
         {[
           { Icon: Coffee, title: "Start with an overlap", copy: "A favourite bookshop, a shared language, or the same kind of Sunday gives you a first question worth asking." },
           { Icon: UsersRound, title: "Meet a small group", copy: "A weekly Table brings six people together for group chat, polls, and prompts over five days." },
-          { Icon: HeartHandshake, title: "Keep in touch by choice", copy: "When the week ends, you can privately choose who you’d like to talk with one-on-one." },
+          { Icon: HeartHandshake, title: "Keep in touch by choice", copy: "On Day 5, you can privately choose who you’d like to talk with one-on-one." },
         ].map(({ Icon, title, copy }) => <article key={title} className="rounded-3xl border border-border bg-card p-6">
           <Icon className="mb-4 size-6 text-primary" aria-hidden="true" />
           <h3 className="font-serif text-2xl text-primary">{title}</h3>

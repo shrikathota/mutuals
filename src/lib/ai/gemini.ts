@@ -7,7 +7,8 @@ export function getGeminiHostGenerator() {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim();
   if (!apiKey || !model) return undefined;
-  const sdk = new GoogleGenAI({ apiKey, httpOptions: { timeout: 6500 } });
+  // Gemini rejects an explicit server deadline below ten seconds on supported Flash models.
+  const sdk = new GoogleGenAI({ apiKey, httpOptions: { timeout: 15000 } });
   const jsonSchema = z.toJSONSchema(hostPlanSchema, { target: "draft-7" });
   delete jsonSchema.$schema;
 
