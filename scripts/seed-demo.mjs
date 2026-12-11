@@ -25,4 +25,6 @@ for (let seat = 1; seat <= 6; seat++) {
 
 const seeded = await supabase.rpc("seed_demo_table");
 if (seeded.error || !seeded.data) throw new Error("Could not seed the synthetic Table.");
-console.log("Synthetic Table ready. Sign in as seat1@mutuals-demo.example with the configured demo password.");
+const experiences = await supabase.rpc("seed_demo_experiences");
+if (experiences.error) throw new Error("Could not seed the synthetic experiences.");
+console.log("Synthetic Table and experiences ready. Sign in as seat1@mutuals-demo.example with the configured demo password.");

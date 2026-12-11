@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-11 · Phase 6 · Experiences, simulated commerce, and business analytics
+
+- Added a filterable experience marketplace, detail and review pages, owner-scoped booking history, cancellation, and invitations visible to the member's Table. The isolated seeder adds eight fictional events across Bengaluru, Chennai, Hyderabad, and Pune.
+- Added simulated ticket confirmation with price validation and an event lock for capacity and duplicate prevention. Added a ₹99 Extra Table Pass with purchase history and separate opt-in. Allocation consumes the pass only when an eligible extra seat is committed. Core participation and one weekly seat remain free.
+- Added verified-admin database aggregates, Recharts charts, and a monthly economics simulator. Gross booking value, ticket commission, and pass revenue have separate figures. Sponsorship and operating budgets are hypothetical assumptions.
+- Passed all 33 automated tests. Checks cover ticket capacity, duplicate confirmation, cancellation, invitation access, pass ownership and consumption, revenue math, and administrator authorization. A separate local Supabase test confirmed only one booking can claim the last seat under concurrent requests.
+- Passed ESLint, strict TypeScript, the production build, and signed-out HTTP route checks. Verified marketplace filters, a Table invitation, ticket confirmation, pass purchase and opt-in, administrator access, and responsive charts with an interactive simulator in mobile Chrome using synthetic accounts.
+- Applied all migrations to isolated local PostgreSQL via Supabase CLI and seeded the fictional catalog. The hosted rollout needs the three Phase 6 migrations. No payment credentials are needed.
+
 ## 2026-12-10 · Phase 5 · Private picks and messaging
 
 - Added Day 5 private choices, including the option to choose nobody, with consented profile summaries and overlap labels. A transactional save validates membership, deadlines, safety rules, and both sets of preferences. It creates one canonical match and one notification per participant on an eligible reciprocal choice.

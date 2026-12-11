@@ -58,3 +58,9 @@
 - Profiles and genuine shared interests or languages use purpose-specific projections. The short bio is off by default in Day 5 and connection views. Both users must opt in to show a shared activity or language. Dates of birth, private preferences, contact information, and photo paths stay outside these projections.
 - Both participants must remain eligible, unblocked, and free of a separating report to access message history, send, or join a conversation channel. Unmatching, blocking, or reporting from a conversation closes access for both sides. Reporting preserves a private moderation record. An ended pair stays unique.
 - Realtime sends empty notices on recipient-specific private channels. The browser reconciles notices against fresh authorized reads. After closure an existing subscription can receive a final empty change notice so the UI can clear messages. Server checks still govern every message read and write. Disable public channel access in the intended Supabase deployment. [Supabase Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)
+
+## Phase 6 enforcement
+
+- Checkout accepts an offer ID, retry ID, and reviewed amount. Supabase derives the buyer from the authenticated session, locks inventory, validates the price, and returns a booking reference. No payment instruments are collected. Booking histories are scoped to their owner. Table invitations honor current membership, posting windows and separation controls and disclose no individual booking details.
+- Pass purchase and opt-in lock the owner profile used by the existing allocator. Seat assignment validates the queue snapshot again. A unique pass foreign key prevents reusing a pass for another membership.
+- Business analytics require a verified administrator in both the application and the aggregate database function. The browser receives counts and simulated sums without message contents, raw picks, personal details, or checkout credentials.

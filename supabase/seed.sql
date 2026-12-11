@@ -1,2 +1,2 @@
--- Phase 1 has no demo identities or records. SQL tests create temporary
--- fictional rows in an isolated database, and later phases add demo fixtures.
+-- Demo identities, Tables and events are opt-in fixtures. Use scripts/seed-demo.mjs
+-- in an explicitly enabled isolated demo workspace.

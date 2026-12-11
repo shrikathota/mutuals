@@ -1,5 +1,15 @@
 # Business model
 
+## Segment and value proposition
+
+Start with adults from the 2020–2023 graduating batches who have moved to a new city for work or want to build a local circle. A small, time-bounded Table gives them a reason to talk and a group to meet offline. Weekly Tables, group chat, mutual picks, and private conversations remain free.
+
+Acquire the first cohorts through explicit opt-in invitations, alumni and community newsletters, professional interest groups, and member referrals. Any recruitment-network invitation must respect the original consent and offer a fresh opt-in. Mutuals does not import assessment or candidate records.
+
+## Cold start and city rollout
+
+Begin in Bengaluru with one weekly cohort and a limited number of low-capacity coffee or board game events. Concentrate opt-ins around the weekly opening so Tables reach six eligible people with useful overlaps. Open Chennai, Hyderabad, and Pune separately when each city can sustain enough compatible opt-ins and local moderation coverage. Adapt formats to local interests and languages. Measure queue wait and fill by city before expanding. The marketplace's eight seeded events are fictional examples for those four cities.
+
 ## MVP offer
 
 | Offer | Price | MVP behavior |
@@ -7,17 +17,27 @@
 | Weekly Table | Free | One free Table per member per cycle, subject to an eligible seat. |
 | Extra Table Pass | ₹99 | Simulated purchase for one extra seat in the selected weekly cycle, subject to availability. |
 | Offline mixer ticket | ₹199–299 | Simulated booking at the listed event price, with seat availability and a booking confirmation. |
-| Venue commissions | Future partnership pricing | Explore a commission on bookings referred to a venue. |
-| Sponsored venue partnerships | Future negotiated pricing | Explore clearly labeled venue sponsorships. |
+| Experience commissions | 20% default model rate | Apply the configurable rate to confirmed simulated ticket value. |
+| Venue sponsorship | Configurable hypothetical amount | Include it only in monthly simulator assumptions. |
 
-Use a first-party simulated checkout that displays the offer, price, and confirmation. Collect no card, bank, or UPI details. Derive prices from trusted server-side offers, store integer minor currency units, and make retries idempotent. Show simulated orders and gross booking value with explicit simulation labels. Revenue and payment settlement are outside the MVP.
+The mock checkout uses the server's offer price in paise. Each member books their own seat. A Table invitation starts a discussion and reserves no capacity. A cycle-bound pass grants one optional additional allocation, after a separate queue opt-in and the same matching and safety checks as the free seat. Real payment collection and partner settlement are outside this phase.
 
-## Signals to measure
+## Unit economics and assumptions
+
+- **Gross booking value** is the sum of confirmed ticket prices. Cancelled bookings are excluded.
+- **Platform commission** equals gross booking value multiplied by the commission rate. **Extra Table revenue** equals simulated pass purchases times ₹99. The business dashboard adds those two streams at the configured rate. It records no sponsorship or settled revenue.
+- The monthly simulator estimates active users as eligible audience × opt-in rate × active user rate. It assumes one booking per converting active user and takes monthly pass purchases as a separate assumption. Projected gross transaction value includes ticket bookings and Extra Table Pass purchases.
+- **Projected platform revenue** adds ticket commission, pass revenue, and hypothetical monthly sponsorship. **Contribution margin in rupees** subtracts estimated variable operating costs. **Operating profit or loss** further subtracts monthly fixed costs. Default assumptions are 20% commission, ₹15,000 fixed costs, 5% variable costs as a share of platform revenue, and ₹0 sponsorship.
+- Break-even estimates the minimum monthly bookings needed to cover fixed costs after the net contribution from passes and sponsorship. Zero ticket margin with uncovered costs has no finite booking break-even. All projections are hypothetical and exclude taxes, venue settlement, and refunds.
+
+## Validation plan
 
 | Question | Metric |
 | --- | --- |
 | Can an opt-in audience reach a Table? | Eligible onboarding completions and weekly allocation rate among eligible entrants. |
 | Does the group experience sustain interest? | Share of seated members who participate, participation across days, and return rate in the next eligible cycle. |
-| Does a Table lead to individual conversations? | Aggregate share of seated members who receive at least one mutual match, with low-volume segments suppressed. Avoid analytics derived from individually identifiable picks. |
-| Where might members pay? | Simulated Extra Table Pass and mixer checkout completion rates, with denominators based on eligible checkout starts. Interpret them as demo funnel activity. |
+| Does a Table lead to individual conversations? | Track aggregate created mutual matches and engagement. Do not measure unilateral picks. |
+| Where might members pay? | Use confirmed simulated bookings and pass purchases as workflow checks. Validate willingness to pay in a separately consented real pilot. |
 | Can local operations scale? | Mixer seat fill, event-level operating costs, and moderation workload. For any future partner pilot, model venue fees and contribution margin separately from demo data. |
+
+The admin dashboard reads actual product records from its own workspace. Weekly active means a distinct account with a queue opt-in, onboarding completion, recorded Table participation, or simulated checkout in the past seven days. Participation rate is the share of seated memberships with at least one member message, poll vote, or activity mark. The funnel counts unique accounts across registration, completed profiles, queue or seat, seated, and participated stages. Collect qualitative feedback on safety, willingness to attend, and value before testing paid conversion. Compare wait time, participation, and event fill across cohorts before opening a new city.

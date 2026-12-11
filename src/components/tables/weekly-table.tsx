@@ -46,6 +46,7 @@ export function WeeklyTable({ weekly }: { weekly: Awaited<ReturnType<typeof read
         : !waiting && <div className="rounded-2xl bg-card p-1 text-primary">
           <MemberAction action={joinWeeklyTable} variant="ghost" label={table ? "Join the next weekly cycle" : "Join this week’s table"} />
         </div>}
+      <Link href="/dashboard/table/passes" className="rounded-full border border-primary-foreground/40 px-4 py-2 text-sm font-semibold underline-offset-4 hover:underline">Extra Table Pass</Link>
     </div>
   </section>;
 }

@@ -21,15 +21,10 @@ function tableName(ids: string[]) {
   return names[hash[0] % names.length];
 }
 
-export async function runTableAllocation(client: SupabaseClient<AccountDatabase>) {
-  const { data: advanced, error: lifecycleError } = await client.rpc("advance_table_lifecycle");
-  if (lifecycleError) throw new Error("Lifecycle update failed");
-  const { data: cycle, error: cycleError } = await client.rpc("current_table_cycle").single();
-  if (cycleError) throw new Error("Could not read current cycle");
-
+async function allocateRound(client: SupabaseClient<AccountDatabase>, cycleStart: string) {
   const queued: AllocationInput[] = [];
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await client.rpc("table_allocation_candidates", { target_cycle: cycle.cycle_start })
+    const { data, error } = await client.rpc("table_allocation_candidates", { target_cycle: cycleStart })
       .order("joined_at").order("user_id")
       .range(offset, offset + pageSize - 1);
     if (error) throw new Error("Could not read eligible queue");
@@ -45,12 +40,25 @@ export async function runTableAllocation(client: SupabaseClient<AccountDatabase>
   for (const group of groups) {
     const members = group.map(({ id }) => id);
     const result = await client.rpc("allocate_weekly_table", {
-      target_cycle: cycle.cycle_start, target_market: group[0].city, members,
+      target_cycle: cycleStart, target_market: group[0].city, members,
       fingerprints: group.map(({ fingerprint }) => fingerprint), table_name: tableName(members),
     });
     if (result.error) throw new Error("Table transaction failed");
     if (result.data) committed++;
     else deferred += members.length;
   }
-  return { advanced, committed, unmatched: unmatched.length + deferred };
+  return { committed, unmatched: unmatched.length + deferred };
+}
+
+export async function runTableAllocation(client: SupabaseClient<AccountDatabase>) {
+  const { data: advanced, error: lifecycleError } = await client.rpc("advance_table_lifecycle");
+  if (lifecycleError) throw new Error("Lifecycle update failed");
+  const { data: cycle, error: cycleError } = await client.rpc("current_table_cycle").single();
+  if (cycleError) throw new Error("Could not read current cycle");
+  const first = await allocateRound(client, cycle.cycle_start);
+  if (!first.committed) return { advanced, ...first };
+  // Refresh the candidates after free seats were committed. Only members with a valid,
+  // explicitly requested extra seat can be reassigned during this pass.
+  const extra = await allocateRound(client, cycle.cycle_start);
+  return { advanced, committed: first.committed + extra.committed, unmatched: extra.unmatched };
 }

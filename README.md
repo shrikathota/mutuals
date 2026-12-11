@@ -6,7 +6,7 @@ Mutuals is the eLitmus Software Developer startup founder assignment. It brings 
 
 ## Project status
 
-Phase 5 adds double-blind Day 5 picks, a mutual match reveal, and private Realtime conversations with unmatch, block, and report controls.
+Phase 6 adds the Experiences marketplace, simulated ticket bookings and Extra Table Passes, and an administrator dashboard with a unit economics simulator.
 
 | Document | Purpose |
 | --- | --- |
@@ -85,3 +85,13 @@ Apply the Phase 3 migrations to the intended Supabase project. Set `SUPABASE_SER
 5. To verify concurrent reciprocal submissions on fresh seats 3 and 4, run `node --env-file=.env.local scripts/check-private-connections.mjs` against the disposable seeded project. The check creates a synthetic match and closes it with a block. For a clean rerun, use a fresh demo workspace.
 
 Apply `20261210100900_private_picks.sql` and `20261210101000_private_conversations.sql` before deploying Phase 5. In the Supabase Realtime settings, turn off **Allow public access**. No additional credentials are required for the Phase 5 member flows. [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)
+
+## Experiences and business dashboard
+
+Apply the three Phase 6 migrations with the same hosted or local migration steps above. Rerun the demo seeder in the isolated synthetic workspace to add eight fictional experiences in Bengaluru, Chennai, Hyderabad, and Pune. Existing fixture bookings are preserved on rerun. Use a fresh demo project to restart the sample event calendar after it expires.
+
+Open **Experiences** to filter the catalog, share an event with an open Table, and confirm a simulated ticket. Open **My Table → Extra Table Pass** to purchase a simulated pass for the upcoming cycle and opt in separately. The weekly seat remains free. Demo allocation is controlled by the synthetic fixture, while scheduled allocation in a normal workspace consumes passes only after matching.
+
+The seed evaluator account (Ari) can open `/admin`. The optional business assumptions in [.env.example](.env.example) initialize the economics simulator and the commission rate. The financial figures are simulated and no payment-provider credentials are needed.
+
+On a disposable seeded project, run `node --env-file=.env.local scripts/check-experience-checkout.mjs` to test two authenticated checkouts competing for one seat. The check sets the fictional tech mixer's capacity to one and creates a synthetic booking.

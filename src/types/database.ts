@@ -35,7 +35,14 @@ export type AllocationInput = {
 };
 export type ExperienceRow = {
   id: string; title: string; description: string; city: string; venue: string; starts_at: string; price_paise: number; is_published: boolean;
+  category: string; capacity: number; host_name: string; cancellation_policy: string; safety_information: string; is_demo: boolean;
 };
+export type Experience = Omit<ExperienceRow, "is_published"> & { available_slots: number; is_upcoming: boolean };
+export type Booking = { id: string; experience_id: string; title: string; city: string; venue: string; starts_at: string;
+  status: "pending" | "simulated_confirmed" | "cancelled"; price_paise: number; confirmed_at: string | null; is_demo: boolean; can_cancel: boolean };
+export type ExtraPass = { id: string; cycle_start: string; price_paise: number; created_at: string;
+  is_simulated_purchase: boolean; status: "used" | "expired" | "queued" | "available" };
+export type ExperienceInvite = { id: string; experience_id: string; title: string; author: string; is_demo: boolean };
 export type ConnectionRow = { id: string; display_name: string; connected_at: string };
 export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_message_at: string | null };
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
@@ -67,10 +74,22 @@ export type AccountDatabase = {
         { table_id: string; sender_id: string; body: string }>;
       table_prompts: Readable<{ id: string; table_id: string; day: number; body: string }>;
       experiences: Readable<ExperienceRow>;
+      bookings: Readable<Pick<Booking, "id" | "experience_id" | "status" | "price_paise" | "confirmed_at"> & { user_id: string }>;
       notifications: Readable<NotificationRow, never, Pick<NotificationRow, "read_at">>;
     };
     Views: Record<never, never>;
     Functions: {
+      experience_catalog: { Args: { target_id?: string; city_filter?: string; category_filter?: string; max_price?: number }; Returns: Experience[] };
+      experience_cities: { Args: Record<never, never>; Returns: { city: string }[] };
+      checkout_experience: { Args: { target_experience: string; request_key: string; reviewed_price: number }; Returns: string };
+      my_experience_bookings: { Args: Record<never, never>; Returns: Booking[] };
+      cancel_experience_booking: { Args: { target_booking: string }; Returns: boolean };
+      invite_table_to_experience: { Args: { target_table: string; target_experience: string }; Returns: boolean };
+      my_table_experience_invites: { Args: { target_table: string }; Returns: ExperienceInvite[] };
+      purchase_extra_table_pass: { Args: { reviewed_cycle: string; reviewed_price: number }; Returns: string | null };
+      queue_extra_table: { Args: { target_pass: string }; Returns: boolean };
+      my_extra_table_passes: { Args: Record<never, never>; Returns: ExtraPass[] };
+      admin_business_metrics: { Args: Record<never, never>; Returns: unknown };
       save_onboarding_draft: {
         Args: { payload: ProfileValues; next_step: number; expected_revision: number }; Returns: number | null;
       };

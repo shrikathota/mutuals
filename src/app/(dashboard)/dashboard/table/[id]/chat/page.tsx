@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MemberShell } from "@/components/layout/member-shell";
+import { TableExperiencePlans } from "@/components/experiences/table-experience-plans";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
 import { TableInteractions } from "@/components/tables/table-interactions";
 import { Countdown } from "@/components/tables/countdown";
@@ -30,6 +31,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
       className="mb-4 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary hover:underline">Make private picks</Link>}
     <TableInteractions key={activity.day ?? timing.phase} id={table.id} initial={activity} host={host}
       initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
+    <div className="mt-5"><TableExperiencePlans client={supabase} id={id} chat /></div>
     <Link className="mt-5 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}#table-seats`}>Member and safety controls</Link>
   </MemberShell>;
 }

@@ -63,7 +63,7 @@ export function ExperiencesPanel({ items, preview = false }: { items: Experience
     {items.length ? <ul className="divide-y divide-border">
       {items.map((item) => <li key={item.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
         <div className="flex flex-wrap items-start justify-between gap-1">
-          <h3 className="font-semibold text-primary">{item.title}</h3>
+          <h3 className="font-semibold text-primary"><Link className="hover:underline" href={`/dashboard/experiences/${item.id}`}>{item.title}</Link>{item.is_demo && <span className="ml-2 text-xs text-muted">Demo event</span>}</h3>
           <span className="text-sm font-semibold text-muted">{rupees.format(item.price_paise / 100)} · Simulated ticket price</span>
         </div>
         <p className="flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" aria-hidden="true" />{item.venue}, {item.city}</p>

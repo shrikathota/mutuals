@@ -24,7 +24,8 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     create role authenticated;
     create role service_role bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, banned_until timestamptz);
+    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, banned_until timestamptz,
+      created_at timestamptz not null default now());
     create function auth.uid() returns uuid language sql stable as
       'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
     grant usage on schema auth to authenticated, service_role;
@@ -66,7 +67,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
       values ('${group}', '${first}', current_date, 1), ('${group}', '${second}', current_date, 2);
     insert into experiences (id, title, description, city, venue, starts_at, capacity, price_paise, is_published)
       values ('${experience}', 'Test mixer', 'Synthetic event', 'Test City', 'Test venue',
-        now() + interval '24 hours', 1, 24900, true);
+        now() + interval '48 hours', 1, 24900, true);
     insert into table_polls (id, table_id, day, question, options)
       values ('${poll}', '${group}', 5, 'Test question?', '{First,Second}');
   `);
@@ -84,7 +85,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
     );
-    assert.equal(result.rows.length, 25);
+    assert.equal(result.rows.length, 26);
     assert(result.rows.every((row) => row.relrowsecurity));
     await as("anon");
     await assert.rejects(db.query("select * from profiles"), { code: "42501" });
@@ -252,26 +253,63 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
   });
 
   await t.test("bookings enforce capacity, preserve idempotency, and limit read access", async () => {
-    async function book() {
-      const { rows } = await db.query<{ id: string; price_paise: number; status: string }>(
-        "select * from confirm_simulated_booking($1, $2)", [experience, request],
-      );
-      return rows[0];
+    const catalog = async () => (await db.query<{ available_slots: number }>(
+      "select available_slots from experience_catalog($1)", [experience])).rows[0].available_slots;
+    async function book(price = 24900, key = request) {
+      const { rows } = await db.query<{ id: string }>("select checkout_experience($1, $2, $3) as id", [experience, key, price]);
+      return rows[0].id;
     }
     await as("authenticated", first);
+    assert.equal(await catalog(), 1);
+    await assert.rejects(book(19900), { code: "22023" });
+    await assert.rejects(db.query("select confirm_simulated_booking($1, $2)", [experience, request]), { code: "42501" });
     const booking = await book();
-    assert.equal(booking.price_paise, 24900);
-    assert.equal(booking.status, "simulated_confirmed");
-    assert.equal((await book()).id, booking.id);
+    assert.equal(await book(24900, poll), booking);
+    assert.equal(await catalog(), 0);
     assert.equal(await count("bookings"), 1);
+    assert.deepEqual((await db.query("select id, price_paise, status from my_experience_bookings()")).rows,
+      [{ id: booking, price_paise: 24900, status: "simulated_confirmed" }]);
     await as("authenticated", second);
     assert.equal(await count("bookings"), 0);
+    assert.equal((await db.query("select id from my_experience_bookings()")).rows.length, 0);
     await assert.rejects(book(), { code: "22023" });
+    assert.equal((await db.query<{ cancelled: boolean }>("select cancel_experience_booking($1) as cancelled", [booking])).rows[0].cancelled, false);
+    await assert.rejects(db.query("select admin_business_metrics()"), { code: "42501" });
     await as("authenticated", administrator);
     assert.equal(await count("bookings"), 1);
+    const metrics = (await db.query<{ result: { registered: number; bookingPaise: number; bookings: number } }>(
+      "select admin_business_metrics() as result")).rows[0].result;
+    assert.equal(metrics.registered, 4);
+    assert.equal(metrics.bookingPaise, 24900);
+    assert.equal(metrics.bookings, 1);
     await as("service_role");
     await assert.rejects(db.query("update bookings set price_paise = 1"), { code: "23514" });
     await assert.rejects(db.query("update bookings set confirmed_at = null"), { code: "23514" });
+    await as("authenticated", first);
+    assert.equal((await db.query<{ cancelled: boolean }>("select cancel_experience_booking($1) as cancelled", [booking])).rows[0].cancelled, true);
+    assert.equal(await catalog(), 1);
+    await assert.rejects(book(), { code: "22023" });
+  });
+
+  await t.test("pass checkout checks cycle and price and queues only the owner", async () => {
+    await as("authenticated", first);
+    const { rows: [{ cycle }] } = await db.query<{ cycle: string }>("select cycle_start::text as cycle from next_table_cycle()");
+    const buy = async (day: string, price: number) =>
+      (await db.query<{ id: string | null }>("select purchase_extra_table_pass($1, $2) as id", [day, price])).rows[0].id;
+    assert.equal(await buy("2001-01-01", 9900), null);
+    assert.equal(await buy(cycle, 1), null);
+    const pass = await buy(cycle, 9900);
+    assert.ok(pass);
+    assert.equal(await buy(cycle, 9900), pass);
+    const optIn = async () => (await db.query<{ queued: boolean }>("select queue_extra_table($1) as queued", [pass])).rows[0].queued;
+    await as("authenticated", second);
+    assert.equal(await optIn(), false);
+    assert.equal((await db.query("select * from my_extra_table_passes()")).rows.length, 0);
+    await as("authenticated", first);
+    assert.equal(await optIn(), true);
+    assert.deepEqual((await db.query("select status, price_paise from my_extra_table_passes()")).rows, [{ status: "queued", price_paise: 9900 }]);
+    await db.exec("reset role");
+    await db.query("delete from table_queue where user_id = $1 and cycle_start = $2", [first, cycle]);
   });
 
   await t.test("reports are visible to reporters and administrators only", async () => {
@@ -393,6 +431,8 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     );
     assert.equal(candidates.rows.length, 0);
     await db.query("insert into extra_table_passes (user_id, cycle_start) values ($1, $2)", [ids[0], cycle]);
+    assert.equal((await db.query("select * from mutuals_private.queue_candidates($1, $2)", [cycle, [ids[0]]])).rows.length, 0);
+    await db.query("update table_queue set extra_requested = true where user_id = $1 and cycle_start = $2", [ids[0], cycle]);
     const passCandidate = await db.query<{ pass_id: string; fingerprint: string }>(
       "select pass_id::text, fingerprint from mutuals_private.queue_candidates($1, $2)", [cycle, [ids[0]]],
     );
@@ -480,7 +520,15 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.query("select set_config('request.realtime.topic', $1, false)", [channels.rows[0].topic]);
     const signals = await db.query("select distinct payload, private from realtime.messages");
     assert.deepEqual(signals.rows, [{ payload: {}, private: true }]);
+    const invite = async () => (await db.query<{ shared: boolean }>(
+      "select invite_table_to_experience($1, $2) as shared", [group, experience])).rows[0].shared;
+    assert.equal(await invite(), true);
+    assert.equal(await invite(), true);
+    await as("authenticated", first);
+    assert.deepEqual((await db.query("select title from my_table_experience_invites($1)", [group])).rows, [{ title: "Test mixer" }]);
     await as("authenticated", outsider);
+    assert.equal(await invite(), false);
+    assert.equal((await db.query("select * from my_table_experience_invites($1)", [group])).rows.length, 0);
     assert.equal((await db.query("select * from realtime.messages")).rows.length, 0);
     assert.equal((await db.query(reportFeed, [group])).rows.length, 0);
     await db.exec("reset role");

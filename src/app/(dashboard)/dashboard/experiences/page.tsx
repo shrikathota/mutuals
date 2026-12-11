@@ -1,15 +1,49 @@
+import Link from "next/link";
+import { ExperienceGrid } from "@/components/experiences/experience-market";
 import { MemberShell } from "@/components/layout/member-shell";
-import { ExperiencesPanel, SectionHeading } from "@/components/layout/dashboard-panels";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/states";
 import { requireMember } from "@/lib/auth/account";
-import { readExperiences } from "@/lib/dashboard/data";
+import { readCatalog } from "@/lib/commerce/data";
+import { categories, money } from "@/lib/commerce/offers";
 
 export const metadata = { title: "Experiences" };
 
-export default async function Experiences() {
+const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2.5 font-normal text-primary";
+
+export default async function Experiences({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { supabase } = await requireMember("dashboard");
-  const items = await readExperiences(supabase);
+  const query = await searchParams;
+  const cities = await supabase.rpc("experience_cities");
+  if (cities.error) throw new Error("Could not load city filters.");
+  const city = cities.data.find((item) => item.city === query.city)?.city ?? "";
+  const category = typeof query.category === "string" && Object.hasOwn(categories, query.category) ? query.category : "";
+  const price = ["19900", "24900", "29900"].find((item) => item === query.price) ?? "";
+  const items = await readCatalog(supabase, {
+    ...(city && { city_filter: city }), ...(category && { category_filter: category }), ...(price && { max_price: Number(price) }),
+  });
   return <MemberShell area="dashboard" active="experiences">
-    <SectionHeading title="Experiences" description="Small-group plans and mixer details, all in one place." />
-    <ExperiencesPanel items={items} />
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-9">
+      <div><h1 className="text-4xl text-primary-foreground sm:text-5xl">Experiences</h1>
+        <p className="mt-3 max-w-xl text-primary-foreground/90">Make a small-group plan around something you already enjoy. Invite your Table along or reserve a place yourself.</p>
+      </div>
+      <Button asChild variant="ghost" className="bg-card"><Link href="/dashboard/experiences/bookings">Booking history</Link></Button>
+    </header>
+    <form action="/dashboard/experiences" className="mb-5 grid items-end gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="text-sm font-semibold">City<select name="city" defaultValue={city} className={field}>
+        <option value="">All cities</option>{cities.data.map((item) => <option key={item.city}>{item.city}</option>)}
+      </select></label>
+      <label className="text-sm font-semibold">Category<select name="category" defaultValue={category} className={field}>
+        <option value="">All categories</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label className="text-sm font-semibold">Ticket price<select name="price" defaultValue={price} className={field}>
+        <option value="">Any price</option>{[19900, 24900, 29900].map((value) => <option key={value} value={value}>Up to {money(value)}</option>)}
+      </select></label>
+      <div className="flex flex-wrap items-center gap-2"><Button type="submit">Apply filters</Button>
+        {(city || category || price) && <Link href="/dashboard/experiences" className="text-sm font-semibold underline">Clear</Link>}
+      </div>
+    </form>
+    {items.some((item) => item.is_demo) && <p className="mb-4 text-sm text-muted">Events marked Demo event use fictional hosts and venues.</p>}
+    {items.length ? <ExperienceGrid items={items} /> : <EmptyState title="No experiences found">Try another city, category, or price.</EmptyState>}
   </MemberShell>;
 }
