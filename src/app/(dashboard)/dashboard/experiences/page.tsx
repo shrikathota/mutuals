@@ -22,14 +22,15 @@ export default async function Experiences({ searchParams }: { searchParams: Prom
   const table = joined.find((item) => ["forming", "active", "picking"].includes(item.phase)) ?? joined[0];
   const city = cities.data.find((item) => item.city === query.city)?.city ?? "";
   const category = typeof query.category === "string" && Object.hasOwn(categories, query.category) ? query.category : "";
-  const price = ["19900", "24900", "29900"].find((item) => item === query.price) ?? "";
+  const priceSteps = [19900, 29900, 49900, 99900];
+  const price = priceSteps.map(String).find((item) => item === query.price) ?? "";
   const items = await readCatalog(supabase, {
     ...(city && { city_filter: city }), ...(category && { category_filter: category }), ...(price && { max_price: Number(price) }),
   });
   return <MemberShell area="dashboard" active="experiences">
     <header className="mb-5 flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-9">
       <div><h1 className="text-4xl text-primary-foreground sm:text-5xl">Experiences</h1>
-        <p className="mt-3 max-w-xl text-primary-foreground/90">Make a small-group plan around something you already enjoy. Invite your Table along or reserve a place yourself.</p>
+        <p className="mt-3 max-w-xl text-primary-foreground/90">Make a small-group plan around something you already enjoy. Every event is run by a verified club or member host. Invite your Table along or reserve a place yourself.</p>
       </div>
       <Button asChild variant="ghost" className="bg-card"><Link href="/dashboard/experiences/bookings">Booking history</Link></Button>
     </header>
@@ -42,7 +43,7 @@ export default async function Experiences({ searchParams }: { searchParams: Prom
         <option value="">All categories</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
       <label className="text-sm font-semibold">Ticket price<select name="price" defaultValue={price} className={field}>
-        <option value="">Any price</option>{[19900, 24900, 29900].map((value) => <option key={value} value={value}>Up to {money(value)}</option>)}
+        <option value="">Any price</option>{priceSteps.map((value) => <option key={value} value={value}>Up to {money(value)}</option>)}
       </select></label>
       <div className="flex flex-wrap items-center gap-2"><Button type="submit">Apply filters</Button>
         {(city || category || price) && <Link href="/dashboard/experiences" className="text-sm font-semibold underline">Clear</Link>}

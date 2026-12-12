@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarDays, HeartHandshake, House, LogOut, Settings2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { BadgeCheck, CalendarDays, CalendarPlus, HeartHandshake, House, LogOut, Megaphone, Settings2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { logout } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils/cn";
 import { Brand } from "./navbar";
@@ -11,15 +11,22 @@ const dashboard = [
   { key: "table", href: "/dashboard/table", label: "My Table", icon: UsersRound },
   { key: "connections", href: "/dashboard/connections", label: "Connections", icon: HeartHandshake },
   { key: "experiences", href: "/dashboard/experiences", label: "Experiences", icon: CalendarDays },
+  { key: "hosting", href: "/host", label: "Hosting", icon: Megaphone },
   { key: "profile", href: "/dashboard/profile", label: "Profile", icon: UserRound },
   { key: "settings", href: "/dashboard/settings", label: "Settings", icon: Settings2 },
 ] as const;
-export type DashboardSection = (typeof dashboard)[number]["key"] | "moderation";
-type Area = "onboarding" | "dashboard" | "admin";
+const hostOnly = [
+  { key: "hosting", href: "/host", label: "Hosting", icon: Megaphone },
+  { key: "new-event", href: "/host/events/new", label: "New event", icon: CalendarPlus },
+  { key: "verification", href: "/host/apply", label: "Verification", icon: BadgeCheck },
+] as const;
+export type DashboardSection = (typeof dashboard)[number]["key"] | (typeof hostOnly)[number]["key"] | "moderation" | "hosts";
+type Area = "onboarding" | "dashboard" | "admin" | "host";
 
 function MemberNav({ area, active, mobile }: { area: Area; active?: DashboardSection; mobile?: boolean }) {
-  const links = area === "dashboard" ? dashboard : area === "admin" ? [
+  const links = area === "dashboard" ? dashboard : area === "host" ? hostOnly : area === "admin" ? [
     { key: "admin", href: "/admin", label: "Business", icon: ShieldCheck },
+    { key: "hosts", href: "/admin/hosts", label: "Host reviews", icon: BadgeCheck },
     { key: "moderation", href: "/admin/moderation", label: "Moderation", icon: ShieldCheck },
   ] : [{ key: "onboarding", href: "/onboarding", label: "Your profile", icon: UserRound }];
   return <nav aria-label={mobile ? "Mobile member navigation" : "Member navigation"}

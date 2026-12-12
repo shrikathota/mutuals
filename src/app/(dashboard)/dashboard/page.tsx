@@ -1,15 +1,16 @@
 import { MemberShell } from "@/components/layout/member-shell";
-import { ConnectionsPanel, ExperiencesPanel, NotificationsPanel, ProfileOverlaps, SectionHeading } from "@/components/layout/dashboard-panels";
+import { ConnectionsPanel, ExperiencesPanel, HostPanel, NotificationsPanel, ProfileOverlaps, SectionHeading } from "@/components/layout/dashboard-panels";
 import { WeeklyTable } from "@/components/tables/weekly-table";
 import { requireMember } from "@/lib/auth/account";
 import { readConnections, readExperiences, readNotifications, readWeeklyTable } from "@/lib/dashboard/data";
+import { readHostApplication } from "@/lib/hosting/data";
 import { readProfile } from "@/lib/profile/data";
 
 export default async function Dashboard() {
   const { user, supabase } = await requireMember("dashboard");
-  const [profile, weekly, notifications, experiences, connections] = await Promise.all([
+  const [profile, weekly, notifications, experiences, connections, hosting] = await Promise.all([
     readProfile(supabase, user.id, false), readWeeklyTable(supabase, user.id), readNotifications(supabase, user.id),
-    readExperiences(supabase), readConnections(supabase),
+    readExperiences(supabase), readConnections(supabase), readHostApplication(supabase, user.id),
   ]);
   const firstName = profile.values.name.trim().split(/\s+/)[0];
   return <MemberShell area="dashboard" active="home">
@@ -21,6 +22,7 @@ export default async function Dashboard() {
         <NotificationsPanel items={notifications} />
         <ExperiencesPanel items={experiences.slice(0, 3)} preview />
         <ConnectionsPanel items={connections.slice(0, 3)} preview />
+        <HostPanel status={hosting?.status ?? "none"} />
       </div>
     </div>
   </MemberShell>;

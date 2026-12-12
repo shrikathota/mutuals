@@ -26,10 +26,10 @@ export async function readWeeklyTable(supabase: MemberClient, userId: string) {
 }
 
 export async function readExperiences(supabase: MemberClient) {
-  const { data, error } = await supabase.from("experiences").select("*").eq("is_published", true)
-    .gte("starts_at", new Date().toISOString()).order("starts_at").limit(30);
+  // The catalog applies member eligibility and hides events whose host is no longer verified.
+  const { data, error } = await supabase.rpc("experience_catalog", {});
   if (error) throw new Error("Could not load experiences.");
-  return data;
+  return data.slice(0, 30);
 }
 
 export async function readConnections(supabase: MemberClient) {
@@ -40,7 +40,7 @@ export async function readConnections(supabase: MemberClient) {
 
 export async function readNotifications(supabase: MemberClient, userId: string) {
   const settings = await readSettings(supabase, userId);
-  const kinds: NotificationRow["kind"][] = ["mutual_match"];
+  const kinds: NotificationRow["kind"][] = ["mutual_match", "host_review"];
   if (settings.table_alerts) kinds.push("table_assigned", "day_prompt", "picks_open");
   if (settings.experience_alerts) kinds.push("booking_confirmed", "invite_accepted");
   const { data, error } = await supabase.from("notifications").select("*").eq("user_id", userId)

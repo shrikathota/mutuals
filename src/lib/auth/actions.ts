@@ -32,8 +32,10 @@ export async function register(input: unknown): Promise<FormResult> {
   const config = getSupabaseConfig();
   if (!supabase || !config) return unavailable;
 
+  const { email, password, accountType } = result.data;
+  // The database fixes the account type at sign-up and rejects free email providers for organisations.
   const { data, error } = await supabase.auth.signUp({
-    ...result.data, options: { emailRedirectTo: config.appUrl },
+    email, password, options: { emailRedirectTo: config.appUrl, data: { account_type: accountType } },
   });
   if (error && error.code !== "user_already_exists") {
     return { error: "Could not start registration. Please try again shortly." };

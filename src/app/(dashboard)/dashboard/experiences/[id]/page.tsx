@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, MapPin, UsersRound } from "lucide-react";
-import { ExperienceTime, experienceCategory } from "@/components/experiences/experience-market";
+import { ExperienceTime, HostedBy, experienceCategory } from "@/components/experiences/experience-market";
 import { InviteExperience } from "@/components/experiences/experience-invitations";
 import { MemberShell } from "@/components/layout/member-shell";
 import { Button } from "@/components/ui/button";
@@ -33,9 +33,9 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ i
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="text-2xl">The plan</h2>
           <p className="flex items-start gap-2"><CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" /><ExperienceTime startsAt={experience.starts_at} /></p>
-          <p className="flex items-start gap-2"><MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />{experience.venue}, {experience.city}</p>
+          <p className="flex items-start gap-2"><MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />{experience.venue}, {experience.address ?? experience.city}</p>
           <p className="flex items-start gap-2"><UsersRound className="size-5 shrink-0 text-primary" aria-hidden="true" />{experience.available_slots} of {experience.capacity} places available</p>
-          <p className="text-sm text-muted">Hosted by {experience.host_name}.</p>
+          <p className="text-sm text-muted"><HostedBy name={experience.host_name} kind={experience.host_kind} /></p>
           {experience.is_demo && <p className="text-sm font-medium text-primary">The host, venue and event are fictional demo data.</p>}
         </section>
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">

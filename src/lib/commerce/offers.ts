@@ -3,8 +3,11 @@ import { z } from "zod";
 export const categories = {
   coffee: "Coffee meetups", board_games: "Board game evenings", badminton: "Badminton", pottery: "Pottery workshops",
   books: "Book clubs", walks: "Weekend walks", tech: "Tech community mixers", language_roots: "Language and hometown meetups",
+  running: "Run clubs", fitness: "Fitness sessions", food: "Food and supper clubs", music: "Music and jams",
+  arts: "Arts and crafts", community: "Community meetups",
 };
-export const ticketRange = { minimum: 19900, maximum: 29900 };
+// Hosts set their own ticket price within this range (₹49 to ₹5,000). Mutuals mixers sit at ₹199–299.
+export const ticketRange = { minimum: 4900, maximum: 500000 };
 export const extraPassPrice = 9900;
 export const simulatedNotice = "Demo checkout — no real payment will be processed.";
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });

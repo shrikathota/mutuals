@@ -44,3 +44,22 @@ test("allows only expected email-link types and token shapes", () => {
   assert.equal(emailLinkSchema.safeParse({ type: "invite", tokenHash }).success, false);
   assert.equal(emailLinkSchema.safeParse({ type: "email", tokenHash: "invalid token" }).success, false);
 });
+
+test("organisation accounts only use the host area and must sign up with a work email", () => {
+  const organisation = { verified: true, onboarded: false, admin: false, organisation: true };
+  assert.equal(accessRedirect("guest", organisation), "/host");
+  assert.equal(accessRedirect("dashboard", organisation), "/host");
+  assert.equal(accessRedirect("onboarding", organisation), "/host");
+  assert.equal(accessRedirect("host", organisation), null);
+  assert.equal(accessRedirect("host", null), "/login");
+  assert.equal(accessRedirect("host", { verified: true, onboarded: false, admin: false }), "/onboarding");
+  assert.equal(accessRedirect("host", { verified: true, onboarded: true, admin: false }), null);
+
+  const password = "a long enough password";
+  for (const email of ["club@gmail.com", "club@Yahoo.co.uk", "club@outlook.com", "club@hotmail.com", "club@icloud.com", "club@proton.me"]) {
+    assert.equal(registerSchema.safeParse({ email, password, accountType: "organisation" }).success, false, email);
+    assert.equal(registerSchema.safeParse({ email, password, accountType: "individual" }).success, true, email);
+  }
+  assert.equal(registerSchema.safeParse({ email: "team@runclub.in", password, accountType: "organisation" }).success, true);
+  assert.equal(registerSchema.parse({ email: "me@example.com", password }).accountType, "individual");
+});

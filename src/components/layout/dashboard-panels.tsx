@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Bell, MapPin, Sparkles } from "lucide-react";
+import { Bell, MapPin, Megaphone, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { markNotificationRead } from "@/lib/dashboard/actions";
-import type { ConnectionRow, ExperienceRow, NotificationRow } from "@/types/database";
+import type { ConnectionRow, Experience, NotificationRow } from "@/types/database";
 import { MemberAction } from "./member-action";
 
 export function SectionHeading({ title, description }: { title: string; description: string }) {
@@ -58,7 +58,7 @@ export function NotificationsPanel({ items }: { items: NotificationRow[] }) {
   </Panel>;
 }
 
-export function ExperiencesPanel({ items, preview = false }: { items: ExperienceRow[]; preview?: boolean }) {
+export function ExperiencesPanel({ items, preview = false }: { items: Experience[]; preview?: boolean }) {
   return <Panel title={preview ? "Upcoming experiences" : "Published experiences"} href={preview ? "/dashboard/experiences" : undefined} linkLabel="See experiences">
     {items.length ? <ul className="divide-y divide-border">
       {items.map((item) => <li key={item.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
@@ -68,9 +68,26 @@ export function ExperiencesPanel({ items, preview = false }: { items: Experience
         </div>
         <p className="flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" aria-hidden="true" />{item.venue}, {item.city}</p>
         <time dateTime={item.starts_at} className="text-sm font-semibold text-primary">{eventDate.format(new Date(item.starts_at))} IST</time>
+        <p className="text-sm text-muted">Hosted by {item.host_name}</p>
         {!preview && <p className="text-sm leading-relaxed text-muted">{item.description}</p>}
       </li>)}
     </ul> : <p className="text-sm leading-relaxed text-muted">There are no published experiences coming up. Check back for small-group plans and local mixers.</p>}
+  </Panel>;
+}
+
+export function HostPanel({ status }: { status: "none" | "pending" | "approved" | "rejected" }) {
+  const copy = {
+    none: ["Run a small event for people nearby. Verify the address where you’ll host, then publish it to the Mutuals feed.", "Host an event"],
+    pending: ["Your host verification is with our team. We’ll notify you when it’s reviewed.", "View hosting"],
+    rejected: ["Your host verification needs changes. See the note from our team and resubmit.", "Update verification"],
+    approved: ["You’re a verified host. Publish an event and track bookings and fees.", "Host an event"],
+  }[status];
+  return <Panel title="Host an event">
+    <Megaphone className="mb-3 size-5 text-primary" aria-hidden="true" />
+    <p className="mb-4 text-sm leading-relaxed text-muted">{copy[0]}</p>
+    <Button asChild variant={status === "approved" || status === "none" ? "default" : "outline"}>
+      <Link href={status === "approved" ? "/host/events/new" : status === "none" ? "/host/apply" : "/host"}>{copy[1]}</Link>
+    </Button>
   </Panel>;
 }
 

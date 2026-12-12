@@ -14,6 +14,7 @@ export type ProfileRow = {
   display_name: string | null; birth_date: string | null; age: number | null; gender: string | null;
   pronouns: string | null; biography: string | null; photo_path: string | null; current_city: string | null;
   hometown: string | null; college: string | null; graduation_year: number | null; professional_domain: string | null;
+  account_type: "individual" | "organisation";
 };
 export type TableRow = {
   id: string; market: string; cycle_start: string; status: "forming" | "active" | "picking" | "completed" | "cancelled";
@@ -36,8 +37,25 @@ export type AllocationInput = {
 export type ExperienceRow = {
   id: string; title: string; description: string; city: string; venue: string; starts_at: string; price_paise: number; is_published: boolean;
   category: string; capacity: number; host_name: string; cancellation_policy: string; safety_information: string; is_demo: boolean;
+  host_id: string | null; address: string | null; request_key: string | null;
 };
-export type Experience = Omit<ExperienceRow, "is_published"> & { available_slots: number; is_upcoming: boolean };
+type HostedEventInsert = Pick<ExperienceRow, "title" | "description" | "city" | "venue" | "starts_at" | "capacity" | "price_paise"
+  | "category" | "is_published"> & { address: string; host_id: string; request_key: string };
+export type Experience = Omit<ExperienceRow, "is_published" | "host_id" | "request_key"> & {
+  available_slots: number; is_upcoming: boolean; host_kind: "individual" | "organisation" | null;
+};
+export type HostApplication = {
+  id: string; user_id: string; host_kind: "individual" | "organisation"; display_name: string; city: string; about: string | null;
+  social_link: string | null; proof_links: string[]; proof_paths: string[]; address_line: string | null;
+  address_locality: string | null; postal_code: string | null; status: "pending" | "approved" | "rejected";
+  review_note: string | null; submitted_at: string; reviewed_at: string | null; updated_at: string;
+};
+export type AdminHostApplication = Omit<HostApplication, "user_id"> & { email: string };
+export type HostedEvent = {
+  id: string; title: string; category: string; city: string; venue: string; address: string | null; starts_at: string;
+  capacity: number; price_paise: number; is_published: boolean; is_demo: boolean; tickets_sold: number; gross_paise: number;
+};
+export type HostedAttendee = { booking_id: string; first_name: string; status: "pending" | "simulated_confirmed" | "cancelled"; confirmed_at: string | null };
 export type Booking = { id: string; experience_id: string; title: string; city: string; venue: string; starts_at: string;
   status: "pending" | "simulated_confirmed" | "cancelled"; price_paise: number; confirmed_at: string | null; is_demo: boolean; can_cancel: boolean };
 export type ExtraPass = { id: string; cycle_start: string; price_paise: number; created_at: string;
@@ -51,7 +69,7 @@ export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_m
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
 export type PickOption = Omit<ConnectionProfile, "is_self"> & { seat: number; shared_overlaps: string[]; selected: boolean };
 export type NotificationRow = {
-  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted";
+  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted" | "host_review";
   body: string; read_at: string | null; created_at: string;
 };
 type SettingsRow = MemberSettings & { user_id: string };
@@ -76,7 +94,8 @@ export type AccountDatabase = {
       table_messages: Readable<{ id: string; table_id: string; sender_id: string | null; body: string; kind: TableChatMessage["kind"] },
         { table_id: string; sender_id: string; body: string }>;
       table_prompts: Readable<{ id: string; table_id: string; day: number; body: string }>;
-      experiences: Readable<ExperienceRow>;
+      experiences: Readable<ExperienceRow, HostedEventInsert>;
+      host_applications: Readable<HostApplication>;
       bookings: Readable<Pick<Booking, "id" | "experience_id" | "status" | "price_paise" | "confirmed_at"> & { user_id: string }>;
       notifications: Readable<NotificationRow, never, Pick<NotificationRow, "read_at">>;
       consent_records: Readable<{ purpose: string; policy_version: string; granted: boolean; created_at: string }>;
@@ -103,6 +122,16 @@ export type AccountDatabase = {
       queue_extra_table: { Args: { target_pass: string }; Returns: boolean };
       my_extra_table_passes: { Args: Record<never, never>; Returns: ExtraPass[] };
       admin_business_metrics: { Args: Record<never, never>; Returns: unknown };
+      submit_host_application: {
+        Args: { host_name: string; host_city: string; host_about: string | null; host_social_link: string | null;
+          host_proof_links: string[]; host_proof_paths: string[]; host_address_line: string | null;
+          host_address_locality: string | null; host_postal_code: string | null };
+        Returns: string | null;
+      };
+      admin_host_applications: { Args: { status_filter: string; page_offset?: number }; Returns: AdminHostApplication[] };
+      review_host_application: { Args: { target_application: string; expected_updated_at: string; approve: boolean; note: string | null }; Returns: boolean };
+      my_hosted_events: { Args: Record<never, never>; Returns: HostedEvent[] };
+      hosted_event_attendees: { Args: { target_experience: string }; Returns: HostedAttendee[] };
       save_onboarding_draft: {
         Args: { payload: ProfileValues; next_step: number; expected_revision: number }; Returns: number | null;
       };
