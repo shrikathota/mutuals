@@ -55,7 +55,7 @@ flowchart LR
 - **Matching.** The allocator filters by city, participation mode, safety and account eligibility before scoring normalized interests, languages, hometown, graduation year and professional domain. Greedy grouping checks each member’s minimum connectivity and prioritizes earlier opt-ins on ties. The database rechecks mutable inputs and entitlements before committing six seats. [Algorithm details](docs/MATCHING.md)
 - **Table Host.** Gemini selects from validated content options using approved overlap labels and counts. The app persists the resulting plan. A missing key, insufficient consent or provider failure uses a deterministic local plan. Messages and private picks stay outside the provider request. [Host design](docs/AI_HOST.md)
 - **Safety and privacy.** Adult onboarding uses self-reported age. Verified email confirms inbox access. Rotation-ready server credentials, private photo storage, consent controls, scoped message evidence and double-blind picks protect the member experience. Recruitment and employer systems remain separate and profiles require a fresh opt-in. [Security](docs/SECURITY.md) · [Privacy design](docs/PRIVACY_DESIGN.md)
-- **Monetization.** The mock checkout models ₹199–299 mixer tickets and ₹99 extra passes. The default commission assumption is 20%. The dashboard separates simulated gross booking value from modeled platform income. Venue sponsorship and operating costs are scenario assumptions. [Business model](docs/BUSINESS_MODEL.md)
+- **Monetization.** Verified clubs, brands and members host events and set their own ticket price. Mutuals takes a 6% platform fee on tickets actually sold (`HOST_FEE_RATE`). The ₹99 extra pass stays a simulated member perk. The dashboard separates simulated hosted ticket sales, host fees and host payouts. Venue sponsorship and operating costs are scenario assumptions. [Business model](docs/BUSINESS_MODEL.md)
 
 ## Run locally
 
@@ -81,7 +81,7 @@ Copy the local project URL and publishable or legacy anon key into `.env.local` 
 | `MUTUALS_DEMO_MODE` | Enables the evaluator UI. The database also requires an isolated demo marker. |
 | `MUTUALS_DEMO_PASSWORD`, `MUTUALS_DEMO_ADMIN_PASSWORD` | Distinct credentials for the one-time seeder or explicit rotation. Keep them in the private seeder environment. |
 | `MUTUALS_SUPPORT_EMAIL` | Optional operator inbox for support and privacy requests. |
-| `MUTUALS_COMMISSION_PERCENT`, `MUTUALS_MONTHLY_OPERATING_RUPEES`, `MUTUALS_MONTHLY_SPONSORSHIP_RUPEES`, `MUTUALS_VARIABLE_COST_PERCENT` | Optional business-model defaults. |
+| `MUTUALS_MONTHLY_OPERATING_RUPEES`, `MUTUALS_MONTHLY_SPONSORSHIP_RUPEES`, `MUTUALS_VARIABLE_COST_PERCENT` | Optional business-model defaults. |
 
 See the tracked [environment template](.env.example) for defaults.
 

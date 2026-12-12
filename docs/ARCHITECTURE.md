@@ -20,6 +20,14 @@ The first two versioned migrations under [supabase/migrations](../supabase/migra
 | Mixer events, bookings, Extra Table Passes | The catalog projects available capacity without exposing bookings. Checkout and cancellation lock the event. The booking UUID is the reference. Passes are bound to one owner and cycle and are consumed by the membership transaction. |
 | Blocks and reports | A block is unique for a directed pair. Restrict reporting access to the reporter and authorized operators, with narrow projections for each role. Check blocks at allocation, settlement, and direct chat access. |
 
+## Event hosting
+
+- `profiles.account_type` (`individual` or `organisation`) is set from sign-up metadata by the Auth trigger and is not client-updatable. The trigger rejects organisation sign-ups from free email providers. `mutuals_private.eligible` requires `individual`, so organisations are excluded from every member function.
+- `host_applications` holds one request per account with status `pending`, `approved` or `rejected`. Owners write it through `submit_host_application`, which locks the profile row, checks account type, email domain or member eligibility, and that each screenshot path is the caller's own object in the private `host-proofs` bucket. Admins use `admin_host_applications` and `review_host_application` (optimistic `updated_at` check, reason required to reject, applicant notified).
+- `experiences` gains `host_id`, `address` and a `(host_id, request_key)` unique key for retry-safe creation. Hosts insert directly under RLS: the policy requires `host_id = auth.uid()` and a currently verified host, a trigger sets the public host name from the approved application and keeps demo-workspace events marked as demo. `experience_catalog` returns the host's verified kind and hides events whose host is no longer approved. `my_hosted_events` and `hosted_event_attendees` are host-scoped reads.
+- The fee rate is `HOST_FEE_RATE` in `src/lib/hosting/fees.ts`. The database reports gross confirmed ticket sales; the app applies the rate (6% × price × tickets sold) for hosts, the admin dashboard and the simulator default.
+- Routes: `/host` (status, events, totals), `/host/apply`, `/host/events/new`, `/host/events/[id]`, and `/admin/hosts`. Organisation accounts are redirected to `/host` from member areas.
+
 ## Lifecycle and host
 
 - Store lifecycle timestamps as `timestamptz` and evaluate time gates using the database clock. Use explicit business time zones for scheduling and display. Cron invocations may be repeated or delayed, so use unique cycle keys, transactional claims, and idempotent settlement. Lock the relevant Table while finalizing picks, and recheck reciprocal selections and current eligibility before creating matches.

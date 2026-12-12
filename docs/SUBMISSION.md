@@ -8,7 +8,7 @@ I would open Chennai, Hyderabad, and Pune individually once each city can sustai
 
 ## 2. How do you plan on monetizing the app?
 
-One weekly Table and the core social experience remain free. The MVP simulates a ₹99 Extra Table Pass and ₹199–299 mixer tickets. A pass provides another matching opportunity and is used only when an eligible extra seat is committed. The dashboard models ticket commission at a configurable rate, starting at 20%, and reports pass revenue separately. Gross ticket value and platform revenue are distinct.
+One weekly Table and the core social experience remain free. The MVP simulates a ₹99 Extra Table Pass and ₹199–299 mixer tickets. A pass provides another matching opportunity and is used only when an eligible extra seat is committed. Verified clubs, brands and members host events; Mutuals takes a 6% fee on tickets actually sold, and the dashboard reports that fee as platform revenue. Gross ticket value and platform revenue are distinct.
 
 Venue commissions and sponsorship are future hypotheses. I would validate willingness to pay, venue interest, per-event costs and operating load before integrating a payment provider. The simulator models possible contribution margin and break-even without using the synthetic checkout figures as evidence of revenue.
 

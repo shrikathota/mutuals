@@ -8,6 +8,8 @@ Copy this template to a private location. Fill in the deployment URL and the eva
 | Demo User B · Dev · Bengaluru | seat2@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 | Demo User C · Anu · Chennai | seat7@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 | Demo Administrator | admin@mutuals-demo.example | `MUTUALS_DEMO_ADMIN_PASSWORD` |
+| Demo host · organisation · Weekend Wanderers Collective | host-club@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
+| Demo host · individual · Asha R. | host-individual@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 
 Evaluator URL ______________
 

@@ -15,7 +15,7 @@ The repository is public on GitHub. The release was verified locally on 11 Decem
    ```
 
 3. In that project's SQL editor, run [enable.sql](../supabase/demo/enable.sql). A real-user project must stay separate and must never run this SQL or the evaluator seeder.
-4. Verify that Storage shows the private `profile-photos` bucket, the 2 MB limit, and the JPEG, PNG and WebP allowlist created by the migrations. Keep Realtime enabled. Turn **Allow public access** off in Realtime settings. Keep `private_picks` and chat tables out of the Postgres Changes publication. The app uses private Broadcast policies created by the migrations. [Supabase Realtime settings](https://supabase.com/docs/guides/realtime/settings)
+4. Verify that Storage shows the private `profile-photos` and `host-proofs` buckets, each with the 2 MB limit and the JPEG, PNG and WebP allowlist created by the migrations. Keep Realtime enabled. Turn **Allow public access** off in Realtime settings. Keep `private_picks` and chat tables out of the Postgres Changes publication. The app uses private Broadcast policies created by the migrations. [Supabase Realtime settings](https://supabase.com/docs/guides/realtime/settings)
 
 ## 2. Import the GitHub repository into Vercel
 
@@ -28,7 +28,7 @@ The repository is public on GitHub. The release was verified locally on 11 Decem
 ## 3. Set Auth URLs and seed
 
 - In **Authentication → URL Configuration**, set both Site URL and an allowed redirect to the exact canonical origin. The app passes this origin as `redirectTo`. Copy [confirmation.html](../supabase/templates/confirmation.html) into **Confirm signup** and [recovery.html](../supabase/templates/recovery.html) into **Reset password**. Keep email confirmation enabled and set the password minimum to 12. A normal signup deployment needs custom SMTP and a deliverable test inbox. Seeded evaluator accounts are already confirmed. [Auth redirects](https://supabase.com/docs/guides/auth/redirect-urls) · [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
-- Create an ignored local `.env.demo.local` based on [the environment template](../.env.example). Point it at the hosted demo project and include the two distinct synthetic passwords. Run `node --env-file=.env.demo.local scripts/seed-demo.mjs`. Distribute the evaluator URL and passwords privately using [the template](DEMO_CREDENTIALS.example.md).
+- Create an ignored local `.env.demo.local` based on [the environment template](../.env.example). Point it at the hosted demo project and include the two distinct synthetic passwords. Run `node --env-file=.env.demo.local scripts/seed-demo.mjs`. It also creates the two demo hosts and attaches the fictional events to them; rerunning it on an existing demo project is safe. Distribute the evaluator URL and passwords privately using [the template](DEMO_CREDENTIALS.example.md).
 - Confirm the daily `13:30 UTC` cron for `/api/jobs/tables`. Its authenticated request reconciles lifecycle. The normal project uses a 24-hour allocation window starting Monday at 19:00 IST. The demo project uses operator-controlled synthetic Tables. [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs)
 
 ## 4. Verify the actual live release

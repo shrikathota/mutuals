@@ -15,20 +15,24 @@ Begin in Bengaluru with one weekly cohort and a limited number of low-capacity c
 | Offer | Price | MVP behavior |
 | --- | --- | --- |
 | Weekly Table | Free | One free Table per member per cycle, subject to an eligible seat. |
-| Extra Table Pass | ₹99 | Simulated purchase for one extra seat in the selected weekly cycle, subject to availability. |
-| Offline mixer ticket | ₹199–299 | Simulated booking at the listed event price, with seat availability and a booking confirmation. |
-| Experience commissions | 20% default model rate | Apply the configurable rate to confirmed simulated ticket value. |
+| Extra Table Pass | ₹99 | Simulated purchase for one extra seat in the selected weekly cycle, subject to availability. Treated as a member perk and not counted as platform revenue. |
+| Hosted event ticket | ₹49–5,000, set by the host | Simulated booking at the host's price, with seat availability and a booking confirmation. Mutuals mixers sit at ₹199–299. |
+| Host platform fee | 6% of tickets actually sold | `HOST_FEE_RATE` in `src/lib/hosting/fees.ts`. Applied to confirmed tickets on verified hosts' events, never to unsold capacity. Hosts keep the remaining 94%. |
 | Venue sponsorship | Configurable hypothetical amount | Include it only in monthly simulator assumptions. |
+
+### Hosts
+
+Verified clubs, brands and individual members host events. Organisation accounts sign up with a confirmed work email, then submit an official social link and one to three past-event proofs (links or screenshots). Individual members submit the address where they will host. An administrator approves or rejects each request with a reason. Only approved hosts can publish events. Example: 10 tickets at ₹200 is ₹2,000 maximum gross. If all sell, Mutuals keeps ₹120 and the host ₹1,880. If 4 sell, the fee is ₹48.
 
 The mock checkout uses the server's offer price in paise. Each member books their own seat. A Table invitation starts a discussion and reserves no capacity. A cycle-bound pass grants one optional additional allocation, after a separate queue opt-in and the same matching and safety checks as the free seat. Real payment collection and partner settlement are outside this phase.
 
 ## Unit economics and assumptions
 
 - **Gross booking value** is the sum of confirmed ticket prices. Cancelled bookings are excluded.
-- **Platform commission** equals gross booking value multiplied by the commission rate. **Extra Table revenue** equals simulated pass purchases times ₹99. The business dashboard adds those two streams at the configured rate. It records no sponsorship or settled revenue.
-- The monthly simulator estimates active users as eligible audience × opt-in rate × active user rate. It assumes one booking per converting active user and takes monthly pass purchases as a separate assumption. Projected gross transaction value includes ticket bookings and Extra Table Pass purchases.
-- **Projected platform revenue** adds ticket commission, pass revenue, and hypothetical monthly sponsorship. **Contribution margin in rupees** subtracts estimated variable operating costs. **Operating profit or loss** further subtracts monthly fixed costs. Default assumptions are 20% commission, ₹15,000 fixed costs, 5% variable costs as a share of platform revenue, and ₹0 sponsorship.
-- Break-even estimates the minimum monthly bookings needed to cover fixed costs after the net contribution from passes and sponsorship. Zero ticket margin with uncovered costs has no finite booking break-even. All projections are hypothetical and exclude taxes, venue settlement, and refunds.
+- **Hosted ticket sales** is the sum of confirmed ticket prices on verified hosts' events. **Host fee revenue** equals hosted ticket sales × 6%, and **host payouts** are the remainder. Host fee revenue is the business dashboard's platform revenue. It records no pass, sponsorship or settled revenue.
+- The monthly simulator estimates active users as eligible audience × opt-in rate × active user rate. It assumes one hosted ticket per converting active user at the average ticket price.
+- **Projected platform revenue** adds the host fee and hypothetical monthly sponsorship. **Contribution margin in rupees** subtracts estimated variable operating costs. **Operating profit or loss** further subtracts monthly fixed costs. Default assumptions are the 6% host fee, a ₹249 average ticket, ₹15,000 fixed costs, 5% variable costs as a share of platform revenue, and ₹0 sponsorship.
+- Break-even estimates the minimum monthly tickets sold needed to cover fixed costs after the net contribution from sponsorship. A zero host fee with uncovered costs has no finite booking break-even. All projections are hypothetical and exclude taxes, venue settlement, and refunds.
 
 ## Validation plan
 

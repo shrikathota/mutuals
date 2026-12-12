@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-12 · Event hosting and host verification
+
+- Added individual and organisation account types. Organisations sign up with a confirmed work email (free providers rejected in the form and in the Auth trigger), can only use the new `/host` area, and are excluded from member eligibility.
+- Added host verification: organisations submit an official social link and 1–3 past-event proofs (https links or private screenshots in the new `host-proofs` bucket); individuals submit a verifiable event address from **Host an event** on the home page. Administrators review requests at `/admin/hosts` with approve, reject-with-reason and revoke, and applicants are notified.
+- Added host event creation with a live 6% fee breakdown, retry-safe inserts guarded by RLS for verified hosts, host names and verified badges in the Experiences feed, and a host page with per-event tickets sold, gross, fee, payout and attendee first names. Hosts set prices from ₹49 to ₹5,000.
+- Replaced the 20% commission and Extra Table Pass revenue line with the host-fee model in the business dashboard and unit economics simulator. The fee rate is the single constant `HOST_FEE_RATE` (`src/lib/hosting/fees.ts`); `MUTUALS_COMMISSION_PERCENT` is no longer read.
+- Seeded fictional events now belong to two verified demo hosts (`host-club@` organisation, `host-individual@` member) created by `scripts/seed-demo.mjs`.
+- Migration `20261212100300_host_events.sql`. Passed ESLint, strict TypeScript (`next typegen && tsc`), all 44 unit and PGlite SQL tests (including a new hosting authorization test and the previously failing table-count assertion), the production build, and signed-out route checks for the new routes. The migration was not applied to any hosted Supabase project and no browser walkthrough against live Supabase was run.
+
 ## 2026-12-11 · Release verification and submission
 
 - Added a pinned Playwright suite with public, Auth and evaluator profiles, a hosted smoke script, and a synthetic Gemini smoke command. Updated evaluator entry points so the isolated deployment directs visitors to the seeded workflow.
