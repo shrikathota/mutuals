@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth/auth-form";
-import { checkAccess } from "@/lib/auth/account";
+import { SignedInNotice } from "@/components/auth/signed-in-notice";
+import { readSignedInAccount } from "@/lib/auth/account";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export const metadata = { title: "Sign in" };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
-  await checkAccess("guest");
+  const account = await readSignedInAccount();
+  if (account) return <SignedInNotice account={account} />;
   const { reset } = await searchParams;
   return <>
     <h1 className="text-4xl">Welcome back</h1>

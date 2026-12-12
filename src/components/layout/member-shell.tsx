@@ -52,7 +52,6 @@ export function MemberShell({ area, active, children }: { area: Area; active?: D
         <Brand />
         <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-primary">
           <Link href="/guidelines" className="underline underline-offset-4">Safety</Link>
-          {process.env.MUTUALS_DEMO_MODE === "true" && <Link href="/demo" className="underline underline-offset-4">Evaluator demo</Link>}
         </div>
         {area !== "dashboard" && <form action={logout} className="md:hidden">
           <Button variant="ghost" type="submit"><LogOut aria-hidden="true" /> Sign out</Button>

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth/auth-form";
-import { checkAccess } from "@/lib/auth/account";
+import { SignedInNotice } from "@/components/auth/signed-in-notice";
+import { readSignedInAccount } from "@/lib/auth/account";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export const metadata = { title: "Create an account" };
 
 export default async function Register() {
-  await checkAccess("guest");
+  const account = await readSignedInAccount();
+  if (account) return <SignedInNotice account={account} />;
   if (process.env.MUTUALS_DEMO_MODE === "true") return <>
     <h1 className="text-4xl">Join the evaluator demo</h1>
     <p className="my-4 text-muted">This workspace uses pre-seeded fictional accounts. Open the walkthrough and sign in with the evaluator credentials shared privately.</p>

@@ -58,6 +58,23 @@ export async function requireMember(area: "onboarding" | "dashboard") {
   return current;
 }
 
+/** Where a signed-in visitor should continue, for public headers and the sign-in pages. */
+export const readSignedInAccount = cache(async () => {
+  const current = await getVerifiedUser();
+  if (!current) return null;
+  const [profile, role] = await Promise.all([
+    readAccountProfile(current.supabase, current.user.id).catch(() => null),
+    current.supabase.from("user_roles").select("id").eq("user_id", current.user.id).eq("role", "admin").maybeSingle(),
+  ]);
+  const destination = role.data ? "/admin" : accessRedirect("guest", {
+    verified: true, onboarded: Boolean(profile?.onboarding_completed_at), admin: false,
+    organisation: profile?.account_type === "organisation",
+  }) ?? "/dashboard";
+  const labels: Record<string, string> = { "/admin": "Open admin", "/host": "Go to hosting", "/onboarding": "Finish your profile" };
+  const label = labels[destination] ?? "Continue to Mutuals";
+  return { email: current.user.email ?? "your account", destination, label };
+});
+
 /** Host area: organisations, and individuals who have completed onboarding. */
 export async function requireHostAccount() {
   await checkAccess("host");
