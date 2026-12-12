@@ -25,7 +25,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     create role service_role bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, banned_until timestamptz,
-      created_at timestamptz not null default now());
+      raw_user_meta_data jsonb, created_at timestamptz not null default now());
     create function auth.uid() returns uuid language sql stable as
       'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
     grant usage on schema auth to authenticated, service_role;
@@ -85,7 +85,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
     );
-    assert.equal(result.rows.length, 26);
+    assert.equal(result.rows.length, 28);
     assert(result.rows.every((row) => row.relrowsecurity));
     await as("anon");
     await assert.rejects(db.query("select * from profiles"), { code: "42501" });
@@ -576,5 +576,65 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.exec("reset role");
     await db.query("delete from tables where id = $1", [group]);
     assert.equal((await db.query("select id from table_messages where table_id = $1", [group])).rows.length, 0);
+  });
+  await t.test("only verified hosts publish events and hosts see tickets sold", async () => {
+    const club = "00000000-0000-4000-8000-000000000060";
+    const freeClub = "00000000-0000-4000-8000-000000000061";
+    const eventKey = "00000000-0000-4000-8000-000000000062";
+    const spoofKey = "00000000-0000-4000-8000-000000000063";
+    const orgUser = "insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), '{\"account_type\":\"organisation\"}')";
+    await db.exec("reset role");
+    await assert.rejects(db.query(orgUser, [freeClub, "club@gmail.com"]), { code: "22023" });
+    await db.query(orgUser, [club, "team@runclub.example"]);
+    assert.deepEqual((await db.query("select account_type from profiles where user_id = $1", [club])).rows,
+      [{ account_type: "organisation" }]);
+
+    const createEvent = `insert into experiences (title, description, city, venue, address, starts_at, capacity, price_paise,
+      category, host_id, request_key, is_published) values ('Sunrise 5K', 'An easy social run', 'Test City', 'Lake gate',
+      '1 Lake Road, Test City', now() + interval '3 days', 10, 20000, 'running', $1, $2, true) returning id, host_name, is_demo`;
+    const submit = "select submit_host_application($1, 'Test City', null, $2, $3::text[], '{}'::text[], null, null, null) as id";
+    await as("authenticated", club);
+    await assert.rejects(db.query(createEvent, [club, eventKey]), { code: "42501" });
+    assert.equal((await db.query("select * from experience_catalog()")).rows.length, 0);
+    assert.equal((await db.query<{ id: string | null }>(submit, ["Run Club", "https://instagram.com/runclub", []])).rows[0].id, null);
+    assert.equal((await db.query<{ id: string | null }>(submit, ["Run Club", "javascript:alert(1)", ["https://lu.ma/past"]])).rows[0].id, null);
+    assert.ok((await db.query<{ id: string | null }>(submit, ["Run Club", "https://instagram.com/runclub", ["https://lu.ma/past"]])).rows[0].id);
+    await assert.rejects(db.query("update host_applications set status = 'approved'"), { code: "42501" });
+    await assert.rejects(db.query(createEvent, [club, eventKey]), { code: "42501" });
+
+    await as("authenticated", first);
+    assert.equal(await count("host_applications"), 0);
+    await assert.rejects(db.query("select * from admin_host_applications('pending')"), { code: "42501" });
+    await as("authenticated", administrator);
+    const queue = await db.query<{ id: string; updated_at: string; email: string }>(
+      "select id, updated_at::text, email from admin_host_applications('pending')");
+    assert.equal(queue.rows.length, 1);
+    assert.equal(queue.rows[0].email, "team@runclub.example");
+    const review = "select review_host_application($1, $2::timestamptz, $3, $4) as ok";
+    assert.equal((await db.query<{ ok: boolean }>(review, [queue.rows[0].id, queue.rows[0].updated_at, false, " "])).rows[0].ok, false);
+    assert.equal((await db.query<{ ok: boolean }>(review, [queue.rows[0].id, queue.rows[0].updated_at, true, null])).rows[0].ok, true);
+    assert.equal((await db.query<{ ok: boolean }>(review, [queue.rows[0].id, queue.rows[0].updated_at, true, null])).rows[0].ok, false);
+
+    await as("authenticated", club);
+    assert.equal((await db.query("select * from notifications where kind = 'host_review'")).rows.length, 1);
+    const created = await db.query<{ id: string; host_name: string; is_demo: boolean }>(createEvent, [club, eventKey]);
+    assert.equal(created.rows[0].host_name, "Run Club");
+    assert.equal(created.rows[0].is_demo, false);
+    await assert.rejects(db.query(createEvent, [club, eventKey]), { code: "23505" });
+    await assert.rejects(db.query(createEvent, [first, spoofKey]), { code: "42501" });
+    const hosted = created.rows[0].id;
+
+    await as("authenticated", first);
+    assert.deepEqual((await db.query("select host_name, host_kind, address from experience_catalog($1)", [hosted])).rows,
+      [{ host_name: "Run Club", host_kind: "organisation", address: "1 Lake Road, Test City" }]);
+    assert.ok((await db.query<{ id: string }>("select checkout_experience($1, $2, 20000) as id", [hosted, spoofKey])).rows[0].id);
+    await as("authenticated", second);
+    assert.equal((await db.query("select * from hosted_event_attendees($1)", [hosted])).rows.length, 0);
+    assert.equal((await db.query("select * from my_hosted_events()")).rows.length, 0);
+    await as("authenticated", club);
+    assert.deepEqual((await db.query("select tickets_sold, gross_paise from my_hosted_events()")).rows,
+      [{ tickets_sold: 1, gross_paise: 20000 }]);
+    assert.deepEqual((await db.query("select first_name, status from hosted_event_attendees($1)", [hosted])).rows,
+      [{ first_name: "Updated", status: "simulated_confirmed" }]);
   });
 });
