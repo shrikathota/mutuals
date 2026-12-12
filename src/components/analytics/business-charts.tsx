@@ -41,7 +41,7 @@ export function BusinessCharts({ data, revenue }: { data: Metrics; revenue: Poin
       <Chart title="Queue distribution by city" points={data.cities.slice(0, 8)} />
       <Chart title="Table engagement" points={[{ name: "Assigned seats", value: data.seats }, { name: "Participating seats", value: data.participated }]} />
       <Chart title="Member conversion funnel" points={data.funnel} />
-      <Chart title="Simulated platform revenue" points={revenue} financial />
+      <Chart title="Simulated ticket sales and host fees" points={revenue} financial />
     </div>
     {data.cities.length > 8 && <details className="rounded-xl border border-border bg-card p-3 text-sm">
       <summary className="cursor-pointer font-semibold">Queue counts by city</summary>
