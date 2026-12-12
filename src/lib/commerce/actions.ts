@@ -17,6 +17,7 @@ export async function bookExperience(input: unknown) {
   revalidatePath("/dashboard/experiences");
   revalidatePath(`/dashboard/experiences/${id}`);
   revalidatePath("/dashboard/experiences/bookings");
+  revalidatePath("/dashboard/table", "layout");
   return { id: data };
 }
 
@@ -40,6 +41,19 @@ export async function inviteTable(input: unknown) {
   if (error || !data) return { error: "This invitation is unavailable. Check that the Table is open or try again in a moment." };
   revalidatePath(`/dashboard/table/${table}`);
   revalidatePath(`/dashboard/table/${table}/chat`);
+  return {};
+}
+
+export async function respondToInvite(input: unknown) {
+  const parsed = z.object({ invite: z.uuid(), accept: z.boolean() }).safeParse(input);
+  const current = await getVerifiedUser();
+  if (!parsed.success || !current) return { error: "Could not update this invitation." };
+  const { data, error } = await current.supabase.rpc("respond_to_experience_invite", {
+    target_invite: parsed.data.invite, accept: parsed.data.accept,
+  });
+  if (error || !data) return { error: "This invitation is no longer available. Refresh to see the latest." };
+  revalidatePath("/dashboard/experiences");
+  revalidatePath("/dashboard/table", "layout");
   return {};
 }
 

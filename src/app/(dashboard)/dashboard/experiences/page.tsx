@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExperienceGrid } from "@/components/experiences/experience-market";
+import { TableExperiencePlans } from "@/components/experiences/table-experience-plans";
 import { MemberShell } from "@/components/layout/member-shell";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
@@ -14,8 +15,11 @@ const field = "mt-1 block w-full rounded-xl border border-border bg-background p
 export default async function Experiences({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { supabase } = await requireMember("dashboard");
   const query = await searchParams;
-  const cities = await supabase.rpc("experience_cities");
+  const [cities, tables] = await Promise.all([supabase.rpc("experience_cities"), supabase.rpc("my_table_history")]);
   if (cities.error) throw new Error("Could not load city filters.");
+  if (tables.error) throw new Error("Could not load your Tables.");
+  const joined = tables.data.filter((item) => !item.left_at);
+  const table = joined.find((item) => ["forming", "active", "picking"].includes(item.phase)) ?? joined[0];
   const city = cities.data.find((item) => item.city === query.city)?.city ?? "";
   const category = typeof query.category === "string" && Object.hasOwn(categories, query.category) ? query.category : "";
   const price = ["19900", "24900", "29900"].find((item) => item === query.price) ?? "";
@@ -29,6 +33,7 @@ export default async function Experiences({ searchParams }: { searchParams: Prom
       </div>
       <Button asChild variant="ghost" className="bg-card"><Link href="/dashboard/experiences/bookings">Booking history</Link></Button>
     </header>
+    {table && <div className="mb-5"><TableExperiencePlans client={supabase} id={table.id} tableName={table.name} market /></div>}
     <form action="/dashboard/experiences" className="mb-5 grid items-end gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
       <label className="text-sm font-semibold">City<select name="city" defaultValue={city} className={field}>
         <option value="">All cities</option>{cities.data.map((item) => <option key={item.city}>{item.city}</option>)}

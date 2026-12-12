@@ -42,7 +42,7 @@ export type Booking = { id: string; experience_id: string; title: string; city: 
   status: "pending" | "simulated_confirmed" | "cancelled"; price_paise: number; confirmed_at: string | null; is_demo: boolean; can_cancel: boolean };
 export type ExtraPass = { id: string; cycle_start: string; price_paise: number; created_at: string;
   is_simulated_purchase: boolean; status: "used" | "expired" | "queued" | "available" };
-export type ExperienceInvite = { id: string; experience_id: string; title: string; author: string; is_demo: boolean };
+export type ExperienceInvite = { id: string; experience_id: string; title: string; author: string; is_demo: boolean; is_mine: boolean; accepted: boolean; paid: boolean };
 export type ModerationReport = { id: string; category: string; status: string; reason: string; evidence: string | null;
   resolution_note: string | null; reported_name: string; source: string; created_at: string; updated_at: string };
 export type DemoScenario = { id: string; name: string; market: string; phase: TableRow["status"]; is_operator: boolean; is_member: boolean };
@@ -51,7 +51,7 @@ export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_m
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
 export type PickOption = Omit<ConnectionProfile, "is_self"> & { seat: number; shared_overlaps: string[]; selected: boolean };
 export type NotificationRow = {
-  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed";
+  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted";
   body: string; read_at: string | null; created_at: string;
 };
 type SettingsRow = MemberSettings & { user_id: string };
@@ -98,6 +98,7 @@ export type AccountDatabase = {
       cancel_experience_booking: { Args: { target_booking: string }; Returns: boolean };
       invite_table_to_experience: { Args: { target_table: string; target_experience: string }; Returns: boolean };
       my_table_experience_invites: { Args: { target_table: string }; Returns: ExperienceInvite[] };
+      respond_to_experience_invite: { Args: { target_invite: string; accept: boolean }; Returns: boolean };
       purchase_extra_table_pass: { Args: { reviewed_cycle: string; reviewed_price: number }; Returns: string | null };
       queue_extra_table: { Args: { target_pass: string }; Returns: boolean };
       my_extra_table_passes: { Args: Record<never, never>; Returns: ExtraPass[] };
