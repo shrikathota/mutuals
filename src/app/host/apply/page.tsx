@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
 import { MemberShell } from "@/components/layout/member-shell";
 import { HostApplicationForm } from "@/components/hosting/host-application-form";
+import { HostingUnavailable } from "@/components/hosting/host-status";
 import { EmptyState } from "@/components/ui/states";
 import { requireHostAccount } from "@/lib/auth/account";
 import { readHostApplication, signedProofs } from "@/lib/hosting/data";
@@ -10,11 +11,15 @@ export const metadata = { title: "Host verification" };
 
 export default async function HostApply() {
   const { supabase, user, organisation } = await requireHostAccount();
-  const application = await readHostApplication(supabase, user.id);
+  const { ready, application } = await readHostApplication(supabase, user.id);
   const profile = organisation ? null
     : (await supabase.from("profiles").select("display_name,current_city").eq("user_id", user.id).single()).data;
   const shell = organisation ? "host" : "dashboard";
   const active = organisation ? "verification" : "hosting";
+  if (!ready) return <MemberShell area={shell} active={active}>
+    <SectionHeading title="Host verification" description="Verify your account to host events on Mutuals." />
+    <HostingUnavailable />
+  </MemberShell>;
   if (application?.status === "approved") return <MemberShell area={shell} active={active}>
     <SectionHeading title="Host verification" description="Your account is verified." />
     <EmptyState title="You’re a verified host">Create events from your <Link className="font-semibold text-primary underline" href="/host">hosting page</Link>.

@@ -2,7 +2,20 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isMissingHostingSchema } from "@/lib/hosting/schema";
+import type { MemberClient } from "@/lib/profile/data";
 import { accessRedirect, type AccessArea } from "./access";
+
+/** Reads onboarding and account type; treats every account as individual before the hosting migration. */
+async function readAccountProfile(supabase: MemberClient, userId: string) {
+  const current = await supabase.from("profiles").select("onboarding_completed_at,account_type,display_name")
+    .eq("user_id", userId).maybeSingle();
+  if (!current.error) return current.data;
+  if (!isMissingHostingSchema(current.error)) throw new Error("Could not check onboarding status.");
+  const legacy = await supabase.from("profiles").select("onboarding_completed_at,display_name").eq("user_id", userId).maybeSingle();
+  if (legacy.error) throw new Error("Could not check onboarding status.");
+  return legacy.data && { ...legacy.data, account_type: "individual" as const };
+}
 
 export const getVerifiedUser = cache(async () => {
   const supabase = await createSupabaseServerClient();
@@ -28,9 +41,7 @@ export const checkAccess = cache(async (area: AccessArea) => {
     return;
   }
 
-  const { data, error } = await current.supabase.from("profiles").select("onboarding_completed_at,account_type")
-    .eq("user_id", current.user.id).maybeSingle();
-  if (error) throw new Error("Could not check onboarding status.");
+  const data = await readAccountProfile(current.supabase, current.user.id);
   const destination = accessRedirect(area, {
     verified: true,
     onboarded: Boolean(data?.onboarding_completed_at),
@@ -52,8 +63,6 @@ export async function requireHostAccount() {
   await checkAccess("host");
   const current = await getVerifiedUser();
   if (!current) redirect("/login");
-  const { data, error } = await current.supabase.from("profiles").select("account_type,display_name")
-    .eq("user_id", current.user.id).single();
-  if (error) throw new Error("Could not load your account.");
-  return { ...current, organisation: data.account_type === "organisation", displayName: data.display_name };
+  const data = await readAccountProfile(current.supabase, current.user.id);
+  return { ...current, organisation: data?.account_type === "organisation", displayName: data?.display_name ?? null };
 }

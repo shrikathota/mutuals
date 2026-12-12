@@ -39,3 +39,12 @@ test("event input is validated and scheduled in IST", () => {
   assert.equal(hostEventSchema.safeParse({ ...event, category: "swiping" }).success, false);
   assert.equal(hostEventSchema.safeParse({ ...event, startsAt: "2020-01-01T10:00" }).success, false);
 });
+
+test("a database without the host-events migration is detected so hosting degrades instead of failing", async () => {
+  const { isMissingHostingSchema } = await import("../src/lib/hosting/schema");
+  assert(isMissingHostingSchema({ code: "42703" }));
+  assert(isMissingHostingSchema({ code: "PGRST205" }));
+  assert(isMissingHostingSchema({ code: "PGRST202" }));
+  assert(!isMissingHostingSchema({ code: "42501" }));
+  assert(!isMissingHostingSchema(null));
+});

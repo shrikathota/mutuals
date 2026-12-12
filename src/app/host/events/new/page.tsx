@@ -11,7 +11,7 @@ export const metadata = { title: "Create an event" };
 
 export default async function NewHostEvent() {
   const { supabase, user, organisation } = await requireHostAccount();
-  const application = await readHostApplication(supabase, user.id);
+  const { application } = await readHostApplication(supabase, user.id);
   const shell = organisation ? "host" : "dashboard";
   const active = organisation ? "new-event" : "hosting";
   if (application?.status !== "approved") return <MemberShell area={shell} active={active}>

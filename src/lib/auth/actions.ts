@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { emailLinkSchema, forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/auth";
+import { isMissingHostingSchema } from "@/lib/hosting/schema";
 import { beginRecovery, clearRecovery, hasRecoverySession } from "./recovery";
 
 type FormResult = { error?: string; notice?: string };
@@ -33,6 +34,14 @@ export async function register(input: unknown): Promise<FormResult> {
   if (!supabase || !config) return unavailable;
 
   const { email, password, accountType } = result.data;
+  if (accountType === "organisation") {
+    // Before the host-events migration the database would silently create an individual account.
+    const probe = await supabase.rpc("submit_host_application", {
+      host_name: "", host_city: "", host_about: null, host_social_link: null, host_proof_links: [], host_proof_paths: [],
+      host_address_line: null, host_address_locality: null, host_postal_code: null,
+    });
+    if (isMissingHostingSchema(probe.error)) return { error: "Organisation accounts aren’t available yet. Please check back soon." };
+  }
   // The database fixes the account type at sign-up and rejects free email providers for organisations.
   const { data, error } = await supabase.auth.signUp({
     email, password, options: { emailRedirectTo: config.appUrl, data: { account_type: accountType } },

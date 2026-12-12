@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
 import { MemberShell } from "@/components/layout/member-shell";
-import { HostStatus } from "@/components/hosting/host-status";
+import { HostStatus, HostingUnavailable } from "@/components/hosting/host-status";
 import { ExperienceTime, experienceCategory } from "@/components/experiences/experience-market";
 import { EmptyState } from "@/components/ui/states";
 import { requireHostAccount } from "@/lib/auth/account";
@@ -13,7 +13,7 @@ export const metadata = { title: "Hosting" };
 
 export default async function HostHome({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
   const { supabase, user, organisation } = await requireHostAccount();
-  const [application, events, query] = await Promise.all([
+  const [{ ready, application }, events, query] = await Promise.all([
     readHostApplication(supabase, user.id), readHostedEvents(supabase), searchParams,
   ]);
   const rows = events.map((event) => ({ event, fees: eventFees(event.price_paise, event.capacity, event.tickets_sold) }));
@@ -25,7 +25,7 @@ export default async function HostHome({ searchParams }: { searchParams: Promise
       ? "Run your club’s events on Mutuals. Members discover them in the feed and book places directly."
       : "Host a small event for the Mutuals community. Members book places from the Experiences feed."} />
     {query.submitted && <p role="status" className="mb-4 rounded-xl bg-secondary p-3 text-sm font-semibold text-primary">Thanks. Your verification request is with our team.</p>}
-    <div className="space-y-5">
+    {!ready ? <HostingUnavailable /> : <div className="space-y-5">
       <HostStatus application={application} organisation={organisation} />
       {events.length > 0 && <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Hosting totals">
         {([["Tickets sold", totals.sold.toLocaleString("en-IN")], ["Gross ticket revenue", money(totals.gross)],
@@ -54,6 +54,6 @@ export default async function HostHome({ searchParams }: { searchParams: Promise
           : "Once your verification is approved, the events you create will appear here with their bookings and fees."}</EmptyState>}
       </section>
       <p className="text-sm text-muted">Mutuals keeps {hostFeePercent}% of ticket revenue from tickets actually sold. Unsold capacity costs nothing. All payments and payouts are simulated.</p>
-    </div>
+    </div>}
   </MemberShell>;
 }

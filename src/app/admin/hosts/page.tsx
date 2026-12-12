@@ -4,7 +4,9 @@ import { ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/layout/dashboard-panels";
 import { MemberShell } from "@/components/layout/member-shell";
 import { HostReviewForm } from "@/components/hosting/host-review-form";
+import { HostingUnavailable } from "@/components/hosting/host-status";
 import { EmptyState } from "@/components/ui/states";
+import { isMissingHostingSchema } from "@/lib/hosting/schema";
 import { checkAccess, getVerifiedUser } from "@/lib/auth/account";
 import { eventDate } from "@/lib/commerce/offers";
 import { signedProofs } from "@/lib/hosting/data";
@@ -28,6 +30,10 @@ export default async function HostQueue({ searchParams }: { searchParams: Promis
   const number = Number(query.page);
   const page = Number.isSafeInteger(number) && number >= 1 && number <= 4000 ? number : 1;
   const { data, error } = await current.supabase.rpc("admin_host_applications", { status_filter: status, page_offset: (page - 1) * size });
+  if (isMissingHostingSchema(error)) return <MemberShell area="admin" active="hosts">
+    <SectionHeading title="Host verification" description="Review organisation and individual host requests." />
+    <HostingUnavailable />
+  </MemberShell>;
   if (error) throw new Error("Could not load host verification requests.");
   const items = await Promise.all(data.slice(0, size).map(async (item) => ({ item, proofs: await signedProofs(current.supabase, item.proof_paths) })));
   return <MemberShell area="admin" active="hosts">

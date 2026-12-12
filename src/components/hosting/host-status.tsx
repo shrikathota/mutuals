@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { BadgeCheck, Clock, ShieldAlert } from "lucide-react";
+import { EmptyState } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
 import type { HostApplication } from "@/types/database";
+
+export function HostingUnavailable() {
+  return <EmptyState title="Hosting isn’t set up yet">Event hosting is not enabled on this Mutuals workspace yet. Check back soon.
+    Administrators: apply the host events database migration to turn it on.</EmptyState>;
+}
 
 export function HostStatus({ application, organisation }: { application: HostApplication | null; organisation: boolean }) {
   if (!application) return <section className="space-y-3 rounded-3xl border border-border bg-card p-6">

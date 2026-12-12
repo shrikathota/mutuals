@@ -22,7 +22,7 @@ export default async function Dashboard() {
         <NotificationsPanel items={notifications} />
         <ExperiencesPanel items={experiences.slice(0, 3)} preview />
         <ConnectionsPanel items={connections.slice(0, 3)} preview />
-        <HostPanel status={hosting?.status ?? "none"} />
+        {hosting.ready && <HostPanel status={hosting.application?.status ?? "none"} />}
       </div>
     </div>
   </MemberShell>;

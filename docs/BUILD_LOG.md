@@ -7,6 +7,7 @@
 - Added host event creation with a live 6% fee breakdown, retry-safe inserts guarded by RLS for verified hosts, host names and verified badges in the Experiences feed, and a host page with per-event tickets sold, gross, fee, payout and attendee first names. Hosts set prices from ₹49 to ₹5,000.
 - Replaced the 20% commission and Extra Table Pass revenue line with the host-fee model in the business dashboard and unit economics simulator. The fee rate is the single constant `HOST_FEE_RATE` (`src/lib/hosting/fees.ts`); `MUTUALS_COMMISSION_PERCENT` is no longer read.
 - Seeded fictional events now belong to two verified demo hosts (`host-club@` organisation, `host-individual@` member) created by `scripts/seed-demo.mjs`.
+- Until that migration is applied, the app treats every account as an individual, hides the Host an event card, shows "Hosting isn’t set up yet" on host and admin host pages, and blocks organisation sign-up (signed-in pages previously failed with "Could not check onboarding status." because `profiles.account_type` was missing).
 - Migration `20261212100300_host_events.sql`. Passed ESLint, strict TypeScript (`next typegen && tsc`), all 44 unit and PGlite SQL tests (including a new hosting authorization test and the previously failing table-count assertion), the production build, and signed-out route checks for the new routes. The migration was not applied to any hosted Supabase project and no browser walkthrough against live Supabase was run.
 
 ## 2026-12-11 · Release verification and submission
