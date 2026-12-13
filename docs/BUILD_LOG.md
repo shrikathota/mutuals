@@ -1,5 +1,10 @@
 # Build log
 
+## 2026-12-13 · Product and evaluator README
+
+- Rewrote the product introduction, assumptions, evaluator walkthrough, architecture, local setup, tests, limitations and roadmap. Refreshed the home screenshot and captured the Tasha component with a fictional exchange. The private password file link is a placeholder.
+- Verified all local README file links and HTTP 200 responses from the hosted home, demo and login pages. Lint, type checking, 58 tests and production build passed. Route checks passed after matching the shell demo flag to the app environment. No authenticated hosted walkthrough or live Gemini call was performed for this documentation update.
+
 ## 2026-12-13 · Five-day evaluator walkthrough
 
 - Shared the AI Lab day picker, provider label, plan regeneration and full reset with the evaluator page. Added a two-connection walkthrough, optional meeting ranking, Tasha and event hosting and booking. Updated the home page and tagline.

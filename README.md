@@ -2,101 +2,180 @@
 
 **Your person is already here.**
 
-Mutuals is a web MVP for the eLitmus founder assignment. Graduating and moving for work can make it harder to meet people through the classes, clubs, and repeated encounters that once brought them together. Mutuals recreates some of that context for adults in the early years of their careers, starting with city cohorts of recent graduates.
+Mutuals brings six people in the same city together for five days of conversation around things they share. On Day 5, each person decides who they’d like to keep talking to. It’s a way to find friends, meet a date or build a social circle after moving to a new city.
 
-The product thesis is that six people with concrete overlaps have a useful reason to talk. A weekly Table gives them five days to get to know each other. On Day 5, each member can send up to five private connection requests. An accepted request opens a one-to-one chat; a declined one is never revealed.
+[Try the evaluator demo](#evaluator-demo) · [See the app](#screenshots) · [Run locally](#run-locally)
 
-## The evaluator experience
+## Why I built Mutuals
 
-Open `/demo` on the configured demo deployment. The separate Demo Administrator can advance or reset either fictional Table. Demo Users A and B can try connection requests and live messaging in separate browsers. Demo User C has a seat in the Chennai Table and can explore group activities and experiences. Use the [private credentials template](docs/DEMO_CREDENTIALS.example.md) once the deployer has seeded the isolated project.
+Think about how you met someone you’re close to. Maybe you joined the same football coaching class, sat next to each other at work or kept turning up at a mutual friend’s house. You had a place to meet, a reason to talk and another chance to say hello.
 
-The public repository contains the application and synthetic fixtures. Hosted availability is recorded in the [release runbook](docs/DEPLOYMENT.md).
+After college, those chances get rarer. A new job can take you to Bengaluru without giving you anyone to spend Sunday with. For some people, the stigma around dating apps and the pressure to judge a profile in seconds make that first step even harder.
+
+Tinder made discovery fast with a swipe. Bumble gave women more control over who starts a conversation. The question behind Mutuals comes a step earlier. **“How do I meet someone naturally in the first place?”**
+
+My hypothesis is that a small group, a shared interest and a few days together can make meeting strangers feel as comfortable as meeting a friend’s friends.
+
+### Who it’s for
+
+The first audience is graduates and young professionals aged 22–30 in Indian metros, starting with Bengaluru. I’m especially interested in people who’ve moved for work, work remotely or in hybrid teams, or find it hard to start a conversation with a stranger. Mutuals is open to adults aged 18 and over.
+
+### How a Table works
+
+1. **Find common ground.** Members share their city, hometown, college, languages and interests. Details like a shared hometown or a Saturday badminton habit give the group a place to start.
+2. **Meet five other people.** Members opt into a weekly Table of six. Over five days, they get to know each other through group chat, short activities and polls. One weekly Table is free, subject to seat availability.
+3. **Choose who to stay in touch with.** On Day 5, send private requests to up to five Table members. Each accepted or reciprocal request opens its own chat if both members’ connection preferences allow it. The sender gets an acceptance notification. Declines stay private.
+4. **Make plans.** Find a café, reserve dinner or book an event together. Verified individuals and organisations can also host their own events.
+
+### How AI helps people talk
+
+- **[AI Table Host](docs/AI_HOST.md)** welcomes the group and guides it from an icebreaker to a shared-interest prompt, storytelling, a poll or activity, and a final reflection. Gemini can select a plan from approved options using shared labels and counts with consent.
+- **[Tasha](docs/TASHA.md)** is a private, opt-in AI assistant. Ask for an opener, rethink a reply or plan a first meetup. Tasha uses what you send and limited context from that conversation. It cannot read your Table or private chats or message another member for you.
+- **[Meeting planner](docs/AI_RECOMMENDATIONS.md)** gives connected members a shortlist of available restaurants and experiences in their chosen city. Members can ask Gemini to rank the options and decide what to share or book.
+
+### Why I think this can work
+
+**Mutuals gives people time to get to know each other before deciding whether to chat privately.** Someone’s story about their first week in town might spark a conversation that a photo alone never would.
+
+Over time, the local network could become the hardest part to replicate. Active Tables give hosts an audience, and reliable hosts and venues give new connections a reason to meet again. The [business model](docs/BUSINESS_MODEL.md) keeps the first weekly Table free. Mutuals earns a simulated 6% on confirmed hosted ticket sales, 6% on settled restaurant bills before discounts and ₹99 per Extra Table Pass purchased. A request, recommendation or unpaid reservation earns nothing.
+
+### Assumptions to test
+
+| Hypothesis | How I’d test it |
+| --- | --- |
+| A group makes the first message easier. | Compare the share of members who participate in a Table with the share who start a conversation after connecting. Ask both groups how comfortable they felt. |
+| Five days is enough to build familiarity. | Compare participation and self-reported familiarity across three-, five- and seven-day pilots. |
+| AI hosting helps more people join in. | Compare the number of distinct contributors per Table with Gemini-selected and fixed activity plans. |
+| Members value a second Table at ₹99. | Measure simulated checkout conversion now and validate willingness to pay in a later paid pilot. |
+| Restaurants will pay for new customers. | Pilot with local venues and measure completed bills and partner renewals. |
+| Connections lead to meetings. | Measure aggregate bookings and reservations after connection, then use voluntary feedback to check whether people met. |
+
+## Evaluator demo
+
+**[mutuals-elitmus.vercel.app](https://mutuals-elitmus.vercel.app/)** · [Evaluator walkthrough](https://mutuals-elitmus.vercel.app/demo) · [Sign in](https://mutuals-elitmus.vercel.app/login)
+
+**Password file for evaluators** — `[INSERT RESTRICTED-ACCESS TEXT FILE LINK HERE]`
+
+Use the pre-created accounts below. The password file has one member password for members and hosts, and a separate administrator password. All accounts are fictional and all checkout is simulated. Use fictional messages only, as other evaluators may use these accounts.
+
+| Sign in as | Email | What to try |
+| --- | --- | --- |
+| Demo Administrator | `admin@mutuals-demo.example` | Change days, reset a scenario, test Gemini and review revenue |
+| Ari · Bengaluru | `seat1@mutuals-demo.example` | Join group chat and send requests |
+| Dev · Bengaluru | `seat2@mutuals-demo.example` | Accept Ari’s request and reply privately |
+| Ira · Bengaluru | `seat3@mutuals-demo.example` | Test a second connection |
+| Anu · Chennai | `seat7@mutuals-demo.example` | Explore a different Table |
+| Asha · individual host | `host-individual@mutuals-demo.example` | Create and publish an event |
+| Weekend Wanderers Collective | `host-club@mutuals-demo.example` | Explore organisation hosting |
+
+### Walk through five days in minutes
+
+1. **Use separate sessions.** Sign in as the administrator in one browser profile and Ari in another. Keep the administrator on [the demo page](https://mutuals-elitmus.vercel.app/demo). As Ari, open [My Table](https://mutuals-elitmus.vercel.app/dashboard/table) and enter the Bengaluru group chat. Use another profile for Dev or sign out of Ari’s session and switch accounts.
+2. **Choose a day.** On the administrator’s Bengaluru card, click any day and refresh Ari’s chat. Moving between days preserves messages, votes and connections. If a previous run is complete, expand **Regenerate or reset → Reset scenario**. This clears the selected Table’s shared progress, including connections. Reopen it from My Table after the reset.
+3. **Try the Host.** On Day 1, read the welcome and answer the icebreaker. On Days 2 and 3, compare the shared-interest and storytelling prompts. On Day 4, cast a vote and check the tally from Dev’s session. On Day 5, read the reflection and open **Send connection requests**.
+4. **Make two connections.** As Ari, select Dev and Ira together and send. A pending request opens no chat. Sign in as each recipient and accept in [Connections](https://mutuals-elitmus.vercel.app/dashboard/connections). Return as Ari to see two separate conversations.
+5. **Plan a meetup.** In either private chat, open **View meeting suggestions**. Choose a city and review the listings. With at least two eligible options, select **Allow optional ranking**, then **Rank with Gemini**. The source label distinguishes local results from fresh or cached Gemini rankings. Try booking an experience or reserving a restaurant.
+
+### More to try
+
+- **[Tasha](https://mutuals-elitmus.vercel.app/dashboard/tasha)** — As a member, review the notice and allow Gemini. Start a new conversation with “Our Table loves filter coffee. How do I break the ice?” Follow up with “Make it shorter and more playful.”
+- **[Hosting](https://mutuals-elitmus.vercel.app/host)** — Sign in as Asha or the club. Publish an event with a future date, price and capacity. Switch to a member account and find it in [Experiences](https://mutuals-elitmus.vercel.app/dashboard/experiences). Book a seat and check the confirmation.
+- **[Business dashboard](https://mutuals-elitmus.vercel.app/admin)** — As administrator, compare gross sales, host payouts and simulated platform revenue. Change ticket conversion, dining bills and pass sales in the monthly simulator.
+- **[AI Lab](https://mutuals-elitmus.vercel.app/admin/ai-lab)** — Run **Test Gemini connection** as administrator. To try a Gemini-selected Host plan, have two members of the same Table enable both overlap-sharing settings in Settings. Then choose **Regenerate or reset → Regenerate welcome and activities** and check the source label. Regeneration replaces activities and votes. See the [AI testing guide](docs/AI_TESTING_GUIDE.md) for fallback and consent tests.
 
 ## Screenshots
 
-Captured from the local evaluator build with fictional accounts and simulated metrics.
+### Home
 
-![The Mutuals landing page](docs/screenshots/landing.png)
+The home page introduces the five-day Table and shows how to try the evaluator demo.
 
-[Chennai Table overview](docs/screenshots/table.png) · [Simulated admin dashboard](docs/screenshots/business.png)
+![Mutuals home page with the tagline and six people around a Table](docs/screenshots/landing.png)
 
-## Product journey and differentiators
+### Tasha AI
 
-| Step | What the MVP does |
-| --- | --- |
-| Sign up and set preferences | Email confirmation, password recovery, saved onboarding, private photo, interests, connection intentions and consent controls. |
-| Join the weekly queue | City-based eligibility and shared-context ranking form six-seat Tables. One eligible weekly seat is free. |
-| Spend five days together | Host introduction, prompts, activities, poll, and live group chat. Shared labels are shown with member consent. |
-| Connection requests on Day 5 | Send up to five requests. Recipients accept or decline; accepting notifies the sender and unlocks live private chat, declining stays silent. |
-| Meet offline | Browse and share fictional experiences. Simulated tickets and optional ₹99 passes exercise checkout and availability. |
-| Stay in control | Report messages or members, block, unmatch, leave a Table, export account data, and request deletion. Administrators can review reports and aggregate activity. |
+A fictional conversation in the real Tasha interface shows how a member can refine a first message with a follow-up question.
 
-Small-group interaction and explainable overlap scoring give members ways to participate before they send a private connection request. Paying for an optional pass grants another allocation opportunity under the same matching and safety rules.
+![Tasha helping a member write a playful opener about filter coffee](docs/screenshots/tasha.png)
+
+[Chennai Table overview](docs/screenshots/table.png) · [Simulated business dashboard](docs/screenshots/business.png)
 
 ## Architecture and stack
 
-Next.js App Router, TypeScript, Tailwind CSS, React and shadcn-style UI run on Vercel. Supabase provides Auth, PostgreSQL, Storage and private Realtime Broadcast. The Table Host uses the server-side Google Gen AI SDK and Zod validation. React Hook Form handles Auth inputs, Recharts displays administrative aggregates, and Playwright exercises the production build.
+| Layer | Implementation |
+| --- | --- |
+| Web app | Next.js 16 App Router, React 19 and strict TypeScript. Tailwind CSS 4, shadcn-style primitives, Lucide, React Hook Form, Zod and Recharts. |
+| Identity and data | Supabase Auth with server-side sessions, PostgreSQL row-level security, private photo Storage and authorised Realtime Broadcast. |
+| Table allocation | Scheduled Vercel job, TypeScript overlap scoring and transactional PostgreSQL functions that recheck eligibility, capacity and pass use. |
+| AI | Server-only Google Gen AI SDK. The Host stores validated plans, Tasha streams replies and the meeting planner validates rankings against available inventory. |
+| Quality | ESLint, TypeScript, Node’s test runner with tsx, PGlite migration tests and Playwright browser tests. |
 
 ```mermaid
-flowchart LR
-    Browser[Member or administrator] --> App[Next.js UI and server routes]
-    App --> Auth[Supabase Auth and SSR cookies]
-    App --> DB[(PostgreSQL RLS and scoped RPCs)]
-    App --> Storage[Private photo Storage]
-    DB --> RT[Private Realtime change notices]
-    RT --> Browser
-    Cron[Vercel scheduled job] --> App
-    App --> Host[Table Host with local fallback]
-    Host --> Gemini[Optional Gemini request]
-    Host --> DB
+flowchart TD
+    User[Member, host or administrator] --> App[Next.js on Vercel]
+    App --> Auth[Supabase Auth]
+    App --> Storage[Private Storage]
+    App --> DB[(PostgreSQL with RLS and scoped functions)]
+    DB --> RT[Private Realtime notices]
+    RT --> User
+    Cron[Scheduled allocation] --> Allocator[Eligibility and weighted grouping]
+    Allocator --> DB
+    App --> AI[Server-side AI services]
+    AI --> Gemini[Gemini]
+    AI --> DB
 ```
 
-- **Database.** SQL migrations define accounts and consents, Tables and seats, picks and matches, messages, reports, experience inventory, bookings and passes. PostgreSQL transactions and unique constraints protect capacity, seats and reciprocal matches. Owner, participant and administrator authorization are enforced in database policies and scoped functions. [Architecture](docs/ARCHITECTURE.md)
-- **Matching.** The allocator filters by city, participation mode, safety and account eligibility before scoring normalized interests, languages, hometown, graduation year and professional domain. Greedy grouping checks each member’s minimum connectivity and prioritizes earlier opt-ins on ties. The database rechecks mutable inputs and entitlements before committing six seats. [Algorithm details](docs/MATCHING.md)
-- **Table Host.** Gemini selects from validated content options using approved overlap labels and counts. The app persists the resulting plan. A missing key, insufficient consent or provider failure uses a deterministic local plan. Messages and private picks stay outside the provider request. [Host design](docs/AI_HOST.md)
-- **Safety and privacy.** Adult onboarding uses self-reported age. Verified email confirms inbox access. Rotation-ready server credentials, private photo storage, consent controls, scoped message evidence and double-blind picks protect the member experience. Recruitment and employer systems remain separate and profiles require a fresh opt-in. [Security](docs/SECURITY.md) · [Privacy design](docs/PRIVACY_DESIGN.md)
-- **Monetization.** Verified clubs, brands and members host events and set their own ticket price. Mutuals takes a 6% platform fee on tickets actually sold (`HOST_FEE_RATE`). Simulated revenue includes ticket commissions, 6% of settled restaurant bills before discounts and ₹99 per purchased Extra Table Pass. The dashboard shows cumulative totals and a separate monthly revenue simulator. [Business model](docs/BUSINESS_MODEL.md)
+**Matching today.** The allocator filters by city, eligibility, participation preferences and safety rules. It scores hometown and weekend activities at up to 25 points each, languages at 20, and graduation year and professional domain at 15 each. It checks that every member has meaningful connections within the proposed six. Gemini has no role in assigning seats. [Matching algorithm](docs/MATCHING.md)
+
+**Privacy and consistency.** Database policies and scoped functions restrict access by owner, participant or role. Transactions protect seat assignment, bookings and connection creation. Realtime sends change notices so clients can fetch authorised updates. Private request decisions stay out of AI inputs and Realtime. [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Privacy design](docs/PRIVACY_DESIGN.md)
 
 ## Run locally
 
-Use Node.js 22 or later, npm, Docker, and the pinned Supabase CLI. The commands below run from the repository root in PowerShell.
+Use Node.js 22 or newer and npm. Run these PowerShell commands from the repository root. Docker is needed for the local Supabase stack. If you already have a dedicated hosted Supabase project with the migrations applied, skip the three Supabase CLI commands and use its keys.
 
 ```powershell
 npm ci
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npx supabase@3.5.0 start
 npx supabase@3.5.0 migration up
-Copy-Item .env.example .env.local
 npx supabase@3.5.0 status
 ```
 
-Copy the local project URL and publishable or legacy anon key into `.env.local` and run `npm run dev`. The default app origin is `http://localhost:3000`. Local confirmation and recovery messages arrive in [Mailpit](http://127.0.0.1:54324). The migrations create the private photo bucket and Realtime policies.
+Set the following values in the ignored `.env.local` file. Keep privileged keys and demo passwords out of Git and browser code.
 
-### Environment variables
-
-| Variables | Purpose |
+| Variables | What to set |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL` | Project URL, publishable or legacy anon key, and exact app origin. Use HTTPS when hosted. |
-| `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` | Server-only provisioning and protected operations, including scheduled allocation, photo deletion and host persistence. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional server-only provider. Leave blank to use the fallback. |
-| `MUTUALS_DEMO_MODE` | Enables the evaluator UI. The database also requires an isolated demo marker. |
-| `MUTUALS_DEMO_PASSWORD`, `MUTUALS_DEMO_ADMIN_PASSWORD` | Distinct credentials for the one-time seeder or explicit rotation. Keep them in the private seeder environment. |
-| `MUTUALS_SUPPORT_EMAIL` | Optional operator inbox for support and privacy requests. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | API URL and publishable or legacy anon key from the same project |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` for development. Match the Supabase Auth site URL and redirect settings. |
+| `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` | Server-only service key for privileged operations and a separate secret for scheduled jobs |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TASHA_MODEL` | Server API key and model for live AI. Leave the Tasha override blank to use the shared model. |
+| `TASHA_HOURLY_LIMIT`, `TASHA_MAX_OUTPUT_TOKENS`, `TASHA_TIMEOUT_MS` | Defaults of 20 attempts per hour, 900 output tokens and 45,000 ms |
+| `MUTUALS_DEMO_MODE` | Keep `false` for normal sign-up. Use `true` only with an isolated demo database. |
+| `MUTUALS_SUPPORT_EMAIL` | Optional contact address |
 
-See the tracked [environment template](.env.example) for defaults.
+```powershell
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Local Supabase provides [Studio](http://127.0.0.1:54323) and [Mailpit](http://127.0.0.1:54324) for verification and recovery emails. Restart Next.js after editing [environment settings](.env.example).
 
 ### Seed a disposable demo project
 
-Apply every migration, run [the demo enable SQL](supabase/demo/enable.sql) in an empty dedicated database, and set `MUTUALS_DEMO_MODE=true` and the local seeder credentials in an ignored environment file. Run:
+1. Start with an empty, dedicated Supabase project. Apply the migrations, then run [the demo enable SQL](supabase/demo/enable.sql) in its SQL editor **before creating any users**.
+2. Set `MUTUALS_DEMO_MODE=true` and the project’s service key. In your private seeding environment set distinct `MUTUALS_DEMO_PASSWORD` and `MUTUALS_DEMO_ADMIN_PASSWORD` values, each at least 12 characters and at most 72 bytes.
+3. Run the seeder and restart the app.
 
 ```powershell
 node --env-file=.env.local scripts/seed-demo.mjs
 ```
 
-The seeder creates two Tables of six, two queued accounts, a separate administrator, sample chats and activities, fictional experiences, and simulated bookings. It preserves existing progress. Use `--rotate-passwords` only when intentionally replacing demo credentials. Use a fresh demo project if the sample event calendar expires.
+Visit [the local demo](http://localhost:3000/demo). The seed includes Bengaluru and Chennai Tables, two queued members, an administrator, two hosts and sample activity. Re-running preserves existing passwords unless you explicitly pass `--rotate-passwords`. Use the [credentials template](docs/DEMO_CREDENTIALS.example.md) to prepare the restricted evaluator file.
 
 ## Tests
 
+Run these from the repository root after installing dependencies and configuring the environment. Set the PowerShell demo flag to match `.env.local` before building. The route checker reads the shell environment directly.
+
 ```powershell
+$env:MUTUALS_DEMO_MODE = "false"  # Use "true" for the isolated evaluator workspace
 npm run lint
 npm run typecheck
 npm test
@@ -106,24 +185,32 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The default Playwright run covers public pages and authorization redirects. The `auth` run uses disposable local Supabase and Mailpit. The `demo` run uses a separate seeded project for chat, matching, checkout and moderation. The [verification guide](docs/VERIFICATION.md) lists exact environment settings, integration commands, and what each check exercises.
+- **Unit and database tests** apply migrations to disposable PGlite and cover matching, all five demo days, consent, private requests, AI behaviour, permissions and simulated purchases. They require no live Gemini calls.
+- **Route and browser checks** use the production build. Playwright defaults to public pages and protected redirects on `http://localhost:3050`. To use installed Chrome, set `$env:E2E_CHROME_CHANNEL="chrome"`.
+- **Full browser flows** require separate disposable local Supabase projects. Follow the [verification guide](docs/VERIFICATION.md) to export the environment for `E2E_MODE=auth` or `E2E_MODE=demo` and rebuild. The demo suite resets both Tables and creates booking records. Keep it away from the shared evaluator deployment.
+- **Live provider checks** use fictional prompts and consume Gemini quota. With server credentials configured, follow the [AI testing guide](docs/AI_TESTING_GUIDE.md) or run the individual scripts below.
 
-## Deploy to Vercel
+```powershell
+node --env-file=.env.local --conditions=react-server --import tsx scripts/check-gemini.ts
+node --env-file=.env.local --conditions=react-server --import tsx scripts/check-tasha.ts
+node --env-file=.env.local --conditions=react-server --import tsx scripts/check-meeting-gemini.ts
+```
 
-Import this repository as a Next.js project. Create a dedicated hosted Supabase project, push the tracked migrations, and enable the demo marker before seeding. Configure the production app origin, Auth redirects and templates, private Storage and Realtime, and the production environment variables. Redeploy after the variables are saved. Verify the actual Production URL and run the [hosted smoke checklist](docs/DEPLOYMENT.md). The repository includes the Vercel build configuration and the daily allocation schedule.
+## Known limitations
 
-## Known limitations and roadmap
+- **Tasha has no independent content moderation layer around Gemini calls.** The app gives Gemini safety instructions, handles provider refusals, checks consent and limits request frequency, context, output length and time. It does not independently screen prompts or filter streamed replies for harmful content. Responses can be inaccurate or inappropriate.
+- **AI availability varies.** Tasha requires a working provider. The Host and planner can use local alternatives when consent, configuration or provider availability prevents a Gemini call.
+- **The demo is shared and synthetic.** Other evaluators may have changed a Table. Events can expire or sell out. Bookings, payments, commissions and revenue are simulated.
+- **Eligibility and safety need further validation.** Age is self-reported. Email verification checks inbox access. A public pilot needs stronger age assurance, venue checks and operational support for reports and incidents.
+- **Tables depend on local participation.** A seat requires six eligible people in a city. Buying a pass gives an additional allocation opportunity without guaranteeing a seat.
 
-The evaluator data is fictional and checkout is simulated. Matching depends on enough eligible members in each city. Email verification and self-reported age are the MVP gates. The moderator queue records decisions and notes for human review. A real pilot needs consent and legal review, operational moderation and incident handling, and measured city-level cohort density. Future work includes better wait and retention measurement, stronger proportionate age assurance, venue validation, and a separately authorized payments pilot.
+## Future expansion
 
-## Development and asset disclosures
+1. **Hybrid Table matching.** Test a machine-learning model alongside the existing weighted score. Keep eligibility, safety and consent checks mandatory. Compare group participation, wait times and member feedback against the current algorithm.
+2. **Referral rewards.** Give members points when a referred friend joins and participates. Test redemption for Extra Table Passes and cap repeat rewards to discourage spam.
+3. **Personalised recommendations.** With explicit opt-in, learn from stated preferences, activity participation and voluntary feedback to improve future Tables. Exclude private messages and connection decisions. Give members control over personalisation.
+4. **Product and pricing experiments.** Use feedback from city pilots to prioritise new features. Test a subscription for additional Tables or special experiences if repeat demand supports it, while keeping one weekly Table free.
 
-Codex assisted production of code, SQL, tests, and documentation during the implementation phases. Executed checks and phase dates are recorded in the [build log](docs/BUILD_LOG.md). The interview submission is a draft grounded in those milestones. [Submission answers](docs/SUBMISSION.md)
+## Development and assets
 
-The six-person landing illustration is original inline SVG. The app uses DM Sans and Fraunces through Fontsource, Lucide icons, Radix Slot and shadcn-style UI primitives, and Recharts. Synthetic member avatars use initials. No stock portraits or partner assets are included.
-
-## Optional Gemini features
-
-The AI Table Host selects approved copy and activities for five days and posts one persisted welcome to group chat. **Tasha** is an opt-in live private assistant. **Meeting suggestions** use available restaurant and experience listings and offer an independent opt-in to Gemini ranking. Both features are free, and availability and prices come from Mutuals inventory.
-
-See the [evaluation walkthrough](docs/AI_TESTING_GUIDE.md), [Tasha](docs/TASHA.md), and [meeting recommendations](docs/AI_RECOMMENDATIONS.md). For live Tasha you can override the shared model with `GEMINI_TASHA_MODEL`. The environment template documents the chat limits.
+Codex assisted with code, migrations, tests and documentation. See the [build log](docs/BUILD_LOG.md) and [founder assignment draft](docs/SUBMISSION.md). The six-person illustration is original inline SVG. The interface uses Fraunces and DM Sans through Fontsource, Lucide icons and synthetic member initials.
