@@ -2,6 +2,7 @@ import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { hostPlanSchema, type HostOverlap } from "./host-plan";
+import { conciseThinking } from "./gemini-thinking";
 
 export function getGeminiHostGenerator() {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -26,6 +27,7 @@ export function getGeminiHostGenerator() {
         responseMimeType: "application/json",
         responseJsonSchema: jsonSchema,
         maxOutputTokens: 1024,
+        thinkingConfig: conciseThinking(model),
       },
     });
     return response.text ?? "";

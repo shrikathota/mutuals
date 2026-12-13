@@ -32,7 +32,7 @@ export function ActivityPanel({ id, host, state, chat, refresh }: {
   return <section className="space-y-5 rounded-3xl border border-border bg-card p-5 sm:p-6">
     <div className="flex items-start gap-3">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-honey/40 text-primary"><Sparkles className="size-4" aria-hidden="true" /></span>
-      <div><h2 className="text-2xl">Table Host</h2><p className="mt-2 text-sm leading-relaxed text-muted">{host.welcome}</p></div>
+      <div><h2 className="text-2xl">AI Table Host</h2>{!chat && <p className="mt-2 text-sm leading-relaxed text-muted">{host.welcome}</p>}</div>
     </div>
     <div className="rounded-2xl bg-secondary p-4">
       <h3 className="text-sm font-semibold text-primary">Conversation starter</h3>
@@ -49,7 +49,7 @@ export function ActivityPanel({ id, host, state, chat, refresh }: {
           {completed ? <p className="flex items-center gap-1.5 text-sm font-semibold text-primary"><CheckCircle2 className="size-4" aria-hidden="true" /> Participated</p>
             : state.can_participate && <Button type="button" disabled={pending} variant="outline"
               onClick={() => complete(() => markTableActivity({ id, day }))}>Mark as participated</Button>}
-          {!chat && <Button asChild variant="ghost"><Link href={`/dashboard/table/${id}/chat`}>Open discussion</Link></Button>}
+          <Button asChild variant="ghost"><Link href={chat ? "#chat-composer" : `/dashboard/table/${id}/chat#chat-composer`}>{chat ? "Reply in chat" : "Open discussion"}</Link></Button>
         </div>
       </div> : <p className="mt-2 text-sm text-muted">Daily activities are available during the five-day window.</p>}
     </div>

@@ -1,5 +1,6 @@
 import type { MemberSettings, ProfileValues } from "@/lib/validation/profile";
 import type { HostPlan, HostSource } from "@/lib/ai/host-plan";
+import type { MeetingItem } from "@/lib/ai/meeting-schema";
 
 // Migrations own the schema. This projection covers the reads and writes used by the app.
 type Readable<Row extends Record<string, unknown>, Insert = never, Update = never> = {
@@ -84,8 +85,8 @@ export type ConnectionRequest = Omit<ConnectionProfile, "is_self"> & {
 };
 export type NotificationRow = {
   id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted" | "host_review"
-    | "reservation_confirmed" | "connection_request" | "connection_accepted";
-  body: string; read_at: string | null; created_at: string;
+    | "reservation_confirmed" | "connection_request" | "connection_accepted" | "meeting_suggestions";
+  body: string; read_at: string | null; created_at: string; match_id: string | null; dismissed_at: string | null;
 };
 type SettingsRow = MemberSettings & { user_id: string };
 type SaveProfileInput = Omit<ProfileValues, "languages"> & { languages: string[] };
@@ -114,9 +115,32 @@ export type AccountDatabase = {
       bookings: Readable<Pick<Booking, "id" | "experience_id" | "status" | "price_paise" | "confirmed_at"> & { user_id: string }>;
       notifications: Readable<NotificationRow, never, Pick<NotificationRow, "read_at">>;
       consent_records: Readable<{ purpose: string; policy_version: string; granted: boolean; created_at: string }>;
+      ai_conversations: Readable<{ id: string; user_id: string; title: string; created_at: string; updated_at: string }>;
+      ai_messages: Readable<{ id: string; conversation_id: string; request_id: string; role: "user" | "assistant"; body: string; created_at: string }>;
+      meeting_saved: Readable<{ id: string; user_id: string; match_id: string; item_id: string; created_at: string }>;
     };
     Views: Record<never, never>;
     Functions: {
+      my_ai_consent: { Args: { scope: string; decision?: boolean }; Returns: boolean };
+      manage_tasha: { Args: { operation: string; target?: string; heading?: string }; Returns: string | null };
+      begin_tasha: { Args: { actor: string; target: string; request_key: string; message: string; hourly_limit: number }; Returns: unknown };
+      finish_tasha: { Args: { actor: string; target: string; request_key: string; token: string; reply?: string }; Returns: boolean };
+      meeting_inventory: { Args: { target_match: string; chosen_city: string }; Returns: MeetingItem[] };
+      meeting_city: { Args: { connection: string; proposal?: string }; Returns: { mine: string | null; agreed: string | null }[] };
+      cached_meeting_rank: { Args: { connection: string; lookup: string }; Returns: number[] | null };
+      claim_meeting_rank: { Args: { actor: string; connection: string; fingerprint: string }; Returns: string | null };
+      finish_meeting_rank: { Args: { actor: string; token: string; result: number[] }; Returns: boolean };
+      save_meeting_item: { Args: { target_match: string; chosen_city: string; target_item: string; save: boolean }; Returns: boolean };
+      dismiss_meeting_notice: { Args: { notice: string }; Returns: boolean };
+      ai_lab_status: { Args: Record<never, never>; Returns: { last_success: string | null; latency_ms: number | null }[] };
+      ai_lab_claim_diagnostic: { Args: Record<never, never>; Returns: boolean };
+      ai_lab_record_success: { Args: { actor: string; latency: number }; Returns: boolean };
+      ai_lab_day: { Args: { target_table: string; demo_day: number }; Returns: boolean };
+      ai_lab_regenerate: { Args: { target_table: string; use_fallback: boolean }; Returns: boolean };
+      ai_lab_create: { Args: { market_name: string }; Returns: string | null };
+      ai_lab_hosts: { Args: Record<never, never>; Returns: { table_id: string; source: HostSource | null; day: number | null }[] };
+      host_generation_options: { Args: { target_table: string }; Returns: { force_fallback: boolean }[] };
+      pending_table_hosts: { Args: Record<never, never>; Returns: { id: string }[] };
       submit_safety_report: { Args: { scope: string; context_id: string; target_seat: number | null; message_id: string | null;
         report_category: string; description: string }; Returns: boolean };
       block_table_member: { Args: { target_table: string; target_seat: number }; Returns: boolean };

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BadgeCheck, CalendarDays, CalendarPlus, HeartHandshake, House, LogOut, Megaphone, Settings2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { BadgeCheck, CalendarDays, CalendarPlus, FlaskConical, HeartHandshake, House, LogOut, Megaphone, Settings2, ShieldCheck, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { logout } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils/cn";
 import { Brand } from "./navbar";
@@ -10,6 +10,7 @@ const dashboard = [
   { key: "home", href: "/dashboard", label: "Home", icon: House },
   { key: "table", href: "/dashboard/table", label: "My Table", icon: UsersRound },
   { key: "connections", href: "/dashboard/connections", label: "Connections", icon: HeartHandshake },
+  { key: "tasha", href: "/dashboard/tasha", label: "Tasha", icon: Sparkles },
   { key: "experiences", href: "/dashboard/experiences", label: "Experiences", icon: CalendarDays },
   { key: "hosting", href: "/host", label: "Hosting", icon: Megaphone },
   { key: "profile", href: "/dashboard/profile", label: "Profile", icon: UserRound },
@@ -20,7 +21,7 @@ const hostOnly = [
   { key: "new-event", href: "/host/events/new", label: "New event", icon: CalendarPlus },
   { key: "verification", href: "/host/apply", label: "Verification", icon: BadgeCheck },
 ] as const;
-export type DashboardSection = (typeof dashboard)[number]["key"] | (typeof hostOnly)[number]["key"] | "moderation" | "hosts";
+export type DashboardSection = (typeof dashboard)[number]["key"] | (typeof hostOnly)[number]["key"] | "moderation" | "hosts" | "ai-lab";
 type Area = "onboarding" | "dashboard" | "admin" | "host";
 
 function MemberNav({ area, active, mobile }: { area: Area; active?: DashboardSection; mobile?: boolean }) {
@@ -28,6 +29,7 @@ function MemberNav({ area, active, mobile }: { area: Area; active?: DashboardSec
     { key: "admin", href: "/admin", label: "Business", icon: ShieldCheck },
     { key: "hosts", href: "/admin/hosts", label: "Host reviews", icon: BadgeCheck },
     { key: "moderation", href: "/admin/moderation", label: "Moderation", icon: ShieldCheck },
+    ...(process.env.MUTUALS_DEMO_MODE === "true" ? [{ key: "ai-lab", href: "/admin/ai-lab", label: "AI lab", icon: FlaskConical }] : []),
   ] : [{ key: "onboarding", href: "/onboarding", label: "Your profile", icon: UserRound }];
   return <nav aria-label={mobile ? "Mobile member navigation" : "Member navigation"}
     className={mobile ? "flex items-center gap-1 overflow-x-auto px-4 py-2 md:hidden" : "hidden space-y-2 md:block"}>

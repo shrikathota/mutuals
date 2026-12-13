@@ -29,13 +29,15 @@ export function approvedOverlaps(rows: readonly { kind: string; label: string; m
   return approved.slice(0, 3);
 }
 
+const activityStyles = ["quick", "story", "playful"] as const;
+
 export const hostPlanSchema = z.strictObject({
   name: z.enum(Object.keys(nameStyles) as (keyof typeof nameStyles)[]),
   welcome: z.enum(["warm", "casual", "curious"]),
   explanation: z.enum(["starting_point", "shared_routine", "conversation"]),
   evidence: z.array(z.number().int().min(1).max(3)).max(3),
   starter: z.enum(["first_memory", "give_a_tip", "teach_a_friend"]),
-  activities: z.array(z.enum(["quick", "story"])).length(5),
+  activities: z.array(z.enum(activityStyles)).length(5),
   poll: z.enum(["weekend", "group_format", "none"]),
 });
 export type HostPlan = z.infer<typeof hostPlanSchema>;
@@ -50,28 +52,33 @@ export const pollLibrary = {
 export const dailyLibrary = [
   {
     title: "Break the ice",
-    quick: { prompt: "What’s one small thing that made your week better?", instructions: "Write one sentence in group chat. Reply to someone whose answer made you smile." },
-    story: { prompt: "What ordinary moment would you replay from your week?", instructions: "Share a short scene in group chat, then ask someone a follow-up question." },
+    quick: { prompt: "What tiny hill are you willing to defend?", instructions: "Say hello, then share a harmless unpopular opinion. Everyone is welcome to join or pass." },
+    story: { prompt: "Two truths and a lie: can the Table guess yours?", instructions: "Introduce yourself and share three light facts, one invented. Guess someone else’s before revealing yours." },
+    playful: { prompt: "If your week came with a theme song, what would it be?", instructions: "Share a song, a made-up title, or a sound effect to introduce yourself. Jump in whenever you’re ready." },
   },
   {
     title: "Discover common ground",
     quick: { prompt: "What’s one recommendation you’d trade with this group?", instructions: "Give one recommendation and tell us why you’d pass it on." },
     story: { prompt: "How did you get into something you enjoy doing?", instructions: "Tell us how you started. Invite a member to share how they got into their own interest." },
+    playful: { prompt: "Build a three-stop weekend using ideas from this Table.", instructions: "Suggest one stop around food, music, a hobby or a favourite kind of place. See which suggestions fit together." },
   },
   {
     title: "Share your personality",
     quick: { prompt: "What’s a tiny habit that says a lot about you?", instructions: "Share the habit and the reason it stuck. Reply with a genuine point of curiosity." },
     story: { prompt: "What would a friend notice first about your ideal Sunday?", instructions: "Paint a short picture and invite someone to add a very different detail." },
+    playful: { prompt: "Tell us about a tiny detour that turned into a good story.", instructions: "Share as much as feels comfortable. Ask a gentle follow-up if a story makes you curious." },
   },
   {
     title: "Make a plan together",
     quick: { prompt: "What simple plan would feel easy for this group to try?", instructions: "Suggest one low-pressure activity. Use the poll if one is available." },
     story: { prompt: "Imagine this Table had an hour to spend together. How would we use it?", instructions: "Propose a plan that makes it easy for people to join or pass. Vote if a poll is available." },
+    playful: { prompt: "What plan would get a ‘count me in’ from you?", instructions: "Vote if the poll is open. Otherwise, post an idea with a time and a public place or an online alternative." },
   },
   {
-    title: "Private picks",
-    quick: { prompt: "What’s one moment from the Table you’ll remember?", instructions: "Reflect on your own. If you share a thank-you in chat, keep individual choices private." },
-    story: { prompt: "What made a conversation here feel natural?", instructions: "Think about what worked for you. Share a reflection on the group experience without naming private choices." },
+    title: "Reflect and connect",
+    quick: { prompt: "What’s one moment from the Table you’ll remember?", instructions: "Thanks for spending five days together. You can send private connection requests to up to five Table members, or leave it here. Keep individual choices out of group chat." },
+    story: { prompt: "What made a conversation here feel natural?", instructions: "Take a moment to reflect on the week. If you’d like to keep talking, privately request up to five Table members. There’s no obligation to send a request." },
+    playful: { prompt: "Give these five days a three-word title.", instructions: "Say goodbye in the group if you’d like. You can send private connection requests to up to five Table members, or simply take the good moments with you." },
   },
 ] as const;
 
@@ -80,7 +87,7 @@ export function fallbackPlan(tableId: string): HostPlan {
   const names = Object.keys(nameStyles) as HostPlan["name"][];
   return {
     name: names[hash % names.length], welcome: "warm", explanation: "starting_point", evidence: [1, 2, 3],
-    starter: "give_a_tip", activities: dailyLibrary.map((_, index) => (hash + index) % 2 === 0 ? "quick" : "story"),
+    starter: "give_a_tip", activities: dailyLibrary.map((_, index) => activityStyles[(hash + index) % activityStyles.length]),
     poll: "weekend",
   };
 }
@@ -134,11 +141,15 @@ export function renderHost(plan: HostPlan, currentRows: HostOverlap[]): HostCopy
   const welcomeContext = first?.kind === "activity" ? ` Some members share an interest in ${subject}.`
     : first ? ` Some members have ${subject} in common.` : "";
   return {
-    welcome: welcomeCopy[plan.welcome] + welcomeContext,
+    welcome: `${welcomeCopy[plan.welcome]} Over the next five days, you can get to know each other at your own pace.${welcomeContext} Say hello when you’re ready. ${starters[plan.starter]}`,
     why: overlaps.length ? `${introCopy[plan.explanation]} Members who opted in shared ${new Intl.ListFormat("en", { type: "conjunction" }).format(overlaps.map(({ label }) => label))}.`
       : introCopy[plan.explanation],
     overlaps,
     starter: starters[plan.starter],
-    activities: dailyLibrary.map((day, index) => ({ title: day.title, ...day[plan.activities[index]] })),
+    activities: dailyLibrary.map((day, index) => {
+      const variant = day[plan.activities[index]];
+      return { title: day.title, ...variant, prompt: index === 1 && subject
+        ? `Some members mentioned ${subject}. ${variant.prompt}` : variant.prompt };
+    }),
   };
 }

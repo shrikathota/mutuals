@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
+import { prepareTableHost } from "@/lib/ai/table-host";
 import { runTableAllocation } from "@/lib/matching/allocate";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -16,6 +18,10 @@ export async function GET(request: Request) {
   if (!supabase) return Response.json({ error: "Table job unavailable" }, { status: 503 });
   try {
     const result = await runTableAllocation(supabase);
+    after(async () => {
+      const hosts = await supabase.rpc("pending_table_hosts");
+      await Promise.allSettled((hosts.data ?? []).map(({ id }) => prepareTableHost(id)));
+    });
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     console.error("Weekly Table job failed");

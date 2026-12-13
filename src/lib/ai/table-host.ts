@@ -5,23 +5,29 @@ import type { TableOverlap } from "@/types/database";
 import { getGeminiHostGenerator } from "./gemini";
 import { fallbackPlan, hostPlanSchema, nameStyles, planTableHost, pollLibrary, renderHost } from "./host-plan";
 
-async function prepareTableHost(id: string) {
+export async function prepareTableHost(id: string) {
   const service = createSupabaseServiceClient();
   if (!service) return;
   const claim = await service.rpc("claim_table_host", { target_table: id });
   if (claim.error || !claim.data) return;
 
-  const generate = getGeminiHostGenerator();
-  const inputs = generate ? await service.rpc("table_host_inputs", { target_table: id }) : null;
+  const [options, inputs] = await Promise.all([
+    service.rpc("host_generation_options", { target_table: id }).maybeSingle(),
+    service.rpc("table_host_inputs", { target_table: id }),
+  ]);
+  const generate = options.data?.force_fallback ? undefined : getGeminiHostGenerator();
   const { plan, source } = await planTableHost(id, inputs?.data ?? [], generate);
   const poll = plan.poll === "none" ? null : pollLibrary[plan.poll];
-  const copy = renderHost(plan, []);
+  // Re-read after the provider round trip so an intervening withdrawal limits published context.
+  const latest = generate ? await service.rpc("table_host_inputs", { target_table: id }) : inputs;
+  const copy = renderHost(plan, latest.data ?? []);
   const stored = await service.rpc("finish_table_host", {
     target_table: id, claim: claim.data, host_plan: plan, host_source: source, title_base: nameStyles[plan.name],
     welcome_line: copy.welcome, activity_prompts: copy.activities.map(({ prompt }) => prompt),
     ...(poll ? { poll_question: poll.question, poll_options: poll.options } : {}),
   });
   if (stored.error) console.error("Could not persist Table Host plan");
+  return stored.data ? source : undefined;
 }
 
 export async function readTableHost(supabase: MemberClient, id: string, overlaps: TableOverlap[], open: boolean) {
