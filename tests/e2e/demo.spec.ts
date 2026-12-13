@@ -69,10 +69,10 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await expect(anu.locator("label").filter({ hasText: "Filter coffee" }).getByText("1 vote", { exact: true })).toBeVisible();
 
     await adminScenario.getByRole("button", { name: "Move synthetic Table to Day 5" }).click();
-    await expect(adminScenario.getByText("Private picking", { exact: true })).toBeVisible();
+    await expect(adminScenario.getByText("Connection requests", { exact: true })).toBeVisible();
     async function choose(page: Page, name: string) {
       await page.goto(`${bengaluru}/picks`);
-      const option = page.getByLabel(`Select ${name}`, { exact: true });
+      const option = page.getByLabel(`Send ${name} a request`, { exact: true });
       await expect(option).not.toBeChecked();
       await option.check();
       await page.getByRole("button", { name: "Send connection requests" }).click();
@@ -149,11 +149,13 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await admin.setViewportSize({ width: 1280, height: 900 });
     await admin.goto("/admin");
     await expect(admin.getByRole("heading", { name: "Business dashboard" })).toBeVisible();
-    await expect(admin.getByText("Simulated commission revenue", { exact: true }).locator("..").locator("dd")).not.toHaveText("₹0");
+    await expect(admin.getByText("Total simulated platform revenue", { exact: true }).locator("..").locator("dd")).not.toHaveText("₹0");
     await expect(admin.locator(".recharts-surface").first()).toBeVisible();
     await screenshot(admin, "business.png");
     await admin.getByLabel("Eligible audience").fill("2000");
-    await expect(admin.getByText("Estimated active users", { exact: true }).locator("..").locator("dd")).toHaveText("200");
+    await admin.getByLabel("Opt-in rate (%)").fill("25");
+    await admin.getByLabel("Active user rate (%)").fill("40");
+    await expect(admin.getByText(/^200 active users ·/)).toBeVisible();
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
   }
