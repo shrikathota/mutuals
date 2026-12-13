@@ -10,7 +10,7 @@ After college, young professionals lose the natural social environments that mak
 2. **Join a weekly cycle.** A member can join one free Table per weekly cycle. An Extra Table Pass allows one additional Table if a suitable seat is available. Each Table begins with exactly six eligible members. Show a clear waiting state when a cohort cannot fill or when an extra seat is unavailable.
 3. **Spend five days at the Table.** The host explains shared overlaps and offers a daily prompt, poll, or activity, with icebreakers personalized from approved shared interests. Members can read and post group messages and vote. The Table screen shows the roster, current day, and applicable deadlines.
 4. **Make private picks on Day 5.** Members can select or deselect eligible Table members, or choose nobody. A reciprocal and preference-compatible pair unlocks a single conversation as soon as both choices are saved. Unilateral choices stay private. Once a mutual connection opens, use Unmatch to close it for both participants. A closed pair cannot reconnect in the MVP.
-5. **Meet offline.** Members can discover group experiences run by verified hosts, view the host, location, time, price and availability, and reserve a ticket through simulated checkout.
+5. **Meet offline.** Members can discover group experiences run by verified hosts, view the host, location, time, price and availability, and reserve a ticket through simulated checkout. The **Restaurants & cafés** tab lets members reserve a table at a partner venue and pay the bill through Mutuals (simulated) for 10% off.
 
 ## Hosts
 

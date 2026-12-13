@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExperienceGrid } from "@/components/experiences/experience-market";
+import { ExperienceTabs } from "@/components/experiences/experience-tabs";
 import { TableExperiencePlans } from "@/components/experiences/table-experience-plans";
 import { MemberShell } from "@/components/layout/member-shell";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export default async function Experiences({ searchParams }: { searchParams: Prom
       </div>
       <Button asChild variant="ghost" className="bg-card"><Link href="/dashboard/experiences/bookings">Booking history</Link></Button>
     </header>
+    <ExperienceTabs active="events" />
     {table && <div className="mb-5"><TableExperiencePlans client={supabase} id={table.id} tableName={table.name} market /></div>}
     <form action="/dashboard/experiences" className="mb-5 grid items-end gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
       <label className="text-sm font-semibold">City<select name="city" defaultValue={city} className={field}>

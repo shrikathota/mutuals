@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-13 · Restaurant and café reservations
+
+- Added a **Restaurants & cafés** tab inside Experiences (`/dashboard/experiences/restaurants`) with city and type filters, a restaurant page with a date picker, half-hour slots, party size and an optional note, and **My reservations** with simulated bill payment and cancellation.
+- Pricing: a member who pays the bill through a Mutuals reservation gets 10% off the whole bill, funded by the restaurant, and the restaurant pays Mutuals a 6% commission on the full bill. Rates live in `src/lib/dining/rates.ts` and `mutuals_private.dining_amounts()`; each paid reservation stores its bill, discount, commission and amount paid.
+- Reserving is free and retry-safe (per-request key). Slot capacity is enforced under a per-restaurant row lock; one live reservation per member, restaurant and time. Bills can be settled once, any time from booking until two days after the reservation; the server rejects a payment whose reviewed total differs. Unpaid reservations can be cancelled until the reserved time.
+- The business dashboard adds partner restaurants, reservations, paid bills, member discounts and dining commission, and total platform revenue is now host fees plus dining commission. A second revenue chart splits platform revenue by stream. The unit economics simulator still projects host fees only.
+- Demo data: eight fictional restaurants and cafés across Bengaluru, Chennai, Hyderabad and Pune, plus ten reservations by synthetic seat accounts (eight paid in the past three weeks, two upcoming). They are seeded when the migration runs in an enabled demo workspace and by `seed_demo_experiences()`; a real workspace gets none.
+- Migration `20261213100000_restaurant_reservations.sql`. Passed ESLint, strict TypeScript, the production build, a new PGlite test for slot capacity, idempotency, payment and metrics, and new unit tests for the rates. Two existing database subtests (account export ordering and Table roster) fail intermittently with or without this change. The migration was not applied to any hosted Supabase project and no browser walkthrough was run.
+
 ## 2026-12-12 · Event hosting and host verification
 
 - Added individual and organisation account types. Organisations sign up with a confirmed work email (free providers rejected in the form and in the Auth trigger), can only use the new `/host` area, and are excluded from member eligibility.

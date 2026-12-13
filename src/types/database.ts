@@ -61,6 +61,17 @@ export type Booking = { id: string; experience_id: string; title: string; city: 
 export type ExtraPass = { id: string; cycle_start: string; price_paise: number; created_at: string;
   is_simulated_purchase: boolean; status: "used" | "expired" | "queued" | "available" };
 export type ExperienceInvite = { id: string; experience_id: string; title: string; author: string; is_demo: boolean; is_mine: boolean; accepted: boolean; paid: boolean };
+export type Restaurant = {
+  id: string; name: string; kind: "restaurant" | "cafe"; cuisine: string; description: string; city: string; area: string;
+  address: string; cost_for_two_paise: number; opens_at: string; closes_at: string; max_party_size: number; is_demo: boolean;
+};
+export type RestaurantSlot = { slot: string; starts_at: string; remaining: number };
+export type RestaurantReservation = {
+  id: string; restaurant_id: string; name: string; kind: Restaurant["kind"]; city: string; area: string; address: string;
+  reserved_for: string; party_size: number; note: string | null; status: "confirmed" | "paid" | "cancelled";
+  bill_paise: number | null; discount_paise: number | null; paid_paise: number | null; paid_at: string | null;
+  is_demo: boolean; can_cancel: boolean; can_pay: boolean;
+};
 export type ModerationReport = { id: string; category: string; status: string; reason: string; evidence: string | null;
   resolution_note: string | null; reported_name: string; source: string; created_at: string; updated_at: string };
 export type DemoScenario = { id: string; name: string; market: string; phase: TableRow["status"]; is_operator: boolean; is_member: boolean };
@@ -69,7 +80,8 @@ export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_m
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
 export type PickOption = Omit<ConnectionProfile, "is_self"> & { seat: number; shared_overlaps: string[]; selected: boolean };
 export type NotificationRow = {
-  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted" | "host_review";
+  id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted" | "host_review"
+    | "reservation_confirmed";
   body: string; read_at: string | null; created_at: string;
 };
 type SettingsRow = MemberSettings & { user_id: string };
@@ -132,6 +144,16 @@ export type AccountDatabase = {
       review_host_application: { Args: { target_application: string; expected_updated_at: string; approve: boolean; note: string | null }; Returns: boolean };
       my_hosted_events: { Args: Record<never, never>; Returns: HostedEvent[] };
       hosted_event_attendees: { Args: { target_experience: string }; Returns: HostedAttendee[] };
+      restaurant_catalog: { Args: { target_id?: string; city_filter?: string; kind_filter?: string }; Returns: Restaurant[] };
+      restaurant_cities: { Args: Record<never, never>; Returns: { city: string }[] };
+      restaurant_slots: { Args: { target_restaurant: string; target_date: string }; Returns: RestaurantSlot[] };
+      my_restaurant_reservations: { Args: Record<never, never>; Returns: RestaurantReservation[] };
+      reserve_restaurant: {
+        Args: { target_restaurant: string; reserved_at: string; party: number; request_note: string; request_key: string };
+        Returns: string | null;
+      };
+      pay_restaurant_bill: { Args: { target_reservation: string; bill: number; reviewed_payable: number }; Returns: boolean };
+      cancel_restaurant_reservation: { Args: { target_reservation: string }; Returns: boolean };
       save_onboarding_draft: {
         Args: { payload: ProfileValues; next_step: number; expected_revision: number }; Returns: number | null;
       };

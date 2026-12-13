@@ -42,7 +42,7 @@ export async function readNotifications(supabase: MemberClient, userId: string) 
   const settings = await readSettings(supabase, userId);
   const kinds: NotificationRow["kind"][] = ["mutual_match", "host_review"];
   if (settings.table_alerts) kinds.push("table_assigned", "day_prompt", "picks_open");
-  if (settings.experience_alerts) kinds.push("booking_confirmed", "invite_accepted");
+  if (settings.experience_alerts) kinds.push("booking_confirmed", "invite_accepted", "reservation_confirmed");
   const { data, error } = await supabase.from("notifications").select("*").eq("user_id", userId)
     .in("kind", kinds).order("created_at", { ascending: false }).limit(8);
   if (error) throw new Error("Could not load notifications.");

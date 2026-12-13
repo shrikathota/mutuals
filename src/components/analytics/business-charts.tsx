@@ -33,7 +33,7 @@ function Chart({ title, points, trend, financial }: { title: string; points: Poi
   </section>;
 }
 
-export function BusinessCharts({ data, revenue }: { data: Metrics; revenue: Point[] }) {
+export function BusinessCharts({ data, revenue, streams }: { data: Metrics; revenue: Point[]; streams: Point[] }) {
   return <section className="space-y-3" aria-labelledby="charts">
     <h2 id="charts" className="text-3xl">Acquisition and engagement</h2>
     <div className="grid gap-4 lg:grid-cols-2">
@@ -41,7 +41,8 @@ export function BusinessCharts({ data, revenue }: { data: Metrics; revenue: Poin
       <Chart title="Queue distribution by city" points={data.cities.slice(0, 8)} />
       <Chart title="Table engagement" points={[{ name: "Assigned seats", value: data.seats }, { name: "Participating seats", value: data.participated }]} />
       <Chart title="Member conversion funnel" points={data.funnel} />
-      <Chart title="Simulated ticket sales and host fees" points={revenue} financial />
+      <Chart title="Simulated sales, discounts and fees" points={revenue} financial />
+      <Chart title="Simulated platform revenue by stream" points={streams} financial />
     </div>
     {data.cities.length > 8 && <details className="rounded-xl border border-border bg-card p-3 text-sm">
       <summary className="cursor-pointer font-semibold">Queue counts by city</summary>

@@ -13,6 +13,10 @@ const metricsSchema = z.object({
   // Added with host events; default to zero until that migration is applied.
   hostedBookings: count.default(0), hostedBookingPaise: count.default(0), passes: count.default(0),
   verifiedHosts: count.default(0), pendingHosts: count.default(0), hostedEvents: count.default(0),
+  // Added with restaurant reservations; default to zero until that migration is applied.
+  restaurants: count.default(0), reservations: count.default(0), paidReservations: count.default(0),
+  diningBillPaise: count.default(0), diningDiscountPaise: count.default(0), diningPaidPaise: count.default(0),
+  diningCommissionPaise: count.default(0),
 });
 export type Metrics = z.infer<typeof metricsSchema>;
 

@@ -85,7 +85,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
     );
-    assert.equal(result.rows.length, 28);
+    assert.equal(result.rows.length, 30);
     assert(result.rows.every((row) => row.relrowsecurity));
     await as("anon");
     await assert.rejects(db.query("select * from profiles"), { code: "42501" });
@@ -636,5 +636,72 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
       [{ tickets_sold: 1, gross_paise: 20000 }]);
     assert.deepEqual((await db.query("select first_name, status from hosted_event_attendees($1)", [hosted])).rows,
       [{ first_name: "Updated", status: "simulated_confirmed" }]);
+  });
+
+  await t.test("restaurant reservations hold slot capacity, settle bills once, and feed dining revenue", async () => {
+    const place = "00000000-0000-4000-8000-000000000060";
+    await as("service_role");
+    await db.query(`insert into restaurants (id, name, kind, cuisine, description, city, area, address, cost_for_two_paise,
+      opens_at, closes_at, max_party_size, reservations_per_slot)
+      values ($1, 'Test Kitchen', 'restaurant', 'Test cuisine', 'A synthetic test restaurant.', 'Test City', 'Test Area',
+        '1 Test Road, Test City', 80000, '00:00', '23:30', 4, 1)`, [place]);
+    const slot = async (time: string) => (await db.query<{ at: string }>(
+      "select ((timezone('Asia/Kolkata', now())::date + 1 + $1::time) at time zone 'Asia/Kolkata')::text as at", [time])).rows[0].at;
+    const [noon, quarter, half] = [await slot("12:00"), await slot("12:15"), await slot("12:30")];
+    const reserve = async (at: string, party: number, key: string) => (await db.query<{ id: string | null }>(
+      "select reserve_restaurant($1, $2::timestamptz, $3, 'Window seat', $4) as id", [place, at, party, key])).rows[0].id;
+    const pay = async (id: string, bill: number, payable: number) => (await db.query<{ ok: boolean }>(
+      "select pay_restaurant_bill($1, $2, $3) as ok", [id, bill, payable])).rows[0].ok;
+    const cancel = async (id: string) => (await db.query<{ ok: boolean }>(
+      "select cancel_restaurant_reservation($1) as ok", [id])).rows[0].ok;
+
+    await as("anon");
+    await assert.rejects(db.query("select * from restaurant_catalog()"), { code: "42501" });
+    await as("authenticated", first);
+    await assert.rejects(db.query("select * from restaurants"), { code: "42501" });
+    await assert.rejects(db.query("select * from restaurant_reservations"), { code: "42501" });
+    assert.deepEqual((await db.query("select name, opens_at, closes_at from restaurant_catalog()")).rows,
+      [{ name: "Test Kitchen", opens_at: "00:00", closes_at: "23:30" }]);
+    const tomorrow = "(timezone('Asia/Kolkata', now())::date + 1)";
+    assert.deepEqual((await db.query(`select slot, remaining from restaurant_slots($1, ${tomorrow}) where slot = '12:00'`, [place])).rows,
+      [{ slot: "12:00", remaining: 1 }]);
+    assert.equal(await reserve(noon, 5, request), null);
+    assert.equal(await reserve(quarter, 2, request), null);
+    const booked = await reserve(noon, 4, request);
+    assert.ok(booked);
+    assert.equal(await reserve(noon, 4, request), booked);
+    assert.equal((await db.query("select * from notifications where kind = 'reservation_confirmed'")).rows.length, 1);
+    assert.deepEqual((await db.query(`select remaining from restaurant_slots($1, ${tomorrow}) where slot = '12:00'`, [place])).rows,
+      [{ remaining: 0 }]);
+
+    await as("authenticated", second);
+    assert.equal(await reserve(noon, 2, poll), null);
+    assert.equal((await db.query("select id from my_restaurant_reservations()")).rows.length, 0);
+    assert.equal(await pay(booked, 184000, 165600), false);
+    assert.equal(await cancel(booked), false);
+
+    await as("authenticated", first);
+    assert.equal(await pay(booked, 184000, 184000), false);
+    assert.equal(await pay(booked, 50, 45), false);
+    assert.equal(await pay(booked, 184000, 165600), true);
+    assert.equal(await pay(booked, 184000, 165600), true);
+    assert.equal(await pay(booked, 200000, 180000), false);
+    assert.deepEqual((await db.query("select status, bill_paise, discount_paise, paid_paise, can_pay, can_cancel from my_restaurant_reservations()")).rows,
+      [{ status: "paid", bill_paise: 184000, discount_paise: 18400, paid_paise: 165600, can_pay: false, can_cancel: false }]);
+    assert.equal(await cancel(booked), false);
+
+    await as("authenticated", second);
+    const later = await reserve(half, 2, poll);
+    assert.ok(later);
+    assert.equal(await cancel(later), true);
+    assert.equal(await cancel(later), true);
+    assert.equal(await pay(later, 10000, 9000), false);
+
+    await as("authenticated", administrator);
+    const metrics = (await db.query<{ result: Record<string, number> }>("select admin_business_metrics() as result")).rows[0].result;
+    assert.deepEqual([metrics.restaurants, metrics.reservations, metrics.paidReservations, metrics.diningBillPaise,
+      metrics.diningDiscountPaise, metrics.diningPaidPaise, metrics.diningCommissionPaise], [1, 1, 1, 184000, 18400, 165600, 11040]);
+    await as("service_role");
+    await assert.rejects(db.query("update restaurant_reservations set paid_paise = 1 where id = $1", [booked]), { code: "23514" });
   });
 });
