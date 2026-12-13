@@ -49,11 +49,13 @@ function RequestCard({ request }: { request: ConnectionRequest }) {
   </li>;
 }
 
-export function ConnectionRequests({ items }: { items: ConnectionRequest[] }) {
+export function ConnectionRequests({ items, ready = true }: { items: ConnectionRequest[]; ready?: boolean }) {
   return <section className="space-y-3" aria-labelledby="connection-requests">
     <h2 id="connection-requests" className="text-2xl">Connection requests</h2>
     <p className="text-sm text-muted">Accept to open a private conversation. If you decline, the sender is never told.</p>
-    {items.length ? <ul className="grid gap-4 lg:grid-cols-2">
+    {!ready ? <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted">
+      Connection requests aren’t set up on this database yet. Apply the latest Supabase migration to turn them on.
+    </p> : items.length ? <ul className="grid gap-4 lg:grid-cols-2">
       {items.map((item) => <RequestCard key={item.id} request={item} />)}
     </ul> : <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted">
       <Inbox className="mb-2 size-5 text-primary" aria-hidden="true" />No requests waiting. When someone from your Table asks to connect, you’ll see it here.
