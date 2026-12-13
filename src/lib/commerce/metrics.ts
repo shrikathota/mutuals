@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { MemberClient } from "@/lib/profile/data";
 import { hostFeePercent } from "@/lib/hosting/fees";
-import { percent, scenario } from "./economics";
+import type { Scenario } from "./economics";
 
 const count = z.number().int().nonnegative();
 const points = z.array(z.object({ name: z.string(), value: count }));
@@ -26,16 +26,7 @@ export async function readBusinessMetrics(client: MemberClient) {
   return metricsSchema.parse(data);
 }
 
-function assumption(raw: string | undefined, validator: z.ZodNumber, fallback: number) {
-  const parsed = validator.safeParse(raw?.trim() ? Number(raw) : undefined);
-  return parsed.success ? parsed.data : fallback;
-}
-
-export function businessAssumptions() {
-  return {
-    audience: 1000, optIn: 20, active: 50, conversion: 10, ticketRupees: 249, hostFeePercent,
-    fixedRupees: assumption(process.env.MUTUALS_MONTHLY_OPERATING_RUPEES, scenario.shape.fixedRupees, 15000),
-    sponsorshipRupees: assumption(process.env.MUTUALS_MONTHLY_SPONSORSHIP_RUPEES, scenario.shape.sponsorshipRupees, 0),
-    variableCostPercent: assumption(process.env.MUTUALS_VARIABLE_COST_PERCENT, percent, 5),
-  };
-}
+export const businessDefaults = {
+  audience: 1000, optIn: 20, active: 50, conversion: 10, ticketRupees: 249, hostFeePercent,
+  paidReservations: 0, averageBillRupees: 1000, passes: 0,
+} satisfies Scenario;

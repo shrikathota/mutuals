@@ -1,5 +1,11 @@
 # Build log
 
+## 2026-12-13 · Simulated platform revenue
+
+- Combined ticket and settled dining commissions with ₹99 per purchased Extra Table Pass in the admin totals, charts and monthly simulator. Removed cost, sponsorship and profit projections and their environment settings.
+- Default dining and pass volumes are zero. Ten ₹249 tickets yield ₹149.40 at 6%. Pass revenue uses the fixed checkout price and the existing purchase count. No migration or setup required.
+- Lint, strict type checking, all 50 tests and the production build passed. The signed-in dashboard was not checked in a browser.
+
 ## 2026-12-13 · Day 5 connection requests
 
 - Day 5 picks are now connection requests. A member can send requests to zero to five people at their Table (the form stops at five). Each recipient gets a generic notification and sees the request under **Connection requests** in Connections, with Accept and Decline.

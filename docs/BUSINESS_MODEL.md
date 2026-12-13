@@ -15,12 +15,11 @@ Begin in Bengaluru with one weekly cohort and a limited number of low-capacity c
 | Offer | Price | MVP behavior |
 | --- | --- | --- |
 | Weekly Table | Free | One free Table per member per cycle, subject to an eligible seat. |
-| Extra Table Pass | ₹99 | Simulated purchase for one extra seat in the selected weekly cycle, subject to availability. Treated as a member perk and not counted as platform revenue. |
+| Extra Table Pass | ₹99 | Simulated purchase for one extra seat in the selected weekly cycle, subject to availability. Each purchase contributes ₹99 to simulated platform revenue. |
 | Hosted event ticket | ₹49–5,000, set by the host | Simulated booking at the host's price, with seat availability and a booking confirmation. Mutuals mixers sit at ₹199–299. |
 | Host platform fee | 6% of tickets actually sold | `HOST_FEE_RATE` in `src/lib/hosting/fees.ts`. Applied to confirmed tickets on verified hosts' events, never to unsold capacity. Hosts keep the remaining 94%. |
 | Restaurant reservation | Free to reserve | Members reserve a table at a partner restaurant or café and settle the bill through Mutuals with a simulated payment. They get 10% off the whole bill, funded by the restaurant. |
 | Dining commission | 6% of the full bill | Paid by the restaurant on bills settled through a Mutuals reservation. Rates in `src/lib/dining/rates.ts` and `mutuals_private.dining_amounts()`. Example: a ₹1,840 bill costs the member ₹1,656, and Mutuals earns ₹110.40. |
-| Venue sponsorship | Configurable hypothetical amount | Include it only in monthly simulator assumptions. |
 
 ### Hosts
 
@@ -28,13 +27,13 @@ Verified clubs, brands and individual members host events. Organisation accounts
 
 The mock checkout uses the server's offer price in paise. Each member books their own seat. A Table invitation starts a discussion and reserves no capacity. A cycle-bound pass grants one optional additional allocation, after a separate queue opt-in and the same matching and safety checks as the free seat. Real payment collection and partner settlement are outside this phase.
 
-## Unit economics and assumptions
+## Simulated revenue
 
 - **Gross booking value** is the sum of confirmed ticket prices. Cancelled bookings are excluded.
-- **Hosted ticket sales** is the sum of confirmed ticket prices on verified hosts' events. **Host fee revenue** equals hosted ticket sales × 6%, and **host payouts** are the remainder. **Dining commission** is 6% of paid restaurant bills; reservations without a paid bill earn nothing. Platform revenue on the business dashboard is host fee revenue plus dining commission. The 10% member discount is shown separately and is not a Mutuals cost. It records no pass, sponsorship or settled revenue.
+- **Hosted ticket sales** is the sum of confirmed ticket prices on verified hosts' events. **Host fee revenue** equals hosted ticket sales × 6%, and **host payouts** are the remainder. **Dining commission** is 6% of paid restaurant bills; reservations without a paid bill earn nothing. The restaurant funds the 10% member discount.
 - The monthly simulator estimates active users as eligible audience × opt-in rate × active user rate. It assumes one hosted ticket per converting active user at the average ticket price.
-- **Projected platform revenue** adds the host fee and hypothetical monthly sponsorship. **Contribution margin in rupees** subtracts estimated variable operating costs. **Operating profit or loss** further subtracts monthly fixed costs. Default assumptions are the 6% host fee, a ₹249 average ticket, ₹15,000 fixed costs, 5% variable costs as a share of platform revenue, and ₹0 sponsorship.
-- Break-even estimates the minimum monthly tickets sold needed to cover fixed costs after the net contribution from sponsorship. A zero host fee with uncovered costs has no finite booking break-even. All projections are hypothetical and exclude taxes, venue settlement, and refunds.
+- **Platform revenue** adds ticket commissions, dining commissions and ₹99 per purchased Extra Table Pass. The first weekly Table is free. Count each pass once at checkout, regardless of queue or allocation status.
+- The dashboard reports cumulative simulated activity. The monthly simulator takes independent counts for settled bills and pass sales, both initially zero. Dining commission is calculated per average bill before discounts. Ten ₹249 tickets at 6% yield ₹149.40 for Mutuals and ₹2,340.60 for hosts. The simulator estimates revenue only.
 
 ## Validation plan
 

@@ -32,21 +32,25 @@ test("the host fee is 6% of tickets actually sold, never of unsold capacity", ()
   assert.equal(hostFee(4900), 294);
 });
 
-test("platform revenue is the host fee and projections account for costs and break-even", () => {
-  assert.deepEqual(simulatedRevenue(20000, 6),
-    { hostedBookingPaise: 20000, hostFeePaise: 1200, hostPayoutPaise: 18800, platformPaise: 1200 });
-  const assumptions = { audience: 1000, optIn: 20, active: 50, conversion: 10, ticketRupees: 250, hostFeePercent: 6,
-    fixedRupees: 1000, sponsorshipRupees: 200, variableCostPercent: 10 };
+const assumptions = { audience: 1000, optIn: 20, active: 50, conversion: 10, ticketRupees: 249, hostFeePercent: 6,
+  paidReservations: 0, averageBillRupees: 1000, passes: 0 };
+
+test("ten ₹249 tickets yield ₹149.40 in platform revenue", () => {
   const projection = projectEconomics(assumptions);
   assert.equal(projection.activeUsers, 100);
   assert.equal(projection.bookings, 10);
-  assert.equal(projection.bookingPaise, 250000);
-  assert.equal(projection.hostFeePaise, 15000);
-  assert.equal(projection.hostPayoutPaise, 235000);
-  assert.equal(projection.platformPaise, 35000);
-  assert.equal(projection.contributionPaise, 31500);
-  assert.equal(projection.profitPaise, -68500);
-  assert.equal(projection.breakEvenBookings, 61);
-  assert.equal(projectEconomics({ ...assumptions, hostFeePercent: 0 }).breakEvenBookings, null);
-  assert.equal(projectEconomics({ ...assumptions, sponsorshipRupees: 2000 }).breakEvenBookings, 0);
+  assert.equal(projection.hostedBookingPaise, 249000);
+  assert.equal(projection.hostPayoutPaise, 234060);
+  assert.equal(projection.platformPaise, 14940);
+});
+
+test("dashboard and simulator add settled dining commissions and purchased passes once", () => {
+  const projection = projectEconomics({ ...assumptions, paidReservations: 2, passes: 3 });
+  const recorded = simulatedRevenue({ hostedBookingPaise: 249000, diningCommissionPaise: 12000, passes: 3 }, 6);
+  assert.equal(projection.diningCommissionPaise, 12000);
+  assert.equal(projection.passPaise, 29700);
+  assert.equal(projection.platformPaise, 56640);
+  assert.equal(recorded.platformPaise, projection.platformPaise);
+  assert.equal(projectEconomics({ ...assumptions, conversion: 0 }).platformPaise, 0);
+  assert.equal(projectEconomics({ ...assumptions, conversion: 0, passes: 1 }).platformPaise, 9900);
 });
