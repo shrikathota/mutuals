@@ -54,7 +54,7 @@ Over time, the local network could become the hardest part to replicate. Active 
 
 **[mutuals-elitmus.vercel.app](https://mutuals-elitmus.vercel.app/)** · [Evaluator walkthrough](https://mutuals-elitmus.vercel.app/demo) · [Sign in](https://mutuals-elitmus.vercel.app/login)
 
-**Password file for evaluators** — `[INSERT RESTRICTED-ACCESS TEXT FILE LINK HERE]`
+**Password file for evaluators** — [Key File](docs/key.txt)
 
 Use the pre-created accounts below. The password file has one member password for members and hosts, and a separate administrator password. All accounts are fictional and all checkout is simulated. Use fictional messages only, as other evaluators may use these accounts.
 
