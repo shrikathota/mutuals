@@ -1,0 +1,11 @@
+# Meeting recommendations
+
+A committed connection creates one in-app planner invitation per member. The matching transaction enqueues only these notifications. Gemini runs independently when a connected member opens the planner and asks to rank its shortlist. Pending or declined requests never enter this pipeline. A block or unmatch makes the planner and its notifications inaccessible.
+
+Open **Connections → private chat → View meeting suggestions**. Set a public city, optional area, category, meeting type, budget, or weekend filter. The page uses your own city as a starting point. Each member can independently save a proposed city; agreement becomes visible only when both choose the same city. The planner uses neutral copy by default and does not derive intent from the underlying connection.
+
+Inventory comes from the existing published restaurant and experience catalogs. Restaurants need room for a party of two and a bookable slot in the next eight IST calendar dates. Events must be upcoming and have capacity. Real hosted entries require a verified host. Synthetic Tables see synthetic inventory. Prices and the restaurant discount come from the existing listing and dining rules. Booking and reservation still use their normal workflows, where capacity is checked again. The planner can save currently available suggestions to the member’s private shortlist and share a suggestion in chat after explicit confirmation.
+
+The local shortlist works without Gemini. Opting in to Gemini ranking is separate. The request contains the explicitly selected bounded preference enums and anonymous slot numbers with kind and price band. It omits city, area, names, account identifiers, listing identifiers, chat, and request information. Gemini returns a ranking of the exact slots. Invalid or unavailable output uses the local shortlist. Explanations come from approved local copy. A recent successful ranking is cached for its exact shortlist and preference fingerprint for up to 30 minutes; a per-member cooldown prevents repeated calls.
+
+Availability can change after reading the catalog. Recommendations offer no guarantee of a reservation and never generate revenue. See [Business model](BUSINESS_MODEL.md).

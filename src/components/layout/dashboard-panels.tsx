@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bell, MapPin, Megaphone, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { markNotificationRead } from "@/lib/dashboard/actions";
+import { dismissMeetingNotice } from "@/lib/ai/meeting-actions";
 import type { ConnectionRow, Experience, NotificationRow } from "@/types/database";
 import { MemberAction } from "./member-action";
 
@@ -52,7 +53,11 @@ export function NotificationsPanel({ items }: { items: NotificationRow[] }) {
           <p className={item.read_at ? "text-muted" : "font-semibold"}>{item.body}</p>
           <time dateTime={item.created_at} className="text-sm text-muted">{localDate.format(new Date(item.created_at))}</time>
         </div>
-        {!item.read_at && <MemberAction action={markNotificationRead.bind(null, item.id)} label="Mark as read" variant="ghost" />}
+        {item.kind === "meeting_suggestions" && item.match_id ? <div className="flex flex-wrap items-center gap-1">
+          <Link className="px-2 text-sm font-semibold underline" href={`/dashboard/connections/${item.match_id}/meeting`}>View suggestions</Link>
+          {!item.read_at && <MemberAction action={markNotificationRead.bind(null, item.id)} label="Maybe later" variant="ghost" />}
+          <MemberAction action={dismissMeetingNotice.bind(null, item.id)} label="Dismiss" variant="ghost" />
+        </div> : !item.read_at && <MemberAction action={markNotificationRead.bind(null, item.id)} label="Mark as read" variant="ghost" />}
       </li>)}
     </ul> : <div className="text-sm leading-relaxed text-muted"><Bell className="mb-3 size-5 text-primary" aria-hidden="true" />You’re all caught up. Table updates, connection requests and new connections will appear here.</div>}
   </Panel>;

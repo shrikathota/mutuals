@@ -59,7 +59,7 @@ export default async function RestaurantDetail({ params, searchParams }: {
         </section>
       </div>
       <aside>
-        <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+        <section id="reserve" className="space-y-4 rounded-2xl border border-border bg-card p-5">
           <h2 className="text-2xl">Reserve a table</h2>
           <form action={`/dashboard/experiences/restaurants/${id}`} className="flex flex-wrap items-end gap-2">
             <label className="min-w-0 flex-1 text-sm font-semibold">Date

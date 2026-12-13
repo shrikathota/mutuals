@@ -125,7 +125,7 @@ export type AccountDatabase = {
       manage_tasha: { Args: { operation: string; target?: string; heading?: string }; Returns: string | null };
       begin_tasha: { Args: { actor: string; target: string; request_key: string; message: string; hourly_limit: number }; Returns: unknown };
       finish_tasha: { Args: { actor: string; target: string; request_key: string; token: string; reply?: string }; Returns: boolean };
-      meeting_inventory: { Args: { target_match: string; chosen_city: string }; Returns: MeetingItem[] };
+      meeting_inventory: { Args: { target_match: string; chosen_city: string; weekend_only?: boolean }; Returns: MeetingItem[] };
       meeting_city: { Args: { connection: string; proposal?: string }; Returns: { mine: string | null; agreed: string | null }[] };
       cached_meeting_rank: { Args: { connection: string; lookup: string }; Returns: number[] | null };
       claim_meeting_rank: { Args: { actor: string; connection: string; fingerprint: string }; Returns: string | null };

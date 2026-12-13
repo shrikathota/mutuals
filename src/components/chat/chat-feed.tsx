@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { MessageCircle, Send, Sparkles } from "lucide-react";
 import { ReportControl } from "@/components/safety/report-control";
@@ -59,6 +60,7 @@ export function ChatFeed({ contextId, messages, canPost, open, hasOlder, loadOld
       </div>}
       {messages.length ? <ol className="space-y-3" aria-label={isPrivate ? "Private messages" : "Table messages"} aria-live="polite" aria-relevant="additions">
         {messages.map((message) => {
+          const suggestion = isPrivate ? /^(What do you think of [^\r\n]+\?) (\/dashboard\/experiences\/(?:restaurants\/)?[0-9a-f-]{36})$/i.exec(message.body) : null;
           const time = <time className="text-xs text-muted" dateTime={message.created_at} title="India Standard Time">{messageTime.format(new Date(message.created_at))}</time>;
           if (message.kind === "system") return <li key={message.id} className="space-y-1 rounded-xl bg-background px-3 py-2 text-center text-sm text-muted">
             <p><span className="font-semibold">Mutuals update.</span> {message.body}</p>{time}
@@ -70,11 +72,11 @@ export function ChatFeed({ contextId, messages, canPost, open, hasOlder, loadOld
             <div className={`min-w-0 max-w-[85%] rounded-2xl p-3 ${message.kind === "host" ? "border border-honey bg-[#f5ecdb]" : message.is_self ? "bg-secondary" : "border border-border bg-background"}`}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p className="break-all text-xs font-semibold text-primary">{message.is_self ? "You" : message.author}</p>
-                {message.kind === "host" && <span className="rounded-full bg-honey/50 px-2 py-0.5 text-xs text-primary">Host</span>}
+                {message.kind === "host" && <span className="rounded-full bg-honey/50 px-2 py-0.5 text-xs text-primary">AI Host</span>}
                 {!isPrivate && message.kind === "member" && !message.is_self && <span className="text-xs text-muted">Member</span>}
                 {time}
               </div>
-              <p className="mt-1 whitespace-pre-wrap wrap-break-word">{message.body}</p>
+              <p className="mt-1 whitespace-pre-wrap wrap-break-word">{suggestion ? <>{suggestion[1]} <Link className="font-semibold underline" href={suggestion[2]}>View suggestion</Link></> : message.body}</p>
               {message.kind === "member" && !message.is_self && <ReportControl
                 target={{ scope: isPrivate ? "connection" : "table", id: contextId, message: message.id }}
                 label="Report message" onReported={onReported} />}
@@ -86,7 +88,7 @@ export function ChatFeed({ contextId, messages, canPost, open, hasOlder, loadOld
         {canPost ? isPrivate ? "Start whenever you’re ready. A simple hello is plenty." : "The conversation is quiet. Say hello or try today’s prompt." : "There are no messages to show."}
       </div>}
     </div>
-    {canPost ? <form method="post" className="mt-5 space-y-3 border-t border-border pt-4" onSubmit={(event) => {
+    {canPost ? <form id="chat-composer" method="post" className="mt-5 space-y-3 border-t border-border pt-4" onSubmit={(event) => {
       event.preventDefault();
       setError("");
       start(async () => {

@@ -25,6 +25,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         <h1 className="wrap-break-word text-4xl">{other.display_name}</h1>
         <Link href={`/dashboard/connections/${id}`} className="text-sm font-semibold text-primary underline underline-offset-4">View your shared overlaps</Link>
       </header>
+      <aside className="rounded-2xl border border-border bg-secondary p-4">
+        <p className="font-semibold text-primary">Want to meet in person?</p>
+        <p className="mt-1 text-sm text-muted">Explore places and experiences you can choose to share together.</p>
+        <Link className="mt-2 inline-block text-sm font-semibold underline underline-offset-4" href={`/dashboard/connections/${id}/meeting`}>View meeting suggestions</Link>
+      </aside>
       <PrivateChat key={id} id={id} initialFeed={feed} />
       <ConnectionControls id={id} name={other.display_name} />
     </div>

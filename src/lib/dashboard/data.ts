@@ -40,11 +40,16 @@ export async function readConnections(supabase: MemberClient) {
 
 export async function readNotifications(supabase: MemberClient, userId: string) {
   const settings = await readSettings(supabase, userId);
-  const kinds: NotificationRow["kind"][] = ["mutual_match", "connection_request", "connection_accepted", "host_review"];
+  const kinds: NotificationRow["kind"][] = ["mutual_match", "connection_request", "connection_accepted", "host_review", "meeting_suggestions"];
   if (settings.table_alerts) kinds.push("table_assigned", "day_prompt", "picks_open");
   if (settings.experience_alerts) kinds.push("booking_confirmed", "invite_accepted", "reservation_confirmed");
   const { data, error } = await supabase.from("notifications").select("*").eq("user_id", userId)
-    .in("kind", kinds).order("created_at", { ascending: false }).limit(8);
+    .in("kind", kinds).is("dismissed_at", null).order("created_at", { ascending: false }).limit(8);
+  if (error?.code === "42703") {
+    const legacy = await supabase.from("notifications").select("*").eq("user_id", userId)
+      .in("kind", kinds.filter((kind) => kind !== "meeting_suggestions")).order("created_at", { ascending: false }).limit(8);
+    if (!legacy.error) return legacy.data;
+  }
   if (error) throw new Error("Could not load notifications.");
   return data;
 }
