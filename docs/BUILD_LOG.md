@@ -1,5 +1,14 @@
 # Build log
 
+## 2026-12-13 · Gemini member experiences
+
+- Added a persisted Table Host welcome grounded in approved overlap labels, more variants across the five days, and group chat links to the activity and Day 5 requests. Scheduled work and authorized views share the same plan lease. Added `/admin/ai-lab` for a reserved demo administrator with live diagnostics, real synthetic day controls, regeneration, fallback, and reset.
+- Added opt-in Tasha streaming, private history, retries, rate limits, separate consent and account export. Added post-connection planner invitations, real catalog and slot checks, optional Gemini ranking, agreed city, saved options, and explicit sharing through private chat. Existing checkout and simulated revenue calculations are reused.
+- Added migrations `20261213120000_tasha.sql`, `20261213121000_meeting_planner.sql`, and `20261213122000_ai_lab.sql`. Applied the migration chain in PGlite and exercised consent, ownership, retry limits, blocked access, invitations, inventory, poll rules, and commerce in automated tests. Added Playwright cases for signed-out route protection and the authenticated demo flow.
+- ESLint, strict TypeScript, the production build, 56 Node test results including PGlite integration, and the public Chrome Playwright test passed. The authenticated demo walkthrough was blocked because the configured isolated Supabase project lacks the new hosted migrations and the local Docker engine was unavailable.
+- The originally configured Gemini model returned HTTP 404. Live synthetic checks returned a validated Host plan and streamed Tasha text on `gemini-3.5-flash-lite`, and returned a validated anonymous meeting ranking on `gemini-3.8-flash`. The existing environment file and hosted project were left intact.
+- [AI manual testing](AI_TESTING_GUIDE.md) documents setup, five-day testing, provider and quota failure, privacy controls, and the full connection-to-reservation journey.
+
 ## 2026-12-13 · Simulated platform revenue
 
 - Combined ticket and settled dining commissions with ₹99 per purchased Extra Table Pass in the admin totals, charts and monthly simulator. Removed cost, sponsorship and profit projections and their environment settings.

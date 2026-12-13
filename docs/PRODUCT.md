@@ -26,3 +26,7 @@ After college, young professionals lose the natural social environments that mak
 - Group by current city and score hometown, interests, languages, professional domain, and graduation year. Use deterministic matching with stable tie-breaking. Group participation modes govern eligibility for a Table. Romantic preferences apply when settling private connections.
 - Use warm editorial cards and a cream background (`#F8F5EE`), forest green (`#263D32`), terracotta (`#C97958`), honey (`#E6B86A`), and charcoal (`#252525`). Use dark, readable text on lighter accents. Support narrow screens, keyboard navigation, and clear actionable status messages.
 - The evaluator workspace has two fictional Tables, two queued members, and a separate administrator. The administrator can open Day 5 and reset one Table to repeat the one-sided and reciprocal pick walkthrough. The offline catalog and bookings are synthetic. [Evaluator setup](../README.md#seed-a-disposable-demo-project)
+
+## Optional AI features
+
+Tasha helps with first hellos, replies, social plans and everyday questions in a private assistant chat. It is free and requires separate consent. After a connection is accepted or becomes reciprocal, both members get a planner invitation that they can defer or dismiss. The planner starts with available local inventory. Members choose whether to rank with Gemini, share an option, or use the existing simulated booking and reservation flows.

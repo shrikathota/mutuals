@@ -31,7 +31,7 @@ Captured from the local evaluator build with fictional accounts and simulated me
 | Meet offline | Browse and share fictional experiences. Simulated tickets and optional ₹99 passes exercise checkout and availability. |
 | Stay in control | Report messages or members, block, unmatch, leave a Table, export account data, and request deletion. Administrators can review reports and aggregate activity. |
 
-Small-group interaction, explainable overlap scoring, and double-blind choices give members ways to participate before they make a private connection. Paying for an optional pass grants another allocation opportunity under the same matching and safety rules.
+Small-group interaction and explainable overlap scoring give members ways to participate before they send a private connection request. Paying for an optional pass grants another allocation opportunity under the same matching and safety rules.
 
 ## Architecture and stack
 
@@ -121,3 +121,9 @@ The evaluator data is fictional and checkout is simulated. Matching depends on e
 Codex assisted production of code, SQL, tests, and documentation during the implementation phases. Executed checks and phase dates are recorded in the [build log](docs/BUILD_LOG.md). The interview submission is a draft grounded in those milestones. [Submission answers](docs/SUBMISSION.md)
 
 The six-person landing illustration is original inline SVG. The app uses DM Sans and Fraunces through Fontsource, Lucide icons, Radix Slot and shadcn-style UI primitives, and Recharts. Synthetic member avatars use initials. No stock portraits or partner assets are included.
+
+## Optional Gemini features
+
+The AI Table Host selects approved copy and activities for five days and posts one persisted welcome to group chat. **Tasha** is an opt-in live private assistant. **Meeting suggestions** use available restaurant and experience listings and offer an independent opt-in to Gemini ranking. Both features are free, and availability and prices come from Mutuals inventory.
+
+See the [evaluation walkthrough](docs/AI_TESTING_GUIDE.md), [Tasha](docs/TASHA.md), and [meeting recommendations](docs/AI_RECOMMENDATIONS.md). For live Tasha you can override the shared model with `GEMINI_TASHA_MODEL`. The environment template documents the chat limits.

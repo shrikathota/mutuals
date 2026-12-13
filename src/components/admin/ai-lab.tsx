@@ -7,6 +7,8 @@ import { changeAiScenario, testGeminiConnection } from "@/lib/ai/lab-actions";
 import type { DemoScenario } from "@/types/database";
 import type { HostSource } from "@/lib/ai/host-plan";
 
+const ist = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+
 export function AiLab({ last, configured, model, tashaModel, scenarios, hosts }: {
   last: { last_success: string | null; latency_ms: number | null }; configured: boolean; model: string; tashaModel: string;
   scenarios: DemoScenario[]; hosts: { table_id: string; source: HostSource | null; day: number | null }[];
@@ -28,7 +30,7 @@ export function AiLab({ last, configured, model, tashaModel, scenarios, hosts }:
         <div><dt className="font-semibold">Configured</dt><dd>{configured ? "Yes" : "No"}</dd></div>
         <div><dt className="font-semibold">Host and meeting model</dt><dd className="break-all">{model || "Unset"}</dd></div>
         <div><dt className="font-semibold">Tasha model</dt><dd className="break-all">{tashaModel || "Unset"}</dd></div>
-        <div><dt className="font-semibold">Last live success</dt><dd>{last.last_success ? new Date(last.last_success).toISOString() : "No successful test recorded"}</dd></div>
+        <div><dt className="font-semibold">Last live success</dt><dd>{last.last_success ? ist.format(new Date(last.last_success)) + " IST" : "No successful test recorded"}</dd></div>
         <div><dt className="font-semibold">Last successful response latency</dt><dd>{last.latency_ms === null ? "Unavailable" : last.latency_ms + " ms"}</dd></div>
       </dl>
       <Button disabled={pending} onClick={() => start(async () => {

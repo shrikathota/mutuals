@@ -32,5 +32,8 @@ export default async function Dashboard() {
         {hosting.ready && <HostPanel status={hosting.application?.status ?? "none"} />}
       </div>
     </div>
+    <Link href="/dashboard/tasha" className="fixed right-6 bottom-6 hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg min-[1536px]:inline-flex">
+      <Sparkles className="size-4" aria-hidden="true" /> Chat with Tasha
+    </Link>
   </MemberShell>;
 }

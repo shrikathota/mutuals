@@ -83,3 +83,9 @@ The [verification guide](VERIFICATION.md) separates the signup database from the
 - Read aggregate inventory through the catalog RPC. Checkout locks the event before checking the reviewed price and available capacity. The unique account/event pair handles retries and prevents multiple seats for one account. Cancellation uses the same lock and releases capacity for other users until the cutoff.
 - Buying an Extra Table Pass does not enroll the user. Explicit opt-in marks the cycle's queue entry. The normal matcher tries eligible groups, then reads the queue again after a successful round so opted-in pass holders can be considered for a different group. The membership's unique pass reference consumes the entitlement when allocation commits.
 - Admin charts use one role-gated aggregate RPC over application records. The dashboard and monthly simulator share a revenue calculation for hosted ticket commissions, settled dining commissions and ₹99 per purchased Extra Table Pass. The dashboard uses stored dining commissions and counts only passes marked as simulated purchases. No payment provider is integrated.
+
+## AI features
+
+The Table Host uses a database lease, approved provider slots and one-time chat events. A scheduled Table job warms a bounded batch of live plans; an authorized Table view can also prepare a missing plan. Tasha streams through an authenticated Next.js route. Owner-only message projections, service-only assistant writes, a per-member generation lock and a persistent rate ledger isolate each conversation. Meeting notifications are queued as database rows on a new connection. Catalog filtering and optional ranking run later on demand, outside acceptance. The rank cache is separate from commerce and contains a shortlist fingerprint and anonymous slots.
+
+[Host](AI_HOST.md) · [Tasha](TASHA.md) · [Meeting recommendations](AI_RECOMMENDATIONS.md) · [Evaluator AI Lab](AI_TESTING_GUIDE.md)

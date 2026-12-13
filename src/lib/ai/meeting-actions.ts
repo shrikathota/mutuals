@@ -25,6 +25,8 @@ export async function updateMeeting(input: unknown) {
     const items = await readMeetingItems(client, connection, preferences);
     if (!items) return { error };
     const ranked = await rankMeeting(client, current.user.id, connection, preferences, items, true);
+    const access = await client.rpc("my_live_connection_topic", { target_match: connection });
+    if (!access.data) return { error };
     revalidatePath("/dashboard/connections/" + connection + "/meeting");
     return ranked;
   } else if (item && (operation === "save" || operation === "remove")) {

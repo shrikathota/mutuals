@@ -12,10 +12,11 @@ test("public product and safety pages are accessible and protected routes redire
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
-  for (const path of ["/dashboard", "/onboarding", "/admin", "/admin/moderation"]) {
+  for (const path of ["/dashboard", "/dashboard/tasha", "/onboarding", "/admin", "/admin/moderation", "/admin/ai-lab"]) {
     const result = await request.get(path, { maxRedirects: 0 });
     expect(result.status()).toBe(307);
     expect(result.headers().location).toMatch(/\/login$/);
   }
   expect((await request.get("/api/account/export")).status()).toBe(401);
+  expect((await request.post("/api/tasha", { data: {} })).status()).toBe(401);
 });

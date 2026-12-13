@@ -25,14 +25,7 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     expect(result.data).toBeTruthy();
     tables[scenario.market] = result.data;
   }
-  // Day 4 is a test fixture in the isolated database. Evaluators still use the real Day 5 action below.
-  const hour = 3_600_000;
-  const opens = Date.now() - 73 * hour;
-  const chennaiFixture = await service.from("tables").update({
-    status: "active", opens_at: new Date(opens).toISOString(),
-    picks_open_at: new Date(opens + 96 * hour).toISOString(), closes_at: new Date(opens + 120 * hour).toISOString(),
-  }).eq("id", tables.chennai).eq("is_demo", true);
-  expect(chennaiFixture.error).toBeNull();
+  expect(await operator.rpc("ai_lab_day", { target_table: tables.chennai, demo_day: 4 })).toMatchObject({ data: true, error: null });
 
   const contexts = await Promise.all(Array.from({ length: 5 }, () => browser.newContext({ viewport: { width: 390, height: 844 } })));
   const [admin, ari, dev, anu, bala] = await Promise.all(contexts.map((context) => context.newPage()));
@@ -46,7 +39,7 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     const bengaluru = `/dashboard/table/${tables.bengaluru}`;
     const adminScenario = admin.getByRole("listitem").filter({ has: admin.getByRole("heading", { name: /^bengaluru ·/i }) });
     await anu.goto(chennai);
-    await expect(anu.getByRole("heading", { name: "Table Host" })).toBeVisible();
+    await expect(anu.getByRole("heading", { name: "AI Table Host" })).toBeVisible();
     await expect(anu.getByRole("heading", { name: "Around the Table" })).toBeVisible();
     await anu.setViewportSize({ width: 1280, height: 900 });
     await screenshot(anu, "table.png");
@@ -82,12 +75,12 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
       const option = page.getByLabel(`Select ${name}`, { exact: true });
       await expect(option).not.toBeChecked();
       await option.check();
-      await page.getByRole("button", { name: "Submit private picks" }).click();
-      await expect(page.getByText("Your private choices are saved.", { exact: false })).toBeVisible();
+      await page.getByRole("button", { name: "Send connection requests" }).click();
+      await expect(page.getByText("Your connection requests are sent.", { exact: false })).toBeVisible();
     }
     await choose(ari, "Dev");
     await ari.goto(connections);
-    await expect(ari.getByText("No mutual connections yet.")).toBeVisible();
+    await expect(ari.getByText("No connections yet.")).toBeVisible();
     await choose(dev, "Ari");
     await dev.goto(connections);
     await dev.getByRole("link", { name: "Ari", exact: true }).click();
@@ -98,6 +91,11 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
       await page.getByRole("link", { name: "Open private conversation" }).click();
       await expect(page.getByText("Live updates connected", { exact: true })).toBeVisible();
     }
+    await ari.getByRole("link", { name: "View meeting suggestions" }).click();
+    await expect(ari.getByRole("heading", { name: "Make a plan" })).toBeVisible();
+    await expect(ari.getByText("Local suggestions", { exact: true })).toBeVisible();
+    await expect(ari.getByRole("link", { name: "Reserve a table" }).first()).toBeVisible();
+    await ari.getByRole("link", { name: "Back to private chat" }).click();
     const privateMessage = "Synthetic release check in a private conversation.";
     await dev.getByLabel("Write a private message").fill(privateMessage);
     await dev.getByRole("button", { name: "Send", exact: true }).click();
@@ -156,6 +154,36 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await screenshot(admin, "business.png");
     await admin.getByLabel("Eligible audience").fill("2000");
     await expect(admin.getByText("Estimated active users", { exact: true }).locator("..").locator("dd")).toHaveText("200");
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+  }
+});
+
+test("isolated AI Lab and Tasha use normal authenticated routes", async ({ browser }) => {
+  const adminPassword = process.env.MUTUALS_DEMO_ADMIN_PASSWORD;
+  const memberPassword = process.env.MUTUALS_DEMO_PASSWORD;
+  if (!adminPassword || !memberPassword) throw new Error("Set isolated demo credentials before running this test.");
+  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  try {
+    const [admin, member] = await Promise.all(contexts.map((context) => context.newPage()));
+    await signIn(admin, "admin" + demoSuffix, adminPassword, "/admin/ai-lab");
+    await expect(admin.getByRole("heading", { name: "Evaluator AI Lab" })).toBeVisible();
+    await admin.getByRole("button", { name: "Test Gemini connection" }).click();
+    await expect(admin.getByRole("status")).toHaveText("Missing provider configuration");
+    await signIn(member, "seat3" + demoSuffix, memberPassword);
+    await member.goto("/admin/ai-lab");
+    await expect(member).toHaveURL(/\/forbidden$/);
+    await member.goto("/dashboard/tasha");
+    const consent = member.getByRole("button", { name: "Allow Gemini and continue" });
+    if (await consent.isVisible()) await consent.click();
+    await member.getByRole("button", { name: "New conversation" }).click();
+    await expect(member).toHaveURL(/\?chat=/);
+    await member.getByRole("textbox", { name: "Message Tasha" }).fill("Help me with a fictional opener.");
+    await member.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(member.getByText("Live Gemini is not configured here.", { exact: false })).toBeVisible();
+    member.once("dialog", (dialog) => dialog.accept());
+    await member.getByRole("button", { name: "Delete chat" }).click();
+    await expect(member).toHaveURL(/\/dashboard\/tasha$/);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
   }

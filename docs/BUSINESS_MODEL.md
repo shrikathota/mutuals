@@ -46,3 +46,7 @@ The mock checkout uses the server's offer price in paise. Each member books thei
 | Can local operations scale? | Mixer seat fill, event-level operating costs, and moderation workload. For any future partner pilot, model venue fees and contribution margin separately from demo data. |
 
 The admin dashboard reads actual product records from its own workspace. Weekly active means a distinct account with a queue opt-in, onboarding completion, recorded Table participation, or simulated checkout in the past seven days. Participation rate is the share of seated memberships with at least one member message, poll vote, or activity mark. The funnel counts unique accounts across registration, completed profiles, queue or seat, seated, and participated stages. Collect qualitative feedback on safety, willingness to attend, and value before testing paid conversion. Compare wait time, participation, and event fill across cohorts before opening a new city.
+
+## AI features
+
+Tasha and meeting recommendations are free for the MVP. A displayed recommendation, saved suggestion or click contributes zero financial value. Existing simulated totals use confirmed event ticket commissions at 6%, settled restaurant commissions at 6% of the bill before the restaurant-funded 10% member discount, and completed ₹99 Extra Table Pass purchases. The planner reuses the existing checkout and does not change those calculations.

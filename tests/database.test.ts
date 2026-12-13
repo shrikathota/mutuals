@@ -81,11 +81,57 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     return Number((await db.query<{ total: number }>(`select count(*) as total from public.${table}`)).rows[0].total);
   }
 
+  await t.test("Tasha consent, private ownership, server-only generation and retry are enforced", async () => {
+    const reply = "Synthetic answer";
+    await as("authenticated", first);
+    assert.equal((await db.query<{ id: string | null }>("select manage_tasha('create') as id")).rows[0].id, null);
+    await db.query("select my_ai_consent('tasha_gemini',true)");
+    const chat = (await db.query<{ id: string }>("select manage_tasha('create') as id")).rows[0].id;
+    assert.equal(await count("ai_conversations"), 1);
+    await assert.rejects(db.query("select begin_tasha($1,$2,$3,$4,5)", [first, chat, request, "first question"]), /permission denied/);
+    await as("service_role");
+    const begin = async (key: string) => (await db.query<{ claim: { status: string; lease?: string } }>(
+      "select begin_tasha($1,$2,$3,$4,2) as claim", [first, chat, key, "first question"])).rows[0].claim;
+    const started = await begin(request);
+    assert.equal(started.status, "running");
+    assert.equal((await begin(request)).status, "busy");
+    assert.equal((await db.query<{ finished: boolean }>("select finish_tasha($1,$2,$3,$4) as finished", [first, chat, request, started.lease])).rows[0].finished, true);
+    const retry = await begin(request);
+    assert.equal(retry.status, "running");
+    assert.notEqual(retry.lease, started.lease);
+    assert.equal((await db.query<{ finished: boolean }>("select finish_tasha($1,$2,$3,$4,$5) as finished",
+      [first, chat, request, retry.lease, reply])).rows[0].finished, true);
+    assert.equal((await begin(request)).status, "completed");
+    assert.equal((await begin(poll)).status, "limited");
+    await as("authenticated", outsider);
+    assert.equal(await count("ai_messages"), 0);
+    assert.equal((await db.query<{ id: string | null }>("select manage_tasha('delete',$1) as id", [chat])).rows[0].id, null);
+    await as("authenticated", first);
+    assert.equal(await count("ai_messages"), 2);
+    await db.query("select my_ai_consent('tasha_gemini',false)");
+    await as("service_role");
+    assert.equal((await begin(poll)).status, "denied");
+    await as("authenticated", first);
+    await db.query("select manage_tasha('clear')");
+    assert.equal(await count("ai_messages"), 0);
+  });
+
+  await t.test("AI Lab denies ordinary members and admins outside a demo project", async () => {
+    await as("authenticated", first);
+    assert.equal((await db.query<{ allowed: boolean }>("select ai_lab_day($1,4) as allowed", [group])).rows[0].allowed, false);
+    await as("authenticated", administrator);
+    assert.equal((await db.query("select * from ai_lab_status()")).rows.length, 0);
+    assert.equal((await db.query<{ id: string | null }>("select ai_lab_create('chennai') as id")).rows[0].id, null);
+    await as("authenticated", first);
+    assert.equal((await db.query("select * from meeting_inventory($1,'Test City')", [request])).rows.length, 0);
+    await db.exec("reset role");
+  });
+
   await t.test("all application tables use RLS and profile fields are private", async () => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       "select relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'",
     );
-    assert.equal(result.rows.length, 30);
+    assert.equal(result.rows.length, 33);
     assert(result.rows.every((row) => row.relrowsecurity));
     await as("anon");
     await assert.rejects(db.query("select * from profiles"), { code: "42501" });
@@ -226,11 +272,11 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.equal(await submit([1]), true);
     const match = (await connections()).rows[0].id;
     assert.equal(await count("mutual_matches"), 1);
-    assert.equal(await count("notifications"), 1);
+    assert.equal(await count("notifications"), 2);
     await as("authenticated", first);
     await db.query("insert into member_settings (user_id, share_table_overlaps) values ($1, true) on conflict (user_id) do update set share_table_overlaps = true", [first]);
     assert.equal((await connections()).rows[0].id, match);
-    assert.equal(await count("notifications"), 1);
+    assert.equal(await count("notifications"), 2);
     const detail = await db.query<{ shared_overlaps: string[]; profiles: { biography: string }[] }>("select * from my_connection_detail($1)", [match]);
     assert.deepEqual(detail.rows[0].shared_overlaps, ["Activity: Badminton"]);
     assert.equal(detail.rows[0].profiles[1].biography, "Synthetic profile");
@@ -284,7 +330,7 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     assert.equal(await submit([2]), false);
   });
 
-  await t.test("an accepted request opens one connection and notifies only the sender", async () => {
+  await t.test("acceptance notifies the sender and offers one planner invitation to each participant", async () => {
     const pair = "00000000-0000-4000-8000-000000000011";
     await db.exec("reset role");
     await db.query("insert into user_preferences (user_id, connection_intents) values ($1, '{friendship}') on conflict (user_id) do nothing", [outsider]);
@@ -294,7 +340,12 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
       values ($1, $2, current_date + 7, 1), ($1, $3, current_date + 7, 2)`, [pair, first, outsider]);
     const submit = async (seats: number[]) =>
       (await db.query<{ saved: boolean }>("select submit_private_picks($1, $2) as saved", [pair, seats])).rows[0].saved;
-    const notices = () => db.query<{ kind: string; body: string }>("select kind, body from notifications order by created_at");
+    const notices = () => db.query<{ kind: string; body: string }>("select kind, body from notifications order by kind");
+    await db.exec(`insert into restaurants (name, kind, cuisine, description, city, area, address,
+      cost_for_two_paise, opens_at, closes_at, is_demo, is_published)
+      values ('Open fixture', 'cafe', 'Coffee', 'A test restaurant listing', 'Test City', 'Public area', 'Fixture address', 45000, '10:00', '20:00', false, true),
+      ('Hidden fixture', 'cafe', 'Coffee', 'A test restaurant listing', 'Test City', 'Public area', 'Fixture address', 45000, '10:00', '20:00', false, false),
+      ('Synthetic fixture', 'cafe', 'Coffee', 'A test restaurant listing', 'Test City', 'Public area', 'Fixture address', 45000, '10:00', '20:00', true, true)`);
 
     await as("authenticated", first);
     assert.equal(await submit([2, 2, 2, 2, 2, 2]), false);
@@ -309,15 +360,36 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     const match = await accept();
     assert.ok(match);
     assert.equal(await accept(), match);
-    assert.equal((await notices()).rows.length, 0);
+    assert.deepEqual((await notices()).rows.map(({ kind }) => kind), ["meeting_suggestions"]);
     assert.equal((await db.query("select id from my_connection_requests()")).rows.length, 0);
     assert.deepEqual((await db.query<{ id: string }>("select id from my_connection_cards()")).rows.map(({ id }) => id), [match]);
     await as("authenticated", first);
-    assert.deepEqual((await notices()).rows, [{ kind: "connection_accepted", body: "Synthetic member accepted your connection request. Say hello in Connections." }]);
+    assert.deepEqual((await notices()).rows.map(({ kind }) => kind), ["connection_accepted", "meeting_suggestions"]);
+    assert.equal((await db.query("select * from meeting_inventory($1,'Nowhere')", [match])).rows.length, 0);
+    assert.deepEqual((await db.query("select title,locality,price_paise from meeting_inventory($1,'Test City')", [match])).rows,
+      [{ title: "Open fixture", locality: "Public area", price_paise: 45000 }]);
+    assert.deepEqual((await db.query("select * from meeting_city($1,'Bengaluru')", [match])).rows, [{ mine: "Bengaluru", agreed: null }]);
+    await as("authenticated", outsider);
+    assert.deepEqual((await db.query("select * from meeting_city($1,'Chennai')", [match])).rows, [{ mine: "Chennai", agreed: null }]);
+    assert.deepEqual((await db.query("select * from meeting_city($1,'Bengaluru')", [match])).rows, [{ mine: "Bengaluru", agreed: "Bengaluru" }]);
+    await as("authenticated", first);
+    await assert.rejects(db.query("select claim_meeting_rank($1,$2,'fixture')", [first, match]), { code: "42501" });
+    await db.query("select my_ai_consent('meeting_gemini',true)");
+    await as("service_role");
+    const claimRanking = () => db.query<{ token: string | null }>("select claim_meeting_rank($1,$2,'fixture') as token", [first, match]);
+    const token = (await claimRanking()).rows[0].token;
+    assert.ok(token);
+    assert.equal((await claimRanking()).rows[0].token, null);
+    assert.equal((await db.query<{ saved: boolean }>("select finish_meeting_rank($1,$2,array[1]) as saved", [first, token])).rows[0].saved, true);
+    await as("authenticated", first);
+    assert.deepEqual((await db.query("select cached_meeting_rank($1,'fixture')", [match])).rows, [{ cached_meeting_rank: [1] }]);
+    await db.query("select my_ai_consent('meeting_gemini',false)");
+    assert.deepEqual((await db.query("select cached_meeting_rank($1,'fixture')", [match])).rows, [{ cached_meeting_rank: null }]);
     assert.deepEqual((await db.query<{ id: string }>("select id from my_connection_cards()")).rows.map(({ id }) => id), [match]);
     await db.exec("reset role");
     assert.equal(Number((await db.query<{ total: number }>("select count(*) as total from mutual_matches where table_id = $1", [pair])).rows[0].total), 1);
     await db.query("delete from tables where id = $1", [pair]);
+    await db.query("delete from restaurants where city = 'Test City'");
     await db.query("delete from user_preferences where user_id = $1", [outsider]);
   });
 

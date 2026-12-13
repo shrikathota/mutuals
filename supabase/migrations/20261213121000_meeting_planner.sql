@@ -133,7 +133,11 @@ create function public.finish_meeting_rank(actor uuid, token uuid, result intege
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   update mutuals_private.meeting_rank set slots = result where user_id = actor and claim = token
-    and mutuals_private.ai_consent(actor,'meeting_gemini');
+    and mutuals_private.ai_consent(actor,'meeting_gemini')
+    and exists (select 1 from public.mutual_matches m where m.id = meeting_rank.match_id and m.ended_at is null
+      and actor in (m.first_user_id,m.second_user_id)
+      and mutuals_private.eligible(m.first_user_id) and mutuals_private.eligible(m.second_user_id)
+      and not mutuals_private.separated(m.first_user_id,m.second_user_id));
   return found;
 end;
 $$;
