@@ -20,7 +20,7 @@ export default async function EvaluatorDemo() {
     <header className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-9">
       <p className="flex items-center gap-2 text-sm font-semibold text-honey"><UsersRound className="size-5" aria-hidden="true" /> Synthetic evaluator workspace</p>
       <h1 className="mt-2 text-4xl text-primary-foreground sm:text-5xl">Try a Table in five minutes</h1>
-      <p className="mt-3 max-w-xl">Mutuals brings six people together around shared interests. Try a group conversation, make a private choice, and see a connection open when the choice is mutual.</p>
+      <p className="mt-3 max-w-xl">Mutuals brings six people together around shared interests. Try a group conversation, send a connection request, and see a private conversation open when it’s accepted.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {current ? <form action={logout}><Button className="bg-card text-primary" type="submit" variant="ghost">Switch demo account</Button></form>
           : <Button asChild className="bg-card text-primary" variant="ghost"><Link href="/login">Sign in with a demo account</Link></Button>}
@@ -32,8 +32,8 @@ export default async function EvaluatorDemo() {
       <p className="mt-2 text-sm text-muted">Use separate browser profiles for the administrator and members. Get the passwords from the private evaluator credentials sheet.</p>
       <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
         <li>Sign in as <strong>Demo Administrator</strong>. Move the Bengaluru Table to Day 5 below. Reset it first if a previous walkthrough has finished.</li>
-        <li>As <strong>Demo User A</strong> (Ari), open the Bengaluru Table from My Table. Choose Dev on Day 5 and check Connections. It stays empty after a one-sided pick.</li>
-        <li>As <strong>Demo User B</strong> (Dev), choose Ari. Open the match from Connections and send a private message. Check both browser profiles for live delivery.</li>
+        <li>As <strong>Demo User A</strong> (Ari), open the Bengaluru Table from My Table. Send Dev a connection request on Day 5. Connections stays empty until Dev answers.</li>
+        <li>As <strong>Demo User B</strong> (Dev), open Connections and accept Ari’s request. Ari is notified. Open the conversation and send a private message. Check both browser profiles for live delivery.</li>
         <li>As <strong>Demo User C</strong> (Anu), explore the Chennai Table, read a daily activity, or book a fictional experience. All checkout is simulated.</li>
       </ol>
     </section>

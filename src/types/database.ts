@@ -79,9 +79,12 @@ export type ConnectionRow = { id: string; display_name: string; connected_at: st
 export type ConnectionCard = ConnectionRow & { shared_overlaps: string[]; last_message_at: string | null };
 export type ConnectionProfile = { display_name: string; pronouns: string | null; hometown: string | null; biography: string | null; is_self: boolean };
 export type PickOption = Omit<ConnectionProfile, "is_self"> & { seat: number; shared_overlaps: string[]; selected: boolean };
+export type ConnectionRequest = Omit<ConnectionProfile, "is_self"> & {
+  id: string; table_name: string; shared_overlaps: string[]; requested_at: string;
+};
 export type NotificationRow = {
   id: string; user_id: string; kind: "table_assigned" | "day_prompt" | "picks_open" | "mutual_match" | "booking_confirmed" | "invite_accepted" | "host_review"
-    | "reservation_confirmed";
+    | "reservation_confirmed" | "connection_request" | "connection_accepted";
   body: string; read_at: string | null; created_at: string;
 };
 type SettingsRow = MemberSettings & { user_id: string };
@@ -167,6 +170,8 @@ export type AccountDatabase = {
       my_pick_options: { Args: { target_table: string }; Returns: PickOption[] };
       submit_private_picks: { Args: { target_table: string; chosen_seats: number[] }; Returns: boolean };
       my_connection_cards: { Args: Record<never, never>; Returns: ConnectionCard[] };
+      my_connection_requests: { Args: Record<never, never>; Returns: ConnectionRequest[] };
+      answer_connection_request: { Args: { target_request: string; accept: boolean }; Returns: string | null };
       my_connection_detail: { Args: { target_match: string }; Returns: { id: string; connected_at: string; shared_overlaps: string[]; profiles: unknown }[] };
       my_live_connection_topic: { Args: { target_match: string }; Returns: string | null };
       close_connection: { Args: { target_match: string; operation: string; reason?: string }; Returns: boolean };

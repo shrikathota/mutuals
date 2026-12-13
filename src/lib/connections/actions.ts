@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { connectionSafety, privateFeedCursor, privateMessage, privatePicks } from "@/lib/validation/connections";
+import { connectionAnswer, connectionSafety, privateFeedCursor, privateMessage, privatePicks } from "@/lib/validation/connections";
 import { readPrivateFeed } from "./data";
 
 const unavailable = "This conversation is no longer available.";
@@ -14,9 +14,21 @@ export async function savePrivatePicks(input: unknown) {
   const client = await createSupabaseServerClient(true);
   const { id, seats } = parsed.data;
   const result = await client?.rpc("submit_private_picks", { target_table: id, chosen_seats: seats });
-  if (result?.data !== true) return { error: "Your choices couldn’t be saved. Refresh the page to check who’s available and whether Day 5 is still open." };
+  if (result?.data !== true) return { error: "Your requests couldn’t be sent. Refresh the page to check who’s available and whether Day 5 is still open." };
   revalidatePath("/dashboard/connections");
   return { saved: true };
+}
+
+export async function answerConnectionRequest(input: unknown) {
+  const parsed = connectionAnswer.safeParse(input);
+  if (!parsed.success) return { error: "Check your answer and try again." };
+  const client = await createSupabaseServerClient(true);
+  const { id, accept } = parsed.data;
+  const result = await client?.rpc("answer_connection_request", { target_request: id, accept });
+  if (!result || result.error || !result.data) return { error: "This request is no longer available. Refresh Connections to see your latest requests." };
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/connections");
+  return accept ? { connectionId: result.data } : { declined: true };
 }
 
 export async function loadPrivateMessages(id: string, before?: unknown) {

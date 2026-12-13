@@ -28,7 +28,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
       {seats.map((seat) => <li key={seat.seat} className="rounded-full border border-border bg-card px-3 py-1 text-sm text-primary">{seat.is_self ? "You" : seat.display_name}</li>)}
     </ul>
     {timing.phase === "picking" && <Link href={`/dashboard/table/${table.id}/picks`}
-      className="mb-4 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary hover:underline">Make private picks</Link>}
+      className="mb-4 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary hover:underline">Send connection requests</Link>}
     <TableInteractions key={`${activity.day ?? timing.phase}:${seats.map(({ seat }) => seat).join(",")}`} id={table.id} initial={activity} host={host}
       initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
     <div className="mt-5"><TableExperiencePlans client={supabase} id={id} chat /></div>

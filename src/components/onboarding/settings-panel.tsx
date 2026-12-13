@@ -11,14 +11,14 @@ import type { MemberSettings } from "@/lib/validation/profile";
 
 const options = [
   { heading: "Notifications", items: [
-    ["table_alerts", "Table updates", "In-app alerts for Table assignments, prompts and private picks opening."],
+    ["table_alerts", "Table updates", "In-app alerts for Table assignments, prompts and Day 5 connection requests opening."],
     ["experience_alerts", "Experience updates", "In-app alerts about your mixer bookings."],
   ] },
   { heading: "Profile privacy", items: [
     ["share_pronouns", "Share pronouns", "Show your pronouns to people seated at your Table."],
     ["share_hometown", "Share hometown", "Show your hometown to people seated at your Table."],
     ["share_table_overlaps", "Share activities and languages", "Include an activity or language in your Table’s overlap summary when another member opts in and shares it too."],
-    ["share_profile_summary", "Share your short bio", "Show your short bio to members eligible to choose you on Day 5 and to people you mutually connect with."],
+    ["share_profile_summary", "Share your short bio", "Show your short bio to Table members on Day 5, to people you send connection requests to, and to your connections."],
     ["share_host_context", "Use shared overlaps with Gemini", "Allow Google’s Gemini service to use approved overlap labels and group counts when at least two members opt in to both sharing settings."],
   ] },
 ] satisfies { heading: string; items: [keyof MemberSettings, string, string][] }[];

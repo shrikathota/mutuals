@@ -1,5 +1,13 @@
 # Build log
 
+## 2026-12-13 · Day 5 connection requests
+
+- Day 5 picks are now connection requests. A member can send requests to zero to five people at their Table (the form stops at five). Each recipient gets a generic notification and sees the request under **Connection requests** in Connections, with Accept and Decline.
+- Accepting opens the private conversation and sends the sender a `connection_accepted` notification. Declining is silent: nothing the sender can read changes, and the sender's own pick list never shows a request's status. If two members request each other, they connect at once and both get the existing match notification.
+- A request is shown to its recipient only while both members are eligible, still seated, not blocked or reported, never previously connected, and their connection preferences align. Otherwise it stays unseen. During Day 5 a sender can untick an unanswered request to withdraw it, which removes the recipient's notification. Unticking an answered request only hides it from the sender, so a decline can't be detected by re-sending.
+- Migration `20261213110000_connection_requests.sql`: adds `status`, `responded_at` and `hidden_by_picker` to `private_picks`, links `connection_request` notifications to their request, and adds `my_connection_requests` and `answer_connection_request`. Older data: picks that already produced a connection are marked accepted; unanswered picks from Tables that have closed are marked expired so nobody receives a stale request.
+- Passed ESLint, strict TypeScript, the production build, 33 unit tests and the PGlite SQL suite, including the reworked Day 5 test (silent decline, withdrawal, reciprocal connect) and a new accept-and-notify test. The export-ordering and Table roster subtests still fail intermittently, as before this change. Checks ran on a Linux copy of the repository. The migration was not applied to any hosted Supabase project and no browser walkthrough was run.
+
 ## 2026-12-13 · Restaurant and café reservations
 
 - Added a **Restaurants & cafés** tab inside Experiences (`/dashboard/experiences/restaurants`) with city and type filters, a restaurant page with a date picker, half-hour slots, party size and an optional note, and **My reservations** with simulated bill payment and cancellation.

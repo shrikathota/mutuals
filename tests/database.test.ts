@@ -127,13 +127,14 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.query("delete from blocked_users where blocked_id = $1", [second]);
   });
 
-  await t.test("Day 5 submissions are double-blind and create one compatible reciprocal connection", async () => {
+  await t.test("Day 5 requests stay private, declines stay silent, and reciprocal requests connect once", async () => {
     const submit = async (seats: number[]) =>
       (await db.query<{ saved: boolean }>("select submit_private_picks($1, $2) as saved", [group, seats])).rows[0].saved;
     const options = () => db.query<{ seat: number; biography: string | null; selected: boolean; shared_overlaps: string[] }>(
       "select * from my_pick_options($1)", [group],
     );
     const connections = () => db.query<{ id: string }>("select id from my_connection_cards()");
+    const requests = () => db.query<{ id: string; display_name: string }>("select * from my_connection_requests()");
 
     await as("service_role");
     await db.query(`update tables set status = 'active', opens_at = now() - interval '72 hours',
@@ -161,7 +162,8 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await as("authenticated", second);
     assert.equal((await options()).rows[0].selected, false);
     assert.equal((await connections()).rows.length, 0);
-    assert.equal(await count("notifications"), 0);
+    assert.equal((await requests()).rows.length, 1);
+    assert.equal(await count("notifications"), 1);
     await assert.rejects(db.query("select * from private_picks"), { code: "42501" });
 
     await as("authenticated", outsider);
@@ -182,6 +184,8 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await as("authenticated", first);
     await db.query("delete from blocked_users where blocked_id = $1", [second]);
     await as("authenticated", second);
+    assert.equal((await requests()).rows.length, 0);
+    assert.equal(await count("notifications"), 0);
     assert.equal(await submit([1]), true);
     assert.equal((await connections()).rows.length, 0);
     await as("service_role");
@@ -195,6 +199,29 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
     await db.query("update user_preferences set relationship_intents = '{long_term}' where user_id = $1", [second]);
     await as("authenticated", second);
     await db.query("insert into member_settings (user_id, share_profile_summary, share_table_overlaps) values ($1, true, true) on conflict (user_id) do update set share_profile_summary = true, share_table_overlaps = true", [second]);
+    // Withdraw this member's own request so only the request from seat 1 is waiting.
+    assert.equal(await submit([]), true);
+    const incoming = (await requests()).rows;
+    assert.equal(incoming.length, 1);
+    const answer = async (accept: boolean) => (await db.query<{ result: string | null }>(
+      "select answer_connection_request($1, $2) as result", [incoming[0].id, accept])).rows[0].result;
+    assert.equal(await answer(false), incoming[0].id);
+    assert.equal(await answer(false), incoming[0].id);
+    assert.equal(await answer(true), null);
+    assert.equal((await requests()).rows.length, 0);
+    assert.equal(await count("notifications"), 0);
+    await as("authenticated", first);
+    assert.equal(await answer(true), null);
+    assert.equal(await count("notifications"), 0);
+    assert.equal((await options()).rows[0].selected, true);
+    assert.equal(await submit([]), true);
+    assert.equal((await options()).rows[0].selected, false);
+    assert.equal(await submit([2]), true);
+    assert.equal((await options()).rows[0].selected, true);
+    await as("authenticated", second);
+    assert.equal((await requests()).rows.length, 0);
+    assert.equal(await count("notifications"), 0);
+    // Requesting someone who already asked for you connects you both at once.
     assert.equal(await submit([1]), true);
     assert.equal(await submit([1]), true);
     const match = (await connections()).rows[0].id;
@@ -255,6 +282,43 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
       picks_open_at = now() - interval '25 hours', closes_at = now() - interval '1 hour' where id = $1`, [group]);
     await as("authenticated", first);
     assert.equal(await submit([2]), false);
+  });
+
+  await t.test("an accepted request opens one connection and notifies only the sender", async () => {
+    const pair = "00000000-0000-4000-8000-000000000011";
+    await db.exec("reset role");
+    await db.query("insert into user_preferences (user_id, connection_intents) values ($1, '{friendship}') on conflict (user_id) do nothing", [outsider]);
+    await db.query(`insert into tables (id, market, cycle_start, status, opens_at, picks_open_at, closes_at)
+      values ($1, 'Test City', current_date + 7, 'picking', now() - interval '100 hours', now() - interval '4 hours', now() + interval '20 hours')`, [pair]);
+    await db.query(`insert into table_members (table_id, user_id, cycle_start, seat)
+      values ($1, $2, current_date + 7, 1), ($1, $3, current_date + 7, 2)`, [pair, first, outsider]);
+    const submit = async (seats: number[]) =>
+      (await db.query<{ saved: boolean }>("select submit_private_picks($1, $2) as saved", [pair, seats])).rows[0].saved;
+    const notices = () => db.query<{ kind: string; body: string }>("select kind, body from notifications order by created_at");
+
+    await as("authenticated", first);
+    assert.equal(await submit([2, 2, 2, 2, 2, 2]), false);
+    assert.equal(await submit([2]), true);
+    assert.equal((await notices()).rows.length, 0);
+    await as("authenticated", outsider);
+    assert.deepEqual((await notices()).rows.map(({ kind }) => kind), ["connection_request"]);
+    const incoming = (await db.query<{ id: string }>("select id from my_connection_requests()")).rows;
+    assert.equal(incoming.length, 1);
+    const accept = async () => (await db.query<{ result: string | null }>(
+      "select answer_connection_request($1, true) as result", [incoming[0].id])).rows[0].result;
+    const match = await accept();
+    assert.ok(match);
+    assert.equal(await accept(), match);
+    assert.equal((await notices()).rows.length, 0);
+    assert.equal((await db.query("select id from my_connection_requests()")).rows.length, 0);
+    assert.deepEqual((await db.query<{ id: string }>("select id from my_connection_cards()")).rows.map(({ id }) => id), [match]);
+    await as("authenticated", first);
+    assert.deepEqual((await notices()).rows, [{ kind: "connection_accepted", body: "Synthetic member accepted your connection request. Say hello in Connections." }]);
+    assert.deepEqual((await db.query<{ id: string }>("select id from my_connection_cards()")).rows.map(({ id }) => id), [match]);
+    await db.exec("reset role");
+    assert.equal(Number((await db.query<{ total: number }>("select count(*) as total from mutual_matches where table_id = $1", [pair])).rows[0].total), 1);
+    await db.query("delete from tables where id = $1", [pair]);
+    await db.query("delete from user_preferences where user_id = $1", [outsider]);
   });
 
   await t.test("bookings enforce capacity, preserve idempotency, and limit read access", async () => {

@@ -40,7 +40,7 @@ export async function readConnections(supabase: MemberClient) {
 
 export async function readNotifications(supabase: MemberClient, userId: string) {
   const settings = await readSettings(supabase, userId);
-  const kinds: NotificationRow["kind"][] = ["mutual_match", "host_review"];
+  const kinds: NotificationRow["kind"][] = ["mutual_match", "connection_request", "connection_accepted", "host_review"];
   if (settings.table_alerts) kinds.push("table_assigned", "day_prompt", "picks_open");
   if (settings.experience_alerts) kinds.push("booking_confirmed", "invite_accepted", "reservation_confirmed");
   const { data, error } = await supabase.from("notifications").select("*").eq("user_id", userId)

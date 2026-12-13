@@ -4,11 +4,11 @@
 
 Mutuals is a web MVP for the eLitmus founder assignment. Graduating and moving for work can make it harder to meet people through the classes, clubs, and repeated encounters that once brought them together. Mutuals recreates some of that context for adults in the early years of their careers, starting with city cohorts of recent graduates.
 
-The product thesis is that six people with concrete overlaps have a useful reason to talk. A weekly Table gives them five days to get to know each other. On Day 5, private choices open a one-to-one chat only for an eligible reciprocal pair.
+The product thesis is that six people with concrete overlaps have a useful reason to talk. A weekly Table gives them five days to get to know each other. On Day 5, each member can send up to five private connection requests. An accepted request opens a one-to-one chat; a declined one is never revealed.
 
 ## The evaluator experience
 
-Open `/demo` on the configured demo deployment. The separate Demo Administrator can advance or reset either fictional Table. Demo Users A and B can try reciprocal picks and live messaging in separate browsers. Demo User C has a seat in the Chennai Table and can explore group activities and experiences. Use the [private credentials template](docs/DEMO_CREDENTIALS.example.md) once the deployer has seeded the isolated project.
+Open `/demo` on the configured demo deployment. The separate Demo Administrator can advance or reset either fictional Table. Demo Users A and B can try connection requests and live messaging in separate browsers. Demo User C has a seat in the Chennai Table and can explore group activities and experiences. Use the [private credentials template](docs/DEMO_CREDENTIALS.example.md) once the deployer has seeded the isolated project.
 
 The public repository contains the application and synthetic fixtures. Hosted availability is recorded in the [release runbook](docs/DEPLOYMENT.md).
 
@@ -27,7 +27,7 @@ Captured from the local evaluator build with fictional accounts and simulated me
 | Sign up and set preferences | Email confirmation, password recovery, saved onboarding, private photo, interests, connection intentions and consent controls. |
 | Join the weekly queue | City-based eligibility and shared-context ranking form six-seat Tables. One eligible weekly seat is free. |
 | Spend five days together | Host introduction, prompts, activities, poll, and live group chat. Shared labels are shown with member consent. |
-| Choose privately on Day 5 | One-sided selections stay confidential. Compatible reciprocal choices unlock live private chat. |
+| Connection requests on Day 5 | Send up to five requests. Recipients accept or decline; accepting notifies the sender and unlocks live private chat, declining stays silent. |
 | Meet offline | Browse and share fictional experiences. Simulated tickets and optional ₹99 passes exercise checkout and availability. |
 | Stay in control | Report messages or members, block, unmatch, leave a Table, export account data, and request deletion. Administrators can review reports and aggregate activity. |
 

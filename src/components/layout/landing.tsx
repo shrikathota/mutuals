@@ -91,7 +91,7 @@ export function Landing() {
       <article className="rounded-3xl border border-border bg-card p-7 sm:p-9">
         <Compass className="mb-5 size-6 text-primary" aria-hidden="true" />
         <h2 className="text-3xl">Safety and mutual consent</h2>
-        <p className="mt-3 leading-relaxed text-muted">Mutuals is for adults. Day 5 choices stay private, and private chat needs mutual interest. Members can manage blocks and privacy preferences from their settings.</p>
+        <p className="mt-3 leading-relaxed text-muted">Mutuals is for adults. On Day 5 you can send up to five connection requests. Private chat opens only when a request is accepted, and a declined request is never revealed. Members can manage blocks and privacy preferences from their settings.</p>
         <Link href="/privacy" className="mt-5 inline-block font-semibold text-primary underline underline-offset-4">Read our privacy policy</Link>
       </article>
       <article className="rounded-3xl border border-[#dbc6a5] bg-[#efe4cf] p-7 sm:p-9">

@@ -32,10 +32,10 @@ export function ConnectionsList({ items }: { items: ConnectionCard[] }) {
   return <div className="space-y-6">
     {items.length === 0 && <div className="rounded-2xl bg-secondary p-5 text-primary">
       <HeartHandshake className="mb-2 size-6" aria-hidden="true" />
-      <p className="font-semibold">No mutual connections yet.</p>
-      <p className="mt-1 text-sm">When you and another member both choose each other and your preferences align, you’ll see each other here.</p>
+      <p className="font-semibold">No connections yet.</p>
+      <p className="mt-1 text-sm">On Day 5, send connection requests to up to five people from your Table. When someone accepts, or accepts yours, you’ll see each other here.</p>
     </div>}
-    <ConnectionGroup title="Mutual matches" items={items.filter((item) => !item.last_message_at)} empty="New connections you haven’t messaged yet will appear here." />
+    <ConnectionGroup title="New connections" items={items.filter((item) => !item.last_message_at)} empty="New connections you haven’t messaged yet will appear here." />
     <ConnectionGroup title="Active conversations" items={items.filter((item) => item.last_message_at)} empty="Conversations appear here after the first message." />
   </div>;
 }

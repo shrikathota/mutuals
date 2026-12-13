@@ -54,7 +54,7 @@ export function NotificationsPanel({ items }: { items: NotificationRow[] }) {
         </div>
         {!item.read_at && <MemberAction action={markNotificationRead.bind(null, item.id)} label="Mark as read" variant="ghost" />}
       </li>)}
-    </ul> : <div className="text-sm leading-relaxed text-muted"><Bell className="mb-3 size-5 text-primary" aria-hidden="true" />You’re all caught up. Table updates and mutual connections will appear here.</div>}
+    </ul> : <div className="text-sm leading-relaxed text-muted"><Bell className="mb-3 size-5 text-primary" aria-hidden="true" />You’re all caught up. Table updates, connection requests and new connections will appear here.</div>}
   </Panel>;
 }
 

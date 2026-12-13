@@ -5,6 +5,8 @@ export const privatePicks = z.object({
   seats: z.array(z.number().int().min(1).max(6)).max(5).refine((seats) => new Set(seats).size === seats.length),
 });
 
+export const connectionAnswer = z.object({ id: z.uuid(), accept: z.boolean() });
+
 export const privateMessage = z.object({
   id: z.uuid(),
   requestId: z.uuid(),

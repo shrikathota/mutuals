@@ -9,7 +9,7 @@ import { TableInteractions } from "./table-interactions";
 export const phaseTitles = {
   forming: "Forming",
   active: "In conversation",
-  picking: "Private picking",
+  picking: "Connection requests",
   completed: "Completed",
   cancelled: "Cancelled",
 };
@@ -38,7 +38,7 @@ export function TableOverview({ overview }: { overview: Awaited<ReturnType<typeo
           <Link href={`/dashboard/table/${table.id}/chat`}><MessageCircle aria-hidden="true" /> {open ? "Open group chat" : "View group chat"} <ArrowUpRight aria-hidden="true" /></Link>
         </Button>}
         {timing.phase === "picking" && <Button asChild variant="ghost" className="bg-honey text-primary">
-          <Link href={`/dashboard/table/${table.id}/picks`}>Make private picks</Link>
+          <Link href={`/dashboard/table/${table.id}/picks`}>Send connection requests</Link>
         </Button>}
       </div>
     </section>
