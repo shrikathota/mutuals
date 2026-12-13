@@ -1,5 +1,11 @@
 # Build log
 
+## 2026-12-13 · AI consent withdrawal
+
+- A fresh hosted demo session could already withdraw consent through Supabase. Replaced the deployment-specific Server Action with a stable, authenticated, same-origin consent endpoint shared by Tasha, Settings, and the meeting planner. The UI confirms only a saved change, refreshes consent state, and lets a member withdraw during a Tasha reply.
+- Added regression coverage for explicit withdrawal, rejected cross-origin requests, and persisted withdrawal from both Tasha and Settings. The existing Supabase consent RPC remains the source of truth. This change requires no migration.
+- Lint, strict TypeScript, the production build, and all 57 Node tests passed. Verified both withdrawal entry points in Chrome with the local app and a reserved account in the isolated demo database, including a reload and a fresh database read.
+
 ## 2026-12-13 · Gemini member experiences
 
 - Added a persisted Table Host welcome grounded in approved overlap labels, more variants across the five days, and group chat links to the activity and Day 5 requests. Scheduled work and authorized views share the same plan lease. Added `/admin/ai-lab` for a reserved demo administrator with live diagnostics, real synthetic day controls, regeneration, fallback, and reset.

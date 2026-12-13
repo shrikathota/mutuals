@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
+import { aiConsentInput, isSameOriginConsentRequest } from "../src/lib/ai/consent";
 import { test } from "node:test";
 import { dailyLibrary, fallbackPlan, renderHost } from "../src/lib/ai/host-plan";
 import { assistantContext, readTashaReply, TashaRefusal, tashaEvent, tashaInput } from "../src/lib/ai/tasha-schema";
 import { candidateOrder, meetingPreferences, shortlist, type MeetingItem } from "../src/lib/ai/meeting-schema";
+
+test("AI consent accepts explicit false and refuses cross-origin writes", () => {
+  const origin = "https://mutuals.example";
+  const request = (headers: HeadersInit) => new Request(origin + "/api/account/ai-consent", { method: "POST", headers });
+  assert.deepEqual(aiConsentInput.parse({ scope: "tasha_gemini", decision: false }), { scope: "tasha_gemini", decision: false });
+  assert.equal(aiConsentInput.safeParse({ scope: "tasha_gemini", decision: false, user_id: "another-user" }).success, false);
+  assert.equal(isSameOriginConsentRequest(request({ "sec-fetch-site": "same-origin", origin: "null" })), true);
+  assert.equal(isSameOriginConsentRequest(request({ "sec-fetch-site": "cross-site", origin: "null" })), false);
+  assert.equal(isSameOriginConsentRequest(request({ "sec-fetch-site": "same-site", origin: "https://other.mutuals.example" })), false);
+  assert.equal(isSameOriginConsentRequest(request({ origin })), true);
+  assert.equal(isSameOriginConsentRequest(request({})), false);
+});
 
 test("welcome only names approved overlaps and gives five different prompts", () => {
   const copy = renderHost(fallbackPlan("fixture"), [

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { screenshot } from "./helpers";
 
-test("public product and safety pages are accessible and protected routes redirect", async ({ page, request }) => {
+test("public product and safety pages are accessible and protected routes redirect", async ({ page, request, baseURL }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Strangers with something in common.");
@@ -19,4 +19,7 @@ test("public product and safety pages are accessible and protected routes redire
   }
   expect((await request.get("/api/account/export")).status()).toBe(401);
   expect((await request.post("/api/tasha", { data: {} })).status()).toBe(401);
+  const consent = { scope: "tasha_gemini", decision: false };
+  expect((await request.post("/api/account/ai-consent", { data: consent, headers: { origin: "https://unrelated.example" } })).status()).toBe(403);
+  expect((await request.post("/api/account/ai-consent", { data: consent, headers: { origin: baseURL! } })).status()).toBe(401);
 });

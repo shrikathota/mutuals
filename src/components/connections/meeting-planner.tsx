@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CalendarDays, Coffee, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { meetingDetail, meetingReason, type MeetingItem, type MeetingPreferences } from "@/lib/ai/meeting-schema";
-import { setAiConsent } from "@/lib/ai/tasha-actions";
+import { setAiConsent } from "@/lib/ai/consent-client";
 import { updateMeeting } from "@/lib/ai/meeting-actions";
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
@@ -16,6 +17,7 @@ type Ranking = { items: MeetingItem[]; source: string };
 export function MeetingPlanner({ connection, prefs, rankings, consent, saved }: {
   connection: string; prefs: MeetingPreferences; rankings: Ranking | null; consent: boolean; saved: string[];
 }) {
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [ai, setAi] = useState(consent);
   const [result, setResult] = useState(rankings);
@@ -71,15 +73,19 @@ export function MeetingPlanner({ connection, prefs, rankings, consent, saved }: 
       <p className="my-2 text-sm text-muted">Google Gemini can rank anonymous options using the activity, meeting type, budget and timing you choose here.</p>
       <div className="flex flex-wrap gap-2">
         <Button disabled={pending} variant="outline" onClick={() => start(async () => {
-          try {
-            const response = await setAiConsent("meeting_gemini", !ai);
-            if (response.granted === undefined) setNotice(response.error ?? "Could not update consent.");
-            else {
-              setAi(response.granted);
-              if (!response.granted) setResult(rankings?.source === "Local suggestions" ? rankings : null);
-              if (!response.granted && rankings?.source !== "Local suggestions") window.location.reload();
+          const response = await setAiConsent("meeting_gemini", !ai);
+          if ("error" in response) setNotice(response.error);
+          else {
+            setAi(response.granted);
+            if (!response.granted) {
+              setResult(rankings?.source === "Local suggestions" ? rankings : null);
+              if (rankings?.source !== "Local suggestions") {
+                window.location.reload();
+                return;
+              }
             }
-          } catch { setNotice("Could not update consent."); }
+            router.refresh();
+          }
         })}>{ai ? "Withdraw ranking consent" : "Allow optional ranking"}</Button>
         {ai && <Button disabled={pending} onClick={() => action("rank")}>Rank with Gemini</Button>}
       </div>

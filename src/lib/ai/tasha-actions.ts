@@ -16,12 +16,3 @@ export async function manageTasha(input: unknown) {
   const result = await current.supabase.rpc("manage_tasha", value.data);
   return result.data ? { id: result.data } : { error: "Could not change your chat history. Check consent and try again." };
 }
-
-export async function setAiConsent(scope: "tasha_gemini" | "meeting_gemini", decision: boolean) {
-  const current = await getVerifiedUser();
-  if (!current || !z.enum(["tasha_gemini", "meeting_gemini"]).safeParse(scope).success || typeof decision !== "boolean") {
-    return { error: "Could not update your AI consent." };
-  }
-  const { data, error } = await current.supabase.rpc("my_ai_consent", { scope, decision });
-  return error ? { error: "Could not update your AI consent." } : { granted: data };
-}

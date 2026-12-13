@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, MessageCircle, Plus, Send, Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tashaEvent, tashaUnavailable } from "@/lib/ai/tasha-schema";
-import { manageTasha, setAiConsent } from "@/lib/ai/tasha-actions";
+import { manageTasha } from "@/lib/ai/tasha-actions";
+import { setAiConsent } from "@/lib/ai/consent-client";
 
 const suggestions = ["Help me start a conversation", "Give me a clever pickup line", "Suggest a first-date idea",
   "Help me make new friends", "What should I say next?", "Surprise me with a fun question"];
@@ -69,12 +70,17 @@ export function TashaChat({ selected, conversations, initial, consent, historyEr
   async function changeConsent(decision: boolean) {
     setWorking(true);
     setNote("");
-    try {
-      const result = await setAiConsent("tasha_gemini", decision);
-      if (result.error || result.granted === undefined) setNote(result.error ?? "Could not update your consent.");
-      else setAllowed(result.granted);
-    } catch { setNote("Could not update your consent."); }
-    finally { setWorking(false); }
+    const result = await setAiConsent("tasha_gemini", decision);
+    if ("error" in result) setNote(result.error);
+    else {
+      setAllowed(result.granted);
+      if (!result.granted) {
+        controller.current?.abort("consent withdrawn");
+        setNote("Tasha consent withdrawn.");
+      }
+      router.refresh();
+    }
+    setWorking(false);
   }
 
   async function send(turn: Turn) {
@@ -125,6 +131,7 @@ export function TashaChat({ selected, conversations, initial, consent, historyEr
       setMessages((previous) => [...previous, { id: turn.requestId + "-assistant", request_id: turn.requestId, role: "assistant", body: full }]);
       router.refresh();
     } catch {
+      if (signal.signal.reason === "consent withdrawn") return;
       setNote(signal.signal.aborted ? "Reply stopped. You can retry this message." : tashaUnavailable);
       setRetry(turn);
     } finally {
@@ -163,7 +170,7 @@ export function TashaChat({ selected, conversations, initial, consent, historyEr
         {conversations.length > 0 && <Button variant="ghost" disabled={working || busy} onClick={() => {
           if (window.confirm("Delete every Tasha conversation? This cannot be undone.")) void command({ operation: "clear" }, true);
         }}><Trash2 /> Clear history</Button>}
-        {allowed && <Button variant="ghost" disabled={working || busy} onClick={() => changeConsent(false)}>Withdraw AI consent</Button>}
+        {allowed && <Button variant="ghost" disabled={working} onClick={() => changeConsent(false)}>Withdraw AI consent</Button>}
       </aside>
       <div className="min-w-0 space-y-3 rounded-3xl border border-border bg-card p-4 sm:p-5">
         {selected && <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">

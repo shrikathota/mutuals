@@ -186,6 +186,17 @@ test("isolated AI Lab and Tasha use normal authenticated routes", async ({ brows
     member.once("dialog", (dialog) => dialog.accept());
     await member.getByRole("button", { name: "Delete chat" }).click();
     await expect(member).toHaveURL(/\/dashboard\/tasha$/);
+    const changed = member.waitForResponse((response) => new URL(response.url()).pathname === "/api/account/ai-consent" && response.request().method() === "POST");
+    await member.getByRole("button", { name: "Withdraw AI consent" }).click();
+    expect(await (await changed).json()).toEqual({ granted: false });
+    await expect(member.getByRole("status").filter({ hasText: "Tasha consent withdrawn." })).toBeVisible();
+    await member.reload();
+    await expect(consent).toBeVisible();
+    await expect(member.getByRole("button", { name: "New conversation" })).toBeDisabled();
+    await consent.click();
+    await member.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
+    await member.getByRole("button", { name: "Withdraw tasha chat consent" }).click();
+    await expect(member.getByText("Tasha chat consent withdrawn.", { exact: true })).toBeVisible();
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
   }

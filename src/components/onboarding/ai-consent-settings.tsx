@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { setAiConsent } from "@/lib/ai/tasha-actions";
+import { setAiConsent } from "@/lib/ai/consent-client";
 
 export function AiConsentSettings({ tasha, meeting }: { tasha: boolean; meeting: boolean }) {
+  const router = useRouter();
   const [active, setActive] = useState({ tasha_gemini: tasha, meeting_gemini: meeting });
   const [pending, start] = useTransition();
   const [notice, setNotice] = useState("");
@@ -16,13 +18,13 @@ export function AiConsentSettings({ tasha, meeting }: { tasha: boolean; meeting:
     {options.map(({ key, title }) => <div key={key} className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm">{title} · {active[key] ? "Allowed" : "Off"}</p>
       {active[key] && <Button variant="outline" disabled={pending} onClick={() => start(async () => {
-        try {
-          const result = await setAiConsent(key, false);
-          if (result.granted === false) {
-            setActive((previous) => ({ ...previous, [key]: false }));
-            setNotice(title + " consent withdrawn.");
-          } else setNotice(result.error ?? "Could not withdraw consent.");
-        } catch { setNotice("Could not withdraw consent. Try again."); }
+        const result = await setAiConsent(key, false);
+        if ("error" in result) setNotice(result.error);
+        else {
+          setActive((previous) => ({ ...previous, [key]: false }));
+          setNotice(title + " consent withdrawn.");
+          router.refresh();
+        }
       })}>Withdraw {title.toLowerCase()} consent</Button>}
     </div>)}
     <Link href="/dashboard/tasha" className="inline-block text-sm font-semibold text-primary underline">Manage Tasha history</Link>
