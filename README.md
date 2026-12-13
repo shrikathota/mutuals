@@ -2,6 +2,8 @@
 
 **Your person is already here.**
 
+I made a rough draft of the [Mutuals product launch video](prod-launch/mutuals-launch.mp4) to show how a Table works, from the first introduction to making plans together.
+
 Mutuals brings six people in the same city together for five days of conversation around things they share. On Day 5, each person decides who they’d like to keep talking to. It’s a way to find friends, meet a date or build a social circle after moving to a new city.
 
 [Try the evaluator demo](#evaluator-demo) · [See the app](#screenshots) · [Run locally](#run-locally)
