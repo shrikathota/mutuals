@@ -2,8 +2,6 @@
 
 **Your person is already here.**
 
-I made a rough draft of the [Mutuals product launch video](prod-launch/mutuals-launch.mp4) to show how a Table works, from the first introduction to making plans together.
-
 Mutuals brings six people in the same city together for five days of conversation around things they share. On Day 5, each person decides who they’d like to keep talking to. It’s a way to find friends, meet a date or build a social circle after moving to a new city.
 
 [Try the evaluator demo](#evaluator-demo) · [See the app](#screenshots) · [Run locally](#run-locally)
@@ -215,4 +213,6 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/check-
 
 ## Development and assets
 
-Codex assisted with code, migrations, tests and documentation. See the [build log](docs/BUILD_LOG.md) and [founder assignment draft](docs/SUBMISSION.md). The six-person illustration is original inline SVG. The interface uses Fraunces and DM Sans through Fontsource, Lucide icons and synthetic member initials.
+Codex & Claude Code assisted with code, migrations, tests and documentation. The six-person illustration is original inline SVG. The interface uses Fraunces and DM Sans through Fontsource, Lucide icons and synthetic member initials.
+
+Also checkout my rough draft of the [Mutuals product launch video](prod-launch/mutuals-launch.mp4).
