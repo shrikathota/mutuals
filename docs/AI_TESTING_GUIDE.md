@@ -18,6 +18,8 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/check-
 
 ## Table Host and group chat
 
+Use the day buttons on `/demo` or `/admin/ai-lab` in the administrator session. Refresh the member chat after each change. Jumping between days preserves previous interactions. Expand **Regenerate or reset** to replace the Host plan or start a clean scenario. After a full reset, reopen the new Table from My Table.
+
 1. Prepare a synthetic Table. In at least two member sessions open **Settings**, allow overlap display and optional Gemini processing for the Table Host, and save. The seeded members have approved shared activities and languages.
 2. In AI Lab choose **Day 1**, then **Regenerate welcome and activities**. Open the normal member Table chat, verify a visibly identified Host welcome and opening question, refresh twice and confirm there is only one welcome. Post a group reply and mark Day 1 participated.
 3. Choose **Day 2** and refresh the member page. Compare the common-ground prompt with Day 1. Respond or mark participation. Repeat on **Day 3** with the storytelling prompt. Open the activity history to see completion.
@@ -35,6 +37,8 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/check-
 6. To test rate and provider failures on a local demo only, restart with `TASHA_HOURLY_LIMIT=1` and use a fresh member; the second provider attempt in the hour should be limited. To test missing configuration, restart with blank Gemini variables. To test provider failure, use a deliberately nonexistent Tasha model, send once, then restore the known-good model and retry the same message. Do not change production credentials.
 
 ## Connections and meeting suggestions
+
+For two connections, select Dev and Ira together as Ari on Day 5. Sign in as each recipient separately and accept in Connections. Check that Ari has two separate conversations and open **View meeting suggestions** in each. Gemini ranking requires at least two eligible options.
 
 1. Set Day 5. Member A sends a request to Member B. Before acceptance, confirm there is no meeting notification or private planner for the pair.
 2. Member B can decline to test the silent outcome. Reset the synthetic Table to repeat. For an incompatible scenario use the normal profile/preferences editor to give the two synthetic members incompatible connection modes or age ranges before attempting a request, then restore agreement. For reciprocity, have both members select each other through the normal Day 5 screen.

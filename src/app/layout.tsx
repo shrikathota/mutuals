@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: { default: "Mutuals", template: "%s | Mutuals" },
-  description: "Strangers with something in common.",
+  description: "Your person is already here.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

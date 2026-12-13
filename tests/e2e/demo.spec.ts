@@ -68,7 +68,13 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await expect(bala.getByText("Your vote is counted.")).toBeVisible();
     await expect(anu.locator("label").filter({ hasText: "Filter coffee" }).getByText("1 vote", { exact: true })).toBeVisible();
 
-    await adminScenario.getByRole("button", { name: "Move synthetic Table to Day 5" }).click();
+    for (const day of [2, 1, 3, 4, 5]) {
+      const button = adminScenario.getByRole("button", { name: "Day " + day, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await ari.goto(bengaluru + "/chat");
+      await expect(ari.getByText("Day " + day + " of 5", { exact: true }).first()).toBeVisible();
+    }
     await expect(adminScenario.getByText("Connection requests", { exact: true })).toBeVisible();
     async function choose(page: Page, name: string) {
       await page.goto(`${bengaluru}/picks`);
@@ -81,6 +87,7 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await choose(ari, "Dev");
     await ari.goto(connections);
     await expect(ari.getByText("No connections yet.")).toBeVisible();
+    await expect(ari.getByRole("link", { name: "View meeting suggestions" })).toHaveCount(0);
     await choose(dev, "Ari");
     await dev.goto(connections);
     await dev.getByRole("link", { name: "Ari", exact: true }).click();
@@ -89,6 +96,7 @@ test("evaluator workflow: host, chat, daily poll, private choices, safety, comme
     await ari.goto(reveal);
     for (const page of [ari, dev]) {
       await page.getByRole("link", { name: "Open private conversation" }).click();
+      await expect(page.getByRole("link", { name: "View meeting suggestions" })).toBeVisible();
       await expect(page.getByText("Live updates connected", { exact: true })).toBeVisible();
     }
     await ari.getByRole("link", { name: "View meeting suggestions" }).click();

@@ -4,9 +4,21 @@ import { screenshot } from "./helpers";
 test("public product and safety pages are accessible and protected routes redirect", async ({ page, request, baseURL }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Strangers with something in common.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your person is already here.");
+  for (const path of ["/dashboard/tasha", "/host", "/dashboard/experiences"]) {
+    await expect(page.locator(`main a[href="${path}"]`).first()).toBeVisible();
+  }
   await screenshot(page, "landing.png");
   await page.setViewportSize({ width: 360, height: 800 });
+  const demo = await page.goto("/demo");
+  if (demo?.ok()) {
+    await expect(page.getByRole("heading", { name: "Try the AI Table Host" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Make more than one connection/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Day [1-5]$/ })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  } else {
+    expect(demo?.status()).toBe(404);
+  }
   for (const path of ["/", "/terms", "/privacy", "/guidelines", "/contact", "/login", "/register", "/forgot-password"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

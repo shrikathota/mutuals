@@ -50,6 +50,27 @@ test("migrations, data invariants, and row-level authorization", async (t) => {
   for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
   }
+  await t.test("demo operator can revisit every day without replacing the Table", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec(await readFile(new URL("../demo/enable.sql", migrations), "utf8"));
+      await db.exec(`
+        insert into auth.users (id,email,email_confirmed_at)
+          select gen_random_uuid(),'seat' || n || '@mutuals-demo.example',now() from generate_series(1,14) n;
+        insert into auth.users (id,email,email_confirmed_at) values ('${administrator}','admin@mutuals-demo.example',now());
+        select seed_demo_table();
+        set local role authenticated;
+        set local request.jwt.claim.sub = '${administrator}';
+      `);
+      const id = (await db.query<{id: string}>("select id from evaluator_scenarios() where market = 'bengaluru'")).rows[0].id;
+      for (const day of [5, 1, 2, 3, 4, 5]) {
+        assert.deepEqual((await db.query("select ai_lab_day($1,$2) as changed", [id, day])).rows, [{ changed: true }]);
+        assert.deepEqual((await db.query("select day from ai_lab_hosts() where table_id = $1", [id])).rows, [{ day }]);
+      }
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   await db.exec(`
     insert into auth.users (id, email_confirmed_at)
       values ('${first}', now()), ('${second}', now()), ('${outsider}', now()), ('${administrator}', now());

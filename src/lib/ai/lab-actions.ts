@@ -36,6 +36,7 @@ export async function changeAiScenario(input: unknown) {
       id = (await supabase.rpc("ai_lab_day", { target_table: command.id, demo_day: command.day })).data ? command.id : null;
       break;
     case "regenerate":
+      if (!createSupabaseServiceClient()) return { error: "The server-only Supabase service role key is required to generate content." };
       id = (await supabase.rpc("ai_lab_regenerate", {
         target_table: command.id, use_fallback: command.fallback,
       })).data ? command.id : null;
@@ -45,7 +46,6 @@ export async function changeAiScenario(input: unknown) {
       break;
   }
   if (!id) return { error: "This synthetic scenario is unavailable. Check that the demo is seeded and all six seats are active." };
-  if (command.operation === "regenerate" && !createSupabaseServiceClient()) return { error: "The server-only Supabase service role key is required to generate content." };
   const source = await prepareTableHost(id);
   revalidatePath("/admin/ai-lab");
   revalidatePath("/demo");

@@ -10,7 +10,7 @@ function get(path) {
 
 const landing = await get("/");
 assert.equal(landing.status, 200, "Landing page should be publicly accessible.");
-assert.match(await landing.text(), /Strangers with something in common\./);
+assert.match(await landing.text(), /Your person is already here\./);
 for (const path of ["/demo", "/guidelines", "/privacy", "/terms", "/login"]) {
   const response = await get(path);
   assert.equal(response.status, 200, path);

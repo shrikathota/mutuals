@@ -1,6 +1,6 @@
 # Mutuals
 
-**Strangers with something in common.**
+**Your person is already here.**
 
 Mutuals is a web MVP for the eLitmus founder assignment. Graduating and moving for work can make it harder to meet people through the classes, clubs, and repeated encounters that once brought them together. Mutuals recreates some of that context for adults in the early years of their careers, starting with city cohorts of recent graduates.
 

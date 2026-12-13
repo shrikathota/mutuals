@@ -1,5 +1,11 @@
 # Build log
 
+## 2026-12-13 · Five-day evaluator walkthrough
+
+- Shared the AI Lab day picker, provider label, plan regeneration and full reset with the evaluator page. Added a two-connection walkthrough, optional meeting ranking, Tasha and event hosting and booking. Updated the home page and tagline.
+- Reused existing demo RPCs and consent checks. No migration or new configuration required. Day changes preserve interactions. Full reset rebuilds the selected synthetic Table.
+- Passed lint, strict type checking, 58 tests including an isolated database rewind, production build, route checks and Chrome public/mobile smoke tests. The signed-in demo browser suite requires local Supabase and resets seeded data. The configured project was hosted, so that suite and live Gemini ranking were not run.
+
 ## 2026-12-13 · AI consent withdrawal
 
 - A fresh hosted demo session could already withdraw consent through Supabase. Replaced the deployment-specific Server Action with a stable, authenticated, same-origin consent endpoint shared by Tasha, Settings, and the meeting planner. The UI confirms only a saved change, refreshes consent state, and lets a member withdraw during a Tasha reply.

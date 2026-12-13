@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Coffee, Compass, HeartHandshake, MapPin, UsersRound } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarPlus, Coffee, Compass, HeartHandshake, MapPin, MessageCircle, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TableIllustration } from "./table-illustration";
 
 const days = [
-  ["Take your seat", "Meet the five people at your Table and find out what brought you together."],
-  ["Break the ice", "Try a conversation starter and share a little about your week."],
-  ["Find your rhythm", "Vote in a quick poll or take the group chat somewhere unexpected."],
-  ["Go a little deeper", "Talk about the things you might never put in a dating profile."],
-  ["Choose privately", "If you both choose each other and your preferences align, a private chat opens."],
+  ["Break the ice", "Your AI Table Host welcomes all six of you with an easy first question."],
+  ["Find common ground", "Compare favourite places, weekend rituals or the interests that brought you together."],
+  ["Tell a story", "Share a small moment from your life and hear what the others remember."],
+  ["Make a group choice", "Vote in a poll or try the Host’s daily activity together."],
+  ["Stay in touch", "Send up to five private requests. Each accepted or mutual request can open a separate chat when your preferences align."],
 ];
 
 const questions = [
   ["Is Mutuals free?", "One weekly Table and the core social experience are free. The evaluator can try optional Extra Table Passes and mixer tickets through simulated checkout."],
   ["Can I join just to make friends?", "Yes. Choose Friendship only during profile setup and set the connection preferences that feel right for you."],
-  ["Who can see my Day 5 choices?", "Your choices are private. A person only learns about the connection when you both choose each other and your preferences align."],
+  ["Who can see my Day 5 choices?", "Only the person you ask sees your request. A decline stays private."],
   ["Does verified email mean verified identity?", "Email verification confirms access to an inbox. It does not establish a person’s identity."],
   ["What if a Table doesn’t fill?", "Tables open with six eligible members. If there’s no suitable seat, you can join the queue for the next weekly cycle."],
 ];
@@ -24,8 +24,8 @@ export function Landing() {
   return <main id="content">
     <section className="mx-auto grid max-w-6xl gap-9 px-5 pb-14 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.12fr_0.88fr] lg:items-center">
       <div>
-        <h1 className="max-w-[11ch] text-[clamp(3.15rem,7.5vw,6.3rem)] leading-[.96] tracking-[-.06em]">Strangers with something in common.</h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">Meet people through the circles you already share, from college towns and languages to the hobbies that make a weekend yours.</p>
+        <h1 className="max-w-[11ch] text-[clamp(3.15rem,7.5vw,6.3rem)] leading-[.96] tracking-[-.06em]">Your person is already here.</h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">Six people, five days, one Table. Meet friends or a date through shared interests, from Saturday badminton to a love of filter coffee.</p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Button asChild><Link href={demo ? "/demo" : "/register"}>{demo ? "Try the evaluator demo" : "Find your table"} <ArrowUpRight aria-hidden="true" /></Link></Button>
           <Button asChild variant="outline"><a href="#how-tables-work">See how it works <ArrowDown aria-hidden="true" /></a></Button>
@@ -88,6 +88,18 @@ export function Landing() {
     </section>
 
     <section className="mx-auto grid max-w-6xl gap-5 px-5 py-14 sm:px-8 sm:py-20 md:grid-cols-2">
+      <article className="rounded-3xl border border-[#dbc6a5] bg-[#efe4cf] p-7 sm:p-9">
+        <MessageCircle className="mb-5 size-6 text-primary" aria-hidden="true" />
+        <h2 className="text-3xl">Meet Tasha, your AI assistant</h2>
+        <p className="mt-3 leading-relaxed text-muted">Stuck on the first line? Ask Tasha in a private chat for a playful opener, a second take on a reply or a low-key idea for a first meetup. You decide what to send.</p>
+        <Link href="/dashboard/tasha" className="mt-5 inline-block font-semibold text-primary underline underline-offset-4">Chat with Tasha</Link>
+      </article>
+      <article className="rounded-3xl border border-border bg-card p-7 sm:p-9">
+        <CalendarPlus className="mb-5 size-6 text-primary" aria-hidden="true" />
+        <h2 className="text-3xl">Host an event</h2>
+        <p className="mt-3 leading-relaxed text-muted">Start a Sunday run club or bring people together for pottery. Verified individuals and organisations can publish events, choose a ticket price and set the group size.</p>
+        <Link href="/host" className="mt-5 inline-block font-semibold text-primary underline underline-offset-4">Explore hosting</Link>
+      </article>
       <article className="rounded-3xl border border-border bg-card p-7 sm:p-9">
         <Compass className="mb-5 size-6 text-primary" aria-hidden="true" />
         <h2 className="text-3xl">Safety and mutual consent</h2>
@@ -96,8 +108,8 @@ export function Landing() {
       </article>
       <article className="rounded-3xl border border-[#dbc6a5] bg-[#efe4cf] p-7 sm:p-9">
         <MapPin className="mb-5 size-6 text-primary" aria-hidden="true" />
-        <h2 className="text-3xl">Make a plan offline</h2>
-        <p className="mt-3 leading-relaxed text-muted">Browse published group experiences in your dashboard. Think coffee walks, board-game afternoons, and small gatherings with a plan already made.</p>
+        <h2 className="text-3xl">Join an experience</h2>
+        <p className="mt-3 leading-relaxed text-muted">Book a seat at a board game night or join a coffee walk. Once you connect, open meeting suggestions in your private chat to find restaurants and events in your city.</p>
         <Link href="/dashboard/experiences" className="mt-5 inline-block font-semibold text-primary underline underline-offset-4">Explore experiences</Link>
       </article>
     </section>

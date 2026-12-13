@@ -2,7 +2,7 @@
 
 ## Product
 
-- Mutuals is the eLitmus founder-assignment MVP. The tagline is “Strangers with something in common.”
+- Mutuals is the eLitmus founder-assignment MVP. The tagline is “Your person is already here.”
 - Build around curated weekly Tables of six and five days of group interaction. Do not add swipe discovery, public likes, or unsolicited private messages.
 - On Day 5, a member may send connection requests to up to five people at their Table. Open a private conversation only when the recipient accepts (or both members request each other) and a server-side check of both members' connection preferences passes. Notify the sender on acceptance; never reveal a decline. Keep requests confidential, including in logs, analytics, AI inputs, and Realtime.
 - Require adults aged 18 or older. Use synthetic profiles for demonstrations, and keep demo data isolated from real participation. Never collect Aadhaar numbers, contact lists, or real payment information. Never reuse recruitment records without explicit consent.

@@ -6,6 +6,7 @@ Copy this template to a private location. Fill in the deployment URL and the eva
 | --- | --- | --- |
 | Demo User A · Ari · Bengaluru | seat1@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 | Demo User B · Dev · Bengaluru | seat2@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
+| Second connection · Ira · Bengaluru | seat3@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 | Demo User C · Anu · Chennai | seat7@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |
 | Demo Administrator | admin@mutuals-demo.example | `MUTUALS_DEMO_ADMIN_PASSWORD` |
 | Demo host · organisation · Weekend Wanderers Collective | host-club@mutuals-demo.example | `MUTUALS_DEMO_PASSWORD` |

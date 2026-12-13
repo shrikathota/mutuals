@@ -5,13 +5,13 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { changeAiScenario, testGeminiConnection } from "@/lib/ai/lab-actions";
 import type { DemoScenario } from "@/types/database";
-import type { HostSource } from "@/lib/ai/host-plan";
+import { DemoTableControls, type DemoHost } from "./demo-table-controls";
 
 const ist = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
 export function AiLab({ last, configured, model, tashaModel, scenarios, hosts }: {
   last: { last_success: string | null; latency_ms: number | null }; configured: boolean; model: string; tashaModel: string;
-  scenarios: DemoScenario[]; hosts: { table_id: string; source: HostSource | null; day: number | null }[];
+  scenarios: DemoScenario[]; hosts: DemoHost[];
 }) {
   const [status, setStatus] = useState("");
   const [pending, start] = useTransition();
@@ -51,19 +51,7 @@ export function AiLab({ last, configured, model, tashaModel, scenarios, hosts }:
         const host = hosts.find(({ table_id }) => table_id === scenario.id);
         return <article key={scenario.id} className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <h3 className="text-xl capitalize">{scenario.market}</h3>
-          <p className="text-sm text-muted">Synthetic Table · {host?.day ? "Day " + host.day + " of 5" : scenario.phase} ·
-            {" "}{host?.source === "gemini" ? "Cached Gemini-selected plan" : host?.source === "fallback" ? "Deterministic fallback plan" : "Host plan pending"}</p>
-          <div className="flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5].map((day) => <Button key={day} variant="outline" disabled={pending}
-              onClick={() => run({ operation: "day", id: scenario.id, day })}>Day {day}</Button>)}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={pending} onClick={() => run({ operation: "regenerate", id: scenario.id, fallback: false })}>Regenerate welcome and activities</Button>
-            <Button variant="outline" disabled={pending} onClick={() => run({ operation: "regenerate", id: scenario.id, fallback: true })}>Test fallback</Button>
-            <Button variant="ghost" disabled={pending} onClick={() => {
-              if (window.confirm("Reset this synthetic Table and its demo connections?")) run({ operation: "reset", id: scenario.id });
-            }}>Reset scenario</Button>
-          </div>
+          <DemoTableControls id={scenario.id} host={host} />
           <p className="text-sm text-muted">Use a seeded member session to <Link className="underline" href={"/dashboard/table/" + scenario.id + "/chat"}>open normal group chat</Link>. On Day 4, vote once and check the tally in a second session. On Day 5, open connection requests.</p>
         </article>;
       })}

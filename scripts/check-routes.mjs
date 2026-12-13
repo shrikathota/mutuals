@@ -26,7 +26,7 @@ try {
   while (Date.now() < deadline && app.exitCode === null && !startError) {
     const response = await get("/").catch(() => null);
     if (response?.ok) {
-      assert.match(await response.text(), /Strangers with something in common/);
+      assert.match(await response.text(), /Your person is already here/);
       ready = true;
       break;
     }

@@ -1,5 +1,9 @@
 # Product
 
+**Your person is already here.**
+
+The home page introduces weekly Tables, private Tasha chats, hosting and attending events. In the isolated evaluator workspace, administrators can revisit any day from `/demo`. Members try the normal chat and connection flows in separate sessions. Each accepted or reciprocal connection that passes both preference checks unlocks its own meeting planner.
+
 ## Thesis
 
 After college, young professionals lose the natural social environments that make friendships and relationships easier to form. Mutuals digitizes serendipity through small, recurring groups built around meaningful overlaps. eLitmus has a large candidate network, including over a million users from the 2020–2023 graduating batches, according to the assignment brief. Mutuals treats that network as potential distribution for an opt-in invitation. Joining Mutuals requires a fresh profile and consent. Recruitment records stay outside the product unless the individual explicitly consents to their reuse.
