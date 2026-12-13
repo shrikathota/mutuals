@@ -33,5 +33,6 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
       initialFeed={feed} open={timing.phase === "active" || timing.phase === "picking"} nextBoundary={nextBoundary} />
     <div className="mt-5"><TableExperiencePlans client={supabase} id={id} chat /></div>
     <Link className="mt-5 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/dashboard/table/${table.id}#table-seats`}>Member and safety controls</Link>
+    <Link className="ml-4 inline-block text-sm font-semibold text-primary underline underline-offset-4" href="/dashboard/tasha">Ask Tasha for a conversation starter</Link>
   </MemberShell>;
 }

@@ -15,8 +15,9 @@ export default function Privacy() {
     <h2 className="text-2xl">What we store and how access works</h2>
     <p>We keep only the details needed for account access, matching, safety, and simulated bookings. Your profile photo sits in private storage. Authorized moderation staff can see a submitted report and the specific message you report. Member locations are represented by city or optionally shared hometown. Mutuals does not collect Aadhaar, contact lists, or payment credentials.</p>
     <h2 className="text-2xl">What you control</h2>
+    <p>Tasha is optional. If you opt in, Google Gemini processes the content you deliberately submit to Tasha and limited context from the same assistant conversation. You can withdraw consent and delete that history. Account export includes your Tasha history. Meeting ranking has its own opt-in and sends only your selected meeting filters and anonymous inventory slots.</p>
     <p>Review your consent history and change optional sharing in Settings. You can download a copy of your own profile, settings, consent history and bookings. The export excludes other members’ messages, private picks and moderation evidence. You can request deletion or use the password-confirmed deletion workflow. It removes your account, profile and stored photo.</p>
-    <p>Supabase provides authentication, the database and storage. If you enable the Gemini setting, some approved shared labels and group counts may be processed by Google. Turning it off applies to future requests. Reports and private conversation content stay outside Gemini. All checkout is simulated.</p>
+    <p>Supabase provides authentication, the database and storage. With Table Host consent, Google Gemini may process approved shared labels and group counts. Withdrawal applies to future requests. Mutuals never supplies Table chat, private messages, reports or connection decisions to Gemini. All checkout is simulated.</p>
     <p>For questions about your data, visit <Link href="/contact" className="font-semibold underline">Contact</Link>.</p>
   </main>;
 }

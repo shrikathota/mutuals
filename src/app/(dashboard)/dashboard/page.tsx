@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { MemberShell } from "@/components/layout/member-shell";
 import { ConnectionsPanel, ExperiencesPanel, HostPanel, NotificationsPanel, ProfileOverlaps, SectionHeading } from "@/components/layout/dashboard-panels";
 import { WeeklyTable } from "@/components/tables/weekly-table";
@@ -17,6 +19,11 @@ export default async function Dashboard() {
     <SectionHeading title={firstName ? `Welcome, ${firstName}` : "Welcome to Mutuals"} description="A little more in common can make the first hello easier." />
     <div className="space-y-5">
       <WeeklyTable weekly={weekly} />
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-secondary p-5">
+        <div><h2 className="text-xl"><Sparkles className="mr-2 inline size-4" aria-hidden="true" />Meet Tasha</h2>
+          <p className="mt-1 text-sm text-muted">A private AI assistant for first hellos, weekend ideas and tricky replies.</p></div>
+        <Link className="font-semibold text-primary underline underline-offset-4" href="/dashboard/tasha">Ask Tasha</Link>
+      </section>
       <div className="grid gap-5 lg:grid-cols-2">
         <ProfileOverlaps interests={profile.values.interests} roots={[profile.values.city, profile.values.college, ...profile.languages].filter(Boolean)} />
         <NotificationsPanel items={notifications} />

@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/layout/dashboard-panels";
 import { MemberAction } from "@/components/layout/member-action";
 import { DeleteAccountPanel, SettingsPanel } from "@/components/onboarding/settings-panel";
 import { Button } from "@/components/ui/button";
+import { AiConsentSettings } from "@/components/onboarding/ai-consent-settings";
 import { requireMember } from "@/lib/auth/account";
 import { logout } from "@/lib/auth/actions";
 import { unblockMember } from "@/lib/profile/actions";
@@ -20,7 +21,11 @@ export default async function Settings() {
   const consentLabels: Record<string, string> = {
     terms: "Terms of use", privacy: "Privacy policy", table_overlap_sharing: "Table overlap sharing",
     gemini_overlap_processing: "Gemini overlap processing", recruitment_data_reuse: "Recruitment data reuse",
+    tasha_gemini: "Tasha processing", meeting_gemini: "Meeting ranking",
   };
+  const [tasha, meeting] = await Promise.all([
+    supabase.rpc("my_ai_consent", { scope: "tasha_gemini" }), supabase.rpc("my_ai_consent", { scope: "meeting_gemini" }),
+  ]);
   return <MemberShell area="dashboard" active="settings">
     <SectionHeading title="Settings" description="Manage what you share, the alerts you receive and access to your account." />
     <div className="max-w-3xl space-y-5">
@@ -31,6 +36,7 @@ export default async function Settings() {
         <form action={logout} className="mt-4"><Button type="submit" variant="outline"><LogOut aria-hidden="true" /> Sign out</Button></form>
       </section>
       <SettingsPanel initial={settings} />
+      {!tasha.error && !meeting.error && <AiConsentSettings tasha={tasha.data} meeting={meeting.data} />}
       <section className="space-y-3 rounded-3xl border border-border bg-card p-6">
         <h2 className="text-2xl">Consent and account data</h2>
         <p className="text-sm text-muted">Optional sharing can be changed above. Your export includes the full recorded consent history.</p>
