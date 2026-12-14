@@ -213,4 +213,4 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/check-
 
 Also checkout my rough draft of the [Mutuals product launch video](prod-launch/mutuals-launch.mp4).
 
-**Created by [Shrika Thota](#)**
+**Created by [Shrika Thota](https://github.com/shrikathota/)**
