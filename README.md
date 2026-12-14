@@ -211,8 +211,6 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/check-
 3. **Personalised recommendations.** With explicit opt-in, learn from stated preferences, activity participation and voluntary feedback to improve future Tables. Exclude private messages and connection decisions. Give members control over personalisation.
 4. **Product and pricing experiments.** Use feedback from city pilots to prioritise new features. Test a subscription for additional Tables or special experiences if repeat demand supports it, while keeping one weekly Table free.
 
-## Development and assets
-
-Codex & Claude Code assisted with code, migrations, tests and documentation. The six-person illustration is original inline SVG. The interface uses Fraunces and DM Sans through Fontsource, Lucide icons and synthetic member initials.
-
 Also checkout my rough draft of the [Mutuals product launch video](prod-launch/mutuals-launch.mp4).
+
+**Created by [Shrika Thota](#)**
